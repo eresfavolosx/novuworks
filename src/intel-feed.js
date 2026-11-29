@@ -8,6 +8,52 @@ import { INTEL_POSTS, INDUSTRY_PULSE_METRICS, CURATED_INDUSTRY_NEWS } from './da
 import { audio } from './audio.js';
 import { copyTextToClipboard } from './utils.js';
 
+const FEED_FILTERS = [
+  { id: 'all', label: `All Lab Notes (${INTEL_POSTS.length})` },
+  { id: 'Frontier Models', label: 'Frontier Models' },
+  { id: 'Human-Centric Design', label: 'Human-Centric Design' },
+  { id: 'Tool-Calling', label: 'Tool-Calling' },
+  { id: 'Synthesis', label: 'Synthesis' },
+];
+
+const RADAR_TOPICS = [
+  {
+    id: 'growth',
+    icon: '🎨',
+    label: 'Design',
+    query: 'interactive design OR webgl OR accessibility',
+    streamLabel: 'Interactive Design Stream',
+  },
+  {
+    id: 'ai',
+    icon: '🤖',
+    label: 'Frontier AI',
+    query: 'claude OR anthropic OR openai OR agentic',
+    streamLabel: 'Frontier AI & Agents Stream',
+  },
+  {
+    id: 'data',
+    icon: '📊',
+    label: 'Synthesis',
+    query: 'databricks OR pyspark OR sql synthesis',
+    streamLabel: 'Behavioral Synthesis Stream',
+  },
+  {
+    id: 'tech',
+    icon: '⚡',
+    label: 'WebGL/Code',
+    query: 'creative coding OR threejs OR webrtc',
+    streamLabel: 'Creative Coding & WebGL Stream',
+  },
+];
+
+const REACTION_META = [
+  { key: 'insightful', emoji: '💡', label: 'Insight', title: 'Insightful Framework' },
+  { key: 'applaud', emoji: '👏', label: 'Applaud', title: 'Applaud Execution' },
+  { key: 'scale', emoji: '🚀', label: 'Scale', title: 'Ready to Scale' },
+  { key: 'bookmarked', emoji: '🔖', label: 'Save', title: 'Bookmark Insight' },
+];
+
 export class IntelFeed {
   constructor(containerEl, showToastFn = null) {
     this.container = containerEl;
@@ -20,10 +66,13 @@ export class IntelFeed {
     this.isFetchingLiveNews = false;
     this.newsAbortController = null;
     this.newsStatusNote = '';
+    this._liveTimer = null;
+    this._searchAnnounceTimer = null;
     this.lastLiveSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     // Load stored reactions or initialize defaults
     this.reactions = this.loadReactions();
+    this.userReactions = this.loadUserReactions();
 
     this.render();
     this.bindEvents();
@@ -31,16 +80,33 @@ export class IntelFeed {
   }
 
   loadReactions() {
-    try {
-      const stored = localStorage.getItem('fv_intel_reactions');
-      if (stored) return JSON.parse(stored);
-    } catch (e) {
-      // ignore
-    }
     const defaults = {};
     INTEL_POSTS.forEach((p) => {
       defaults[p.id] = { ...p.reactions };
     });
+
+    try {
+      const stored = localStorage.getItem('fv_intel_reactions');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          INTEL_POSTS.forEach((p) => {
+            const savedForPost = parsed[p.id];
+            if (savedForPost && typeof savedForPost === 'object' && !Array.isArray(savedForPost)) {
+              Object.keys(defaults[p.id]).forEach((key) => {
+                const val = Number(savedForPost[key]);
+                if (Number.isFinite(val) && val >= 0) {
+                  defaults[p.id][key] = val;
+                }
+              });
+            }
+          });
+          return defaults;
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
     return defaults;
   }
 
@@ -49,6 +115,63 @@ export class IntelFeed {
       localStorage.setItem('fv_intel_reactions', JSON.stringify(this.reactions));
     } catch (e) {
       // ignore
+    }
+  }
+
+  loadUserReactions() {
+    try {
+      const stored = localStorage.getItem('fv_intel_user_reactions');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+    return {};
+  }
+
+  saveUserReactions() {
+    try {
+      localStorage.setItem('fv_intel_user_reactions', JSON.stringify(this.userReactions));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  announceStatus(message, debounceMs = 0) {
+    if (this._searchAnnounceTimer) {
+      clearTimeout(this._searchAnnounceTimer);
+      this._searchAnnounceTimer = null;
+    }
+    if (this._liveTimer) {
+      clearTimeout(this._liveTimer);
+      this._liveTimer = null;
+    }
+    if (!message) return;
+
+    const dispatch = () => {
+      const liveEl = this.container?.querySelector('[data-intel-status]');
+      if (!liveEl) return;
+      liveEl.textContent = '';
+      this._liveTimer = setTimeout(() => {
+        this._liveTimer = null;
+        const target = this.container?.querySelector('[data-intel-status]');
+        if (target) {
+          target.textContent = message;
+        }
+      }, 20);
+    };
+
+    if (debounceMs > 0) {
+      this._searchAnnounceTimer = setTimeout(() => {
+        this._searchAnnounceTimer = null;
+        dispatch();
+      }, debounceMs);
+    } else {
+      dispatch();
     }
   }
 
@@ -70,6 +193,7 @@ export class IntelFeed {
   }
 
   render() {
+    if (!this.container) return;
     this.container.innerHTML = `
       <div class="intel-feed-wrapper">
         <!-- Executive Header & Why This Beats LinkedIn Banner -->
@@ -78,7 +202,7 @@ export class IntelFeed {
             <div class="feed-kicker-row">
               <span class="feed-kicker">CREATIVE TECHNOLOGY LAB NOTES &amp; FRONTIER PULSE</span>
               <span class="feed-live-badge">
-                <span class="pulse-radar-dot"></span>
+                <span class="pulse-radar-dot" aria-hidden="true"></span>
                 <span>Live Feed Active</span>
               </span>
             </div>
@@ -96,19 +220,19 @@ export class IntelFeed {
             </div>
             <div class="lk-grid">
               <div class="lk-pill">
-                <span class="lk-icon">⚡</span>
+                <span class="lk-icon" aria-hidden="true">⚡</span>
                 <span class="lk-text"><strong>Working Prototypes First:</strong> Open-source architectures and interactive sandboxes instead of surface-level buzzwords.</span>
               </div>
               <div class="lk-pill">
-                <span class="lk-icon">📊</span>
+                <span class="lk-icon" aria-hidden="true">📊</span>
                 <span class="lk-text"><strong>Executable Code &amp; Shaders:</strong> Real Databricks SQL synthesis, GLSL Daltonization matrices, and TypeScript agents rendered natively.</span>
               </div>
               <div class="lk-pill">
-                <span class="lk-icon">🔒</span>
+                <span class="lk-icon" aria-hidden="true">🔒</span>
                 <span class="lk-text"><strong>Direct Maker Access:</strong> Instant collaboration and creative brainstorming with zero gatekeeping.</span>
               </div>
               <div class="lk-pill">
-                <span class="lk-icon">🌐</span>
+                <span class="lk-icon" aria-hidden="true">🌐</span>
                 <span class="lk-text"><strong>Live Research Signals:</strong> Continuous telemetry across frontier LLMs, WebGPU/WebGL graphics, and assistive computing.</span>
               </div>
             </div>
@@ -139,33 +263,33 @@ export class IntelFeed {
             <div class="llm-left">
               <div class="llm-avatar-wrap">
                 <img src="/assets/fabian-velez.jpg" alt="Fabián Vélez Vicente" class="llm-avatar" width="44" height="44" loading="lazy" />
-                <span class="llm-in-badge" title="LinkedIn Verified Profile">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffffff"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                <span class="llm-in-badge" title="LinkedIn Verified Profile" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                 </span>
               </div>
               <div class="llm-details">
                 <div class="llm-name-row">
                   <span class="llm-name">Fabián Vélez Vicente</span>
                   <span class="llm-sync-status">
-                    <span class="status-pulse-dot"></span>
+                    <span class="status-pulse-dot" aria-hidden="true"></span>
                     <span>Live LinkedIn Feed Mirror Active</span>
                   </span>
                 </div>
                 <div class="llm-headline">Creative Technologist · Frontier AI Prototypes &amp; Interactive Experiences · 8+ Years</div>
                 <div class="llm-meta-row">
                   <span class="llm-stat"><strong>1,500+</strong> Maker &amp; Research Network</span>
-                  <span class="llm-dot">·</span>
+                  <span class="llm-dot" aria-hidden="true">·</span>
                   <span class="llm-stat">Money Group &amp; Red Ventures (edX)</span>
-                  <span class="llm-dot">·</span>
+                  <span class="llm-dot" aria-hidden="true">·</span>
                   <span class="llm-stat">San Juan, PR (US Remote)</span>
                 </div>
               </div>
             </div>
             <div class="llm-actions">
               <a href="https://linkedin.com/in/fabian-velez-vicente" target="_blank" rel="noopener noreferrer" class="luxury-btn primary-gold llm-connect-btn" title="Open Fabian's LinkedIn profile in new tab">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                 <span>Connect on LinkedIn</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
               </a>
             </div>
           </div>
@@ -177,16 +301,19 @@ export class IntelFeed {
           <section class="feed-main-stream" aria-label="Fabián's Creative Technology Feed">
             <!-- Filter & Search Controls -->
             <div class="feed-controls-bar">
-              <div class="feed-filter-chips">
-                <button type="button" class="filter-chip ${this.activeFilter === 'all' ? 'active' : ''}" data-filter="all">All Lab Notes (${INTEL_POSTS.length})</button>
-                <button type="button" class="filter-chip ${this.activeFilter === 'Frontier Models' ? 'active' : ''}" data-filter="Frontier Models">Frontier Models</button>
-                <button type="button" class="filter-chip ${this.activeFilter === 'Human-Centric Design' ? 'active' : ''}" data-filter="Human-Centric Design">Human-Centric Design</button>
-                <button type="button" class="filter-chip ${this.activeFilter === 'Tool-Calling' ? 'active' : ''}" data-filter="Tool-Calling">Tool-Calling</button>
-                <button type="button" class="filter-chip ${this.activeFilter === 'Synthesis' ? 'active' : ''}" data-filter="Synthesis">Synthesis</button>
+              <div class="feed-filter-chips" role="group" aria-label="Filter lab notes by topic">
+                ${FEED_FILTERS.map((f) => {
+                  const isActive = this.activeFilter === f.id;
+                  return `<button type="button" class="filter-chip ${isActive ? 'active' : ''}" data-filter="${this.escapeHtml(f.id)}" aria-pressed="${isActive ? 'true' : 'false'}">${this.escapeHtml(f.label)}</button>`;
+                }).join('')}
               </div>
               <div class="feed-search-box">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" id="feed-search-input" class="feed-search-input" placeholder="Search prototypes, shaders, SQL, agents..." value="${this.escapeHtml(this.searchQuery)}" aria-label="Search creative technology notes, SQL, and prototypes" />
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <label for="feed-search-input" class="sr-only">Search creative technology notes, SQL, and prototypes</label>
+                <input type="search" id="feed-search-input" class="feed-search-input" placeholder="Search prototypes, shaders, SQL, agents..." value="${this.escapeHtml(this.searchQuery)}" autocomplete="off" spellcheck="false" />
+                <button type="button" id="btn-clear-feed-search" class="feed-search-clear-btn" aria-label="Clear search query" ${this.searchQuery ? '' : 'hidden'}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
               </div>
             </div>
 
@@ -203,27 +330,40 @@ export class IntelFeed {
               <div class="radar-card-header">
                 <div class="radar-title-group">
                   <span class="radar-badge">
-                    <span class="live-dot green"></span>
+                    <span class="live-dot green" aria-hidden="true"></span>
                     <span>LIVE FRONTIER RADAR</span>
                   </span>
                   <h2 class="radar-heading">Creative AI &amp; Systems Stream</h2>
                   <span class="radar-sync-time">Synced: ${this.lastLiveSync}</span>
                 </div>
-                <button type="button" class="radar-refresh-btn ${this.isFetchingLiveNews ? 'spinning' : ''}" id="btn-refresh-radar" title="Fetch Latest Live Frontier AI & Creative Tech Updates">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <button type="button" class="radar-refresh-btn ${this.isFetchingLiveNews ? 'spinning' : ''}" id="btn-refresh-radar" title="Fetch Latest Live Frontier AI &amp; Creative Tech Updates" ${this.isFetchingLiveNews ? 'aria-busy="true"' : ''}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                   <span>Sync API</span>
                 </button>
               </div>
 
-              <!-- Multi-Topic Real-Time Radar Switcher -->
-              <div class="radar-topic-switcher" role="group" aria-label="Select News Feed Topic">
-                <button type="button" class="radar-topic-btn ${this.radarTopic === 'growth' ? 'active' : ''}" data-topic="growth">🎨 Design</button>
-                <button type="button" class="radar-topic-btn ${this.radarTopic === 'ai' ? 'active' : ''}" data-topic="ai">🤖 Frontier AI</button>
-                <button type="button" class="radar-topic-btn ${this.radarTopic === 'data' ? 'active' : ''}" data-topic="data">📊 Synthesis</button>
-                <button type="button" class="radar-topic-btn ${this.radarTopic === 'tech' ? 'active' : ''}" data-topic="tech">⚡ WebGL/Code</button>
+              <!-- Multi-Topic Real-Time Radar Switcher (WAI-ARIA Manual-Activation Tabs) -->
+              <div class="radar-topic-switcher" role="tablist" aria-label="Live Frontier Radar Topics">
+                ${RADAR_TOPICS.map((t) => {
+                  const isSelected = this.radarTopic === t.id;
+                  return `
+                    <button
+                      type="button"
+                      class="radar-topic-btn ${isSelected ? 'active' : ''}"
+                      id="radar-tab-${t.id}"
+                      role="tab"
+                      aria-selected="${isSelected ? 'true' : 'false'}"
+                      tabindex="${isSelected ? '0' : '-1'}"
+                      data-topic="${t.id}"
+                    >
+                      <span class="radar-tab-icon" aria-hidden="true">${t.icon}</span>
+                      <span>${this.escapeHtml(t.label)}</span>
+                    </button>
+                  `;
+                }).join('')}
               </div>
 
-              <div class="radar-news-list" id="radar-news-mount">
+              <div class="radar-news-list" id="radar-news-mount" role="tabpanel" aria-labelledby="radar-tab-${this.escapeHtml(this.radarTopic)}">
                 ${this.renderNewsHtml()}
               </div>
             </div>
@@ -232,7 +372,7 @@ export class IntelFeed {
             <div class="radar-card platform-health-card">
               <div class="radar-card-header">
                 <span class="radar-badge">
-                  <span class="live-dot blue"></span>
+                  <span class="live-dot blue" aria-hidden="true"></span>
                   <span>PROTOTYPE TELEMETRY</span>
                 </span>
                 <h3 class="radar-sub-heading">Creative Subdomains &amp; Runtime SLA</h3>
@@ -240,35 +380,35 @@ export class IntelFeed {
               <div class="platform-sla-list">
                 <div class="sla-row">
                   <div class="sla-name">
-                    <span class="sla-dot green"></span>
+                    <span class="sla-dot green" aria-hidden="true"></span>
                     <span>JobHelper LLM Rubric Engine</span>
                   </div>
                   <span class="sla-metric">99.98% · 24ms</span>
                 </div>
                 <div class="sla-row">
                   <div class="sla-name">
-                    <span class="sla-dot green"></span>
+                    <span class="sla-dot green" aria-hidden="true"></span>
                     <span>Picta 60 FPS WebRTC Shader Lens</span>
                   </div>
                   <span class="sla-metric">60 FPS · On-Device</span>
                 </div>
                 <div class="sla-row">
                   <div class="sla-name">
-                    <span class="sla-dot green"></span>
+                    <span class="sla-dot green" aria-hidden="true"></span>
                     <span>Databricks Delta Lake Synthesis</span>
                   </div>
                   <span class="sla-metric">142ms Execution</span>
                 </div>
                 <div class="sla-row">
                   <div class="sla-name">
-                    <span class="sla-dot green"></span>
+                    <span class="sla-dot green" aria-hidden="true"></span>
                     <span>Tocaito Web NFC Hardware Bridge</span>
                   </div>
                   <span class="sla-metric">&lt;300ms Tap</span>
                 </div>
                 <div class="sla-row">
                   <div class="sla-name">
-                    <span class="sla-dot green"></span>
+                    <span class="sla-dot green" aria-hidden="true"></span>
                     <span>BizPay &amp; Hackea Cloud Run Nodes</span>
                   </div>
                   <span class="sla-metric">100% Uptime</span>
@@ -284,18 +424,21 @@ export class IntelFeed {
                 Open-source generative prototypes, tool-calling patterns, and human-centric interface experiments shared once a month.
               </p>
               <form class="nl-form" id="feed-newsletter-form">
-                <input type="email" class="nl-input" id="nl-email-input" placeholder="your.email@domain.com" required aria-label="Email address for monthly creative tech notes" />
+                <label for="nl-email-input" class="sr-only">Email address for monthly creative tech notes</label>
+                <input type="email" class="nl-input" id="nl-email-input" placeholder="your.email@domain.com" required autocomplete="email" />
                 <button type="submit" class="nl-submit-btn">Subscribe</button>
               </form>
               <div class="nl-footer-links">
                 <a href="https://linkedin.com/in/fabian-velez-vicente" target="_blank" rel="noopener noreferrer" class="nl-linkedin-link">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                   <span>Follow on LinkedIn</span>
                 </a>
               </div>
             </div>
           </aside>
         </div>
+
+        <div class="sr-only" aria-live="polite" aria-atomic="true" data-intel-status></div>
       </div>
     `;
   }
@@ -305,9 +448,9 @@ export class IntelFeed {
     if (posts.length === 0) {
       return `
         <div class="feed-empty-state">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           <div class="empty-title">No matching playbooks found</div>
-          <div class="empty-desc">Try clearing your search query or selecting "All Playbooks".</div>
+          <div class="empty-desc">Try clearing your search query or selecting "All Lab Notes".</div>
           <button type="button" class="luxury-btn primary-gold" id="btn-reset-feed-filters" style="margin-top: 14px; font-size: 11px;">
             Reset Filters
           </button>
@@ -319,106 +462,123 @@ export class IntelFeed {
       .map((post) => {
         const isExpanded = this.expandedPostIds.has(post.id);
         const reactions = this.reactions[post.id] || post.reactions;
+        const postUserReactions = this.userReactions[post.id] || {};
+        const safePostId = this.escapeHtml(post.id);
+        const safeTitle = this.escapeHtml(post.title);
 
         return `
-        <article class="intel-post-card" id="card-${post.id}" data-post-id="${post.id}">
+        <article class="intel-post-card" id="card-${safePostId}" data-post-id="${safePostId}">
           <!-- Post Author & Accreditations Header -->
           <div class="post-header-row">
             <div class="post-author-block">
               <div class="post-avatar-wrap">
-                <img src="${post.author.avatar}" alt="${post.author.name}" class="post-author-img" width="44" height="44" loading="lazy" />
-                <span class="post-nw-dot" title="Novu Works Verified"></span>
+                <img src="${this.escapeHtml(post.author.avatar)}" alt="${this.escapeHtml(post.author.name)}" class="post-author-img" width="44" height="44" loading="lazy" />
+                <span class="post-nw-dot" title="Novu Works Verified" aria-hidden="true"></span>
               </div>
               <div class="post-author-meta">
                 <div class="post-author-name-row">
-                  <span class="post-author-name">${post.author.name}</span>
-                  <span class="post-verified-badge" title="Verified Track Record">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                  <span class="post-author-name">${this.escapeHtml(post.author.name)}</span>
+                  <span class="post-verified-badge" title="Verified Track Record" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#38bdf8" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
                   </span>
                 </div>
-                <span class="post-author-title">${post.author.title}</span>
-                <span class="post-employer-pill">${post.author.badge}</span>
+                <span class="post-author-title">${this.escapeHtml(post.author.title)}</span>
+                <span class="post-employer-pill">${this.escapeHtml(post.author.badge)}</span>
               </div>
             </div>
             <div class="post-timestamp-group">
               <a href="https://linkedin.com/in/fabian-velez-vicente" target="_blank" rel="noopener noreferrer" class="post-linkedin-pill" title="Mirrored from Fabian's verified LinkedIn feed">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="#0a66c2"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                <span>LinkedIn Post</span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#0a66c2" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                <span>LinkedIn Post<span class="sr-only"> — ${safeTitle}</span></span>
               </a>
-              <span class="post-date">${post.publishedAt}</span>
-              <span class="post-read-time">· ${post.readTime}</span>
+              <span class="post-date">${this.escapeHtml(post.publishedAt)}</span>
+              <span class="post-read-time">· ${this.escapeHtml(post.readTime)}</span>
             </div>
           </div>
 
           <!-- Tags & Metrics Highlight -->
           <div class="post-tags-row">
             <div class="post-tag-chips">
-              ${post.tags.map((t) => `<span class="post-tag">#${t}</span>`).join('')}
+              ${post.tags.map((t) => `<span class="post-tag">#${this.escapeHtml(t)}</span>`).join('')}
             </div>
-            <span class="post-metric-badge">${post.metricsBadge}</span>
+            <span class="post-metric-badge">${this.escapeHtml(post.metricsBadge)}</span>
           </div>
 
           <!-- Post Content -->
           <div class="post-body">
-            <h2 class="post-title" data-action="toggle-expand">${post.title}</h2>
-            <p class="post-summary">${post.summary}</p>
+            <h2 class="post-title">
+              <button
+                type="button"
+                class="post-title-btn"
+                data-action="toggle-expand"
+                aria-expanded="${isExpanded ? 'true' : 'false'}"
+                aria-controls="post-panel-${safePostId}"
+              >${safeTitle}</button>
+            </h2>
+            <p class="post-summary">${this.escapeHtml(post.summary)}</p>
 
-            ${
-              isExpanded
-                ? `
+            <div
+              class="post-expanded-panel"
+              id="post-panel-${safePostId}"
+              data-post-panel="${safePostId}"
+              ${isExpanded ? '' : 'hidden="until-found"'}
+            >
               <div class="post-expanded-content">
                 ${post.content}
               </div>
-            `
-                : ''
-            }
+            </div>
           </div>
 
           <!-- Expand / Collapse Bar -->
           <div class="post-expand-toggle-bar">
-            <button type="button" class="post-toggle-btn" data-action="toggle-expand">
-              <span>${isExpanded ? 'Collapse Full Playbook' : 'Read Full Playbook & Code'}</span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform: ${isExpanded ? 'rotate(180deg)' : 'none'}; transition: transform 0.2s ease;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <button
+              type="button"
+              class="post-toggle-btn ${isExpanded ? 'is-expanded' : ''}"
+              data-action="toggle-expand"
+              aria-expanded="${isExpanded ? 'true' : 'false'}"
+              aria-controls="post-panel-${safePostId}"
+            >
+              <span class="post-toggle-label">${isExpanded ? 'Collapse Full Playbook' : 'Read Full Playbook & Code'}</span>
+              <span class="sr-only">: ${safeTitle}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
           </div>
 
           <!-- Post Reactive Footer -->
           <footer class="post-footer">
             <div class="post-reactions-group">
-              <button type="button" class="reaction-btn" data-reaction="insightful" title="Insightful Framework">
-                <span class="react-emoji">💡</span>
-                <span class="react-label">Insight</span>
-                <span class="react-count">${reactions.insightful}</span>
-              </button>
-              <button type="button" class="reaction-btn" data-reaction="applaud" title="Applaud Execution">
-                <span class="react-emoji">👏</span>
-                <span class="react-label">Applaud</span>
-                <span class="react-count">${reactions.applaud}</span>
-              </button>
-              <button type="button" class="reaction-btn" data-reaction="scale" title="Ready to Scale">
-                <span class="react-emoji">🚀</span>
-                <span class="react-label">Scale</span>
-                <span class="react-count">${reactions.scale}</span>
-              </button>
-              <button type="button" class="reaction-btn" data-reaction="bookmarked" title="Bookmark Insight">
-                <span class="react-emoji">🔖</span>
-                <span class="react-label">Save</span>
-                <span class="react-count">${reactions.bookmarked}</span>
-              </button>
+              ${REACTION_META.map((meta) => {
+                const isReacted = Boolean(postUserReactions[meta.key]);
+                const count = reactions[meta.key] ?? 0;
+                return `
+                  <button
+                    type="button"
+                    class="reaction-btn"
+                    data-reaction="${meta.key}"
+                    title="${meta.title}"
+                    aria-pressed="${isReacted ? 'true' : 'false'}"
+                  >
+                    <span class="react-emoji" aria-hidden="true">${meta.emoji}</span>
+                    <span class="react-label">${meta.label}</span>
+                    <span class="react-count">${count}</span>
+                    <span class="sr-only"> — ${safeTitle}</span>
+                  </button>
+                `;
+              }).join('')}
             </div>
 
             <div class="post-actions-group">
-              <a href="https://linkedin.com/in/fabian-velez-vicente" target="_blank" rel="noopener noreferrer" class="post-action-btn post-action-linkedin" title="View & discuss on LinkedIn">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#0a66c2"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                <span>LinkedIn</span>
+              <a href="https://linkedin.com/in/fabian-velez-vicente" target="_blank" rel="noopener noreferrer" class="post-action-btn post-action-linkedin" title="View &amp; discuss on LinkedIn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#0a66c2" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                <span>LinkedIn<span class="sr-only"> — ${safeTitle}</span></span>
               </a>
               <button type="button" class="post-action-btn" data-action="copy-post" title="Copy clean playbook text to clipboard">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                <span>Copy</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>Copy<span class="sr-only"> — ${safeTitle}</span></span>
               </button>
               <a href="mailto:fabianvvicente1@gmail.com?subject=Strategic%20Discussion:%20${encodeURIComponent(post.title)}" class="post-action-btn discuss-btn" title="Discuss this playbook directly with Fabián">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                <span>Discuss with Fabián</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span>Discuss with Fabián<span class="sr-only"> — ${safeTitle}</span></span>
               </a>
             </div>
           </footer>
@@ -452,7 +612,7 @@ export class IntelFeed {
 
   renderNewsHtml() {
     const statusBanner = this.newsStatusNote
-      ? `<div class="radar-news-status" style="font-size: 11px; color: var(--text-muted); padding: 6px 10px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--hairline);">${this.escapeHtml(this.newsStatusNote)}</div>`
+      ? `<div class="radar-news-status">${this.escapeHtml(this.newsStatusNote)}</div>`
       : '';
     return statusBanner + this.newsItems
       .map(
@@ -464,7 +624,7 @@ export class IntelFeed {
           </div>
           <a href="${this.sanitizeUrl(news.url)}" target="_blank" rel="noopener noreferrer" class="r-news-title">
             <span>${this.escapeHtml(news.title)}</span>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
           </a>
           <p class="r-news-summary">${this.escapeHtml(news.summary)}</p>
           <span class="r-news-cat">#${this.escapeHtml(news.category)}</span>
@@ -475,6 +635,7 @@ export class IntelFeed {
   }
 
   async fetchLiveNews(playAudio = true, topic = this.radarTopic) {
+    if (!this.container) return;
     if (this.newsAbortController) {
       try {
         this.newsAbortController.abort();
@@ -487,7 +648,10 @@ export class IntelFeed {
     if (playAudio) audio.click(1200);
 
     const refreshBtn = this.container.querySelector('#btn-refresh-radar');
-    if (refreshBtn) refreshBtn.classList.add('spinning');
+    if (refreshBtn) {
+      refreshBtn.classList.add('spinning');
+      refreshBtn.setAttribute('aria-busy', 'true');
+    }
 
     const loadingMount = this.container.querySelector('#radar-news-mount');
     if (loadingMount) {
@@ -495,21 +659,9 @@ export class IntelFeed {
       loadingMount.innerHTML = this.renderNewsSkeletonHtml();
     }
 
-    const topicQueries = {
-      growth: 'interactive design OR webgl OR accessibility',
-      ai: 'claude OR anthropic OR openai OR agentic',
-      data: 'databricks OR pyspark OR sql synthesis',
-      tech: 'creative coding OR threejs OR webrtc',
-    };
-    const topicLabels = {
-      growth: 'Interactive Design Stream',
-      ai: 'Frontier AI & Agents Stream',
-      data: 'Behavioral Synthesis Stream',
-      tech: 'Creative Coding & WebGL Stream',
-    };
-
-    const query = topicQueries[topic] || topicQueries.growth;
-    const categoryLabel = topicLabels[topic] || 'Live Industry Stream';
+    const topicCfg = RADAR_TOPICS.find((t) => t.id === topic) || RADAR_TOPICS[0];
+    const query = topicCfg.query;
+    const categoryLabel = topicCfg.streamLabel;
 
     let syncedLive = false;
     let emptyLiveResult = false;
@@ -565,7 +717,10 @@ export class IntelFeed {
 
       this.isFetchingLiveNews = false;
       this.lastLiveSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      if (refreshBtn) refreshBtn.classList.remove('spinning');
+      if (refreshBtn) {
+        refreshBtn.classList.remove('spinning');
+        refreshBtn.removeAttribute('aria-busy');
+      }
 
       const mount = this.container.querySelector('#radar-news-mount');
       if (mount) {
@@ -582,55 +737,129 @@ export class IntelFeed {
         audio.confirm();
         if (syncedLive) {
           this.showToast('Live Frontier AI & Creative Tech radar synchronized');
+          this.announceStatus(`${categoryLabel} updated with ${this.newsItems.length} stories.`);
         } else if (emptyLiveResult) {
           this.showToast('No live hits returned — displaying curated archive');
+          this.announceStatus(`No live hits for ${categoryLabel}; displaying ${this.newsItems.length} curated stories.`);
         } else {
           this.showToast('Live feed unreachable — displaying curated offline archive');
+          this.announceStatus(`Live feed unreachable; displaying ${this.newsItems.length} curated archive stories.`);
         }
       }
     }
   }
 
   formatRelativeTime(unixSecs) {
-    if (!unixSecs) return 'Recently';
-    const diffMin = Math.round((Date.now() / 1000 - unixSecs) / 60);
+    const ts = Number(unixSecs);
+    if (!Number.isFinite(ts) || ts <= 0) return 'Recently';
+    const diffSecs = Math.max(0, Math.round(Date.now() / 1000 - ts));
+    if (diffSecs < 60) return 'Just now';
+    const diffMin = Math.round(diffSecs / 60);
     if (diffMin < 60) return `${diffMin}m ago`;
     const diffHours = Math.round(diffMin / 60);
     if (diffHours < 24) return `${diffHours}h ago`;
     return `${Math.round(diffHours / 24)}d ago`;
   }
 
+  setPostExpanded(postId, expanded, { playAudio = true, skipHiddenMutation = false } = {}) {
+    if (!postId) return;
+    if (expanded) {
+      this.expandedPostIds.add(postId);
+      if (playAudio) audio.click(1050);
+    } else {
+      this.expandedPostIds.delete(postId);
+      if (playAudio) audio.click(750);
+    }
+
+    const card = Array.from(this.container?.querySelectorAll('.intel-post-card') || [])
+      .find((el) => el.dataset.postId === postId);
+    if (!card) return;
+
+    const panel = card.querySelector('.post-expanded-panel');
+    if (panel && !skipHiddenMutation) {
+      if (expanded) {
+        panel.hidden = false;
+        panel.removeAttribute('hidden');
+      } else {
+        panel.hidden = 'until-found';
+      }
+    }
+
+    card.querySelectorAll('[data-action="toggle-expand"]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    });
+
+    const toggleBtn = card.querySelector('.post-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-expanded', expanded);
+      const labelSpan = toggleBtn.querySelector('.post-toggle-label');
+      if (labelSpan) {
+        labelSpan.textContent = expanded ? 'Collapse Full Playbook' : 'Read Full Playbook & Code';
+      }
+    }
+  }
+
+  selectRadarTopic(topic) {
+    const topicCfg = RADAR_TOPICS.find((t) => t.id === topic);
+    if (!topicCfg || topic === this.radarTopic) return;
+    this.radarTopic = topic;
+
+    let selectedBtn = null;
+    this.container?.querySelectorAll('.radar-topic-btn').forEach((btn) => {
+      const isSelected = btn.dataset.topic === topic;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+      if (isSelected) selectedBtn = btn;
+    });
+
+    if (selectedBtn) {
+      selectedBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    const newsMount = this.container?.querySelector('#radar-news-mount');
+    if (newsMount) {
+      newsMount.setAttribute('aria-labelledby', `radar-tab-${topic}`);
+    }
+
+    this.fetchLiveNews(true, topic);
+  }
+
   bindEvents() {
-    // 1. Filter Chips
+    if (!this.container) return;
+
     this.container.addEventListener('click', (e) => {
+      // 1. Filter Chips
       const chip = e.target.closest('.filter-chip');
       if (chip) {
         const filter = chip.dataset.filter;
         this.activeFilter = filter;
         audio.click(900);
-        this.container.querySelectorAll('.filter-chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
+        this.container.querySelectorAll('.filter-chip').forEach((c) => {
+          const isSelected = c === chip;
+          c.classList.toggle('active', isSelected);
+          c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
         this.updatePosts();
+        const count = this.getFilteredPosts().length;
+        const filterLabel = filter === 'all' ? 'All Lab Notes' : filter;
+        this.announceStatus(`Showing ${count} ${count === 1 ? 'lab note' : 'lab notes'} for ${filterLabel}.`);
+        return;
       }
 
-      // 2. Expand / Collapse Playbook
+      // 2. Expand / Collapse Playbook (in-place mutation preserves keyboard focus)
       const expandTarget = e.target.closest('[data-action="toggle-expand"]');
       if (expandTarget) {
         const card = expandTarget.closest('.intel-post-card');
         if (card) {
           const postId = card.dataset.postId;
-          if (this.expandedPostIds.has(postId)) {
-            this.expandedPostIds.delete(postId);
-            audio.click(750);
-          } else {
-            this.expandedPostIds.add(postId);
-            audio.click(1050);
-          }
-          this.updatePosts();
+          const nextExpanded = !this.expandedPostIds.has(postId);
+          this.setPostExpanded(postId, nextExpanded);
         }
+        return;
       }
 
-      // 3. Reactions
+      // 3. Reactions (toggleable with aria-pressed persistence)
       const reactionBtn = e.target.closest('.reaction-btn');
       if (reactionBtn) {
         const card = reactionBtn.closest('.intel-post-card');
@@ -640,15 +869,38 @@ export class IntelFeed {
           if (!this.reactions[postId]) {
             this.reactions[postId] = { insightful: 0, applaud: 0, scale: 0, bookmarked: 0 };
           }
-          this.reactions[postId][reactionKey] = (this.reactions[postId][reactionKey] || 0) + 1;
-          this.saveReactions();
-          audio.click(1400);
+          if (!this.userReactions[postId]) {
+            this.userReactions[postId] = {};
+          }
+          const wasReacted = Boolean(this.userReactions[postId][reactionKey]);
+          const nextReacted = !wasReacted;
+          this.userReactions[postId][reactionKey] = nextReacted;
 
+          const currentCount = Number(this.reactions[postId][reactionKey]) || 0;
+          const nextCount = Math.max(0, currentCount + (nextReacted ? 1 : -1));
+          this.reactions[postId][reactionKey] = nextCount;
+          this.saveReactions();
+          this.saveUserReactions();
+          audio.click(nextReacted ? 1400 : 850);
+
+          reactionBtn.setAttribute('aria-pressed', nextReacted ? 'true' : 'false');
           const countSpan = reactionBtn.querySelector('.react-count');
-          if (countSpan) countSpan.textContent = this.reactions[postId][reactionKey];
-          reactionBtn.classList.add('reacted');
-          setTimeout(() => reactionBtn.classList.remove('reacted'), 400);
+          if (countSpan) countSpan.textContent = String(nextCount);
+          if (nextReacted) {
+            reactionBtn.classList.add('reacted');
+            setTimeout(() => reactionBtn.classList.remove('reacted'), 400);
+          } else {
+            reactionBtn.classList.remove('reacted');
+          }
+
+          const labelText = reactionBtn.querySelector('.react-label')?.textContent || reactionKey;
+          this.announceStatus(
+            nextReacted
+              ? `${labelText} reaction added. Total ${nextCount}.`
+              : `${labelText} reaction removed. Total ${nextCount}.`
+          );
         }
+        return;
       }
 
       // 4. Copy Playbook Action
@@ -664,50 +916,119 @@ export class IntelFeed {
               if (ok) {
                 audio.confirm();
                 this.showToast('Playbook copied to clipboard');
+                this.announceStatus('Playbook copied to clipboard.');
               } else {
                 this.showToast('Clipboard permission unavailable in this browser context');
+                this.announceStatus('Clipboard permission unavailable in this browser context.');
               }
             });
           }
         }
+        return;
       }
 
       // 5. Refresh Radar Button
       if (e.target.closest('#btn-refresh-radar')) {
         this.fetchLiveNews(true, this.radarTopic);
+        return;
       }
 
       // 5b. News Topic Switcher
       const topicBtn = e.target.closest('.radar-topic-btn');
       if (topicBtn) {
         const topic = topicBtn.dataset.topic;
-        if (topic && topic !== this.radarTopic) {
-          this.radarTopic = topic;
-          this.container.querySelectorAll('.radar-topic-btn').forEach((b) => b.classList.toggle('active', b === topicBtn));
-          this.fetchLiveNews(true, topic);
-        }
+        this.selectRadarTopic(topic);
+        return;
       }
 
-      // 6. Reset Filters Button in Empty State
+      // 6. Clear Search Button
+      if (e.target.closest('#btn-clear-feed-search')) {
+        this.searchQuery = '';
+        const searchInput = this.container.querySelector('#feed-search-input');
+        const clearBtn = this.container.querySelector('#btn-clear-feed-search');
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        if (clearBtn) clearBtn.hidden = true;
+        audio.click(800);
+        this.updatePosts();
+        const count = this.getFilteredPosts().length;
+        this.announceStatus(`Search cleared. Showing ${count} ${count === 1 ? 'lab note' : 'lab notes'}.`);
+        return;
+      }
+
+      // 7. Reset Filters Button in Empty State
       if (e.target.closest('#btn-reset-feed-filters')) {
         this.activeFilter = 'all';
         this.searchQuery = '';
         const searchInput = this.container.querySelector('#feed-search-input');
+        const clearBtn = this.container.querySelector('#btn-clear-feed-search');
         if (searchInput) searchInput.value = '';
+        if (clearBtn) clearBtn.hidden = true;
         this.container.querySelectorAll('.filter-chip').forEach((c) => {
-          c.classList.toggle('active', c.dataset.filter === 'all');
+          const isAll = c.dataset.filter === 'all';
+          c.classList.toggle('active', isAll);
+          c.setAttribute('aria-pressed', isAll ? 'true' : 'false');
         });
         audio.click(800);
         this.updatePosts();
+        const count = this.getFilteredPosts().length;
+        this.announceStatus(`Filters reset. Showing all ${count} lab notes.`);
+        this.container.querySelector('.filter-chip[data-filter="all"]')?.focus();
       }
     });
 
-    // Search Input
+    // Reveal collapsed playbooks automatically on browser Find-in-Page matches
+    this.container.addEventListener('beforematch', (e) => {
+      const panel = e.target?.closest?.('.post-expanded-panel');
+      if (!panel) return;
+      const postId = panel.dataset.postPanel;
+      if (!postId) return;
+      this.setPostExpanded(postId, true, { playAudio: false, skipHiddenMutation: true });
+    });
+
+    // Manual-activation WAI-ARIA tablist keyboard navigation for Live Frontier Radar topics
+    const radarTablist = this.container.querySelector('.radar-topic-switcher');
+    if (radarTablist) {
+      radarTablist.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        const tabs = Array.from(radarTablist.querySelectorAll('.radar-topic-btn'));
+        if (tabs.length === 0) return;
+        const currentIdx = tabs.indexOf(document.activeElement);
+        const activeIdx = currentIdx >= 0 ? currentIdx : tabs.findIndex((t) => t.dataset.topic === this.radarTopic);
+        let nextIdx = activeIdx >= 0 ? activeIdx : 0;
+        if (e.key === 'ArrowRight') nextIdx = (nextIdx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (nextIdx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        e.preventDefault();
+        const targetTab = tabs[nextIdx];
+        if (targetTab) {
+          targetTab.focus();
+          targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+    }
+
+    // Search Input (debounced aria-live result announcement)
     const searchInput = this.container.querySelector('#feed-search-input');
+    const clearBtn = this.container.querySelector('#btn-clear-feed-search');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         this.searchQuery = e.target.value;
+        if (clearBtn) clearBtn.hidden = !this.searchQuery;
         this.updatePosts();
+        const count = this.getFilteredPosts().length;
+        const trimmed = this.searchQuery.trim();
+        if (trimmed) {
+          this.announceStatus(
+            `${count} ${count === 1 ? 'lab note' : 'lab notes'} matching "${trimmed}".`,
+            300
+          );
+        } else {
+          this.announceStatus(`Showing ${count} ${count === 1 ? 'lab note' : 'lab notes'}.`, 300);
+        }
       });
     }
 
@@ -726,6 +1047,7 @@ export class IntelFeed {
             window.location.href = `mailto:fabianvvicente1@gmail.com?subject=${subject}&body=${body}`;
           } catch (_) {}
           this.showToast(`Static preview: opening email client to request Memo delivery for ${email}`);
+          this.announceStatus(`Opening email client to request Creative Experiments Memo delivery for ${email}.`);
           emailInput.value = '';
         }
       });

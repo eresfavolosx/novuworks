@@ -193,6 +193,9 @@ body {
 
   .gh-dot-live,
   .radar-refresh-btn.spinning svg,
+  .post-toggle-btn svg,
+  .reaction-btn,
+  .reaction-btn.reacted,
   .status-pulse-dot,
   .live-dot,
   .nw-skeleton::after,
@@ -204,6 +207,10 @@ body {
   .cinematic-master-intro {
     animation: none !important;
     transition: none !important;
+  }
+
+  .reaction-btn.reacted {
+    transform: none !important;
   }
 }
 
@@ -7503,6 +7510,8 @@ body.tesla-mode .hud-action-btn {
   color: #0f172a;
 }
 
+:root[data-theme="light"] .radar-topic-btn[aria-selected="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .radar-topic-btn[aria-selected="true"],
 :root[data-theme="light"] .radar-topic-btn.active,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .radar-topic-btn.active {
   background: #ecfeff;
@@ -7541,6 +7550,8 @@ body.tesla-mode .hud-action-btn {
 :root:has(> head > meta[name="color-scheme"][content="light"]) .feed-main-heading,
 :root[data-theme="light"] .post-title,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .post-title,
+:root[data-theme="light"] .post-expanded-content h3,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .post-expanded-content h3,
 :root[data-theme="light"] .post-expanded-content h4,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .post-expanded-content h4,
 :root[data-theme="light"] .radar-heading,
@@ -7557,7 +7568,9 @@ body.tesla-mode .hud-action-btn {
 }
 
 :root[data-theme="light"] .post-title:hover,
-:root:has(> head > meta[name="color-scheme"][content="light"]) .post-title:hover {
+:root:has(> head > meta[name="color-scheme"][content="light"]) .post-title:hover,
+:root[data-theme="light"] .post-title-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .post-title-btn:hover {
   color: #785300;
 }
 
@@ -7681,6 +7694,8 @@ body.tesla-mode .hud-action-btn {
   color: #0f172a;
 }
 
+:root[data-theme="light"] .filter-chip[aria-pressed="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .filter-chip[aria-pressed="true"],
 :root[data-theme="light"] .filter-chip.active,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .filter-chip.active {
   background: #fef3c7;
@@ -7694,6 +7709,24 @@ body.tesla-mode .hud-action-btn {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.14);
   color: #475569;
+}
+
+:root[data-theme="light"] .feed-search-box:focus-within,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .feed-search-box:focus-within {
+  border-color: #946800;
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+:root[data-theme="light"] .feed-search-clear-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .feed-search-clear-btn {
+  color: #475569;
+}
+
+:root[data-theme="light"] .feed-search-clear-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .feed-search-clear-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
 }
 
 :root[data-theme="light"] .feed-search-input,
@@ -7779,6 +7812,8 @@ body.tesla-mode .hud-action-btn {
   border-color: rgba(148, 104, 0, 0.35);
 }
 
+:root[data-theme="light"] .reaction-btn[aria-pressed="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .reaction-btn[aria-pressed="true"],
 :root[data-theme="light"] .reaction-btn.reacted,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .reaction-btn.reacted {
   color: #785300;
@@ -7851,6 +7886,13 @@ body.tesla-mode .hud-action-btn {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.15);
   color: #475569;
+}
+
+:root[data-theme="light"] .radar-news-status,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .radar-news-status {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #334155;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -8917,6 +8959,7 @@ body.tesla-mode .hud-action-btn {
   color: #ffffff;
 }
 
+.filter-chip[aria-pressed="true"],
 .filter-chip.active {
   background: rgba(212, 175, 55, 0.15);
   border-color: #d4af37;
@@ -8937,6 +8980,12 @@ body.tesla-mode .hud-action-btn {
   max-width: 360px;
 }
 
+.feed-search-box:focus-within {
+  border-color: #d4af37;
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
+}
+
 .feed-search-input {
   background: transparent;
   border: none;
@@ -8944,6 +8993,41 @@ body.tesla-mode .hud-action-btn {
   color: #ffffff;
   font-size: 12.5px;
   width: 100%;
+}
+
+.feed-search-input:focus-visible {
+  outline: none !important;
+}
+
+.feed-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.feed-search-clear-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--text-muted, #94a3b8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.feed-search-clear-btn[hidden] {
+  display: none;
+}
+
+.feed-search-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 
 .feed-search-input::placeholder {
@@ -9098,11 +9182,26 @@ body.tesla-mode .hud-action-btn {
   color: #ffffff;
   line-height: 1.35;
   margin-bottom: 10px;
-  cursor: pointer;
   transition: color 0.2s ease;
 }
 
-.post-title:hover {
+.post-title-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 0.2s ease;
+}
+
+.post-title:hover,
+.post-title-btn:hover {
   color: #d4af37;
 }
 
@@ -9112,6 +9211,8 @@ body.tesla-mode .hud-action-btn {
   line-height: 1.6;
 }
 
+/* Outer disclosure panel carries NO padding, borders, margins, or background
+   so hidden="until-found" renders no empty strip when collapsed. */
 .post-expanded-content {
   margin-top: 16px;
   padding-top: 16px;
@@ -9121,11 +9222,21 @@ body.tesla-mode .hud-action-btn {
   color: #d4d4d8;
 }
 
+.post-expanded-content h3,
 .post-expanded-content h4 {
   font-size: 15px;
   font-weight: 700;
   color: #ffffff;
   margin: 16px 0 8px;
+}
+
+.post-expanded-content ul {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+}
+
+.post-expanded-content li {
+  margin-bottom: 6px;
 }
 
 .post-expanded-content p {
@@ -9163,6 +9274,14 @@ body.tesla-mode .hud-action-btn {
   flex-shrink: 0;
 }
 
+.ih-num-sky {
+  color: #38bdf8;
+}
+
+.ih-num-green {
+  color: #4ade80;
+}
+
 .ih-text {
   font-size: 13px;
   color: #e4e4e7;
@@ -9195,6 +9314,14 @@ body.tesla-mode .hud-action-btn {
   cursor: pointer;
   padding: 4px 0;
   transition: opacity 0.2s ease;
+}
+
+.post-toggle-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.post-toggle-btn.is-expanded svg {
+  transform: rotate(180deg);
 }
 
 .post-toggle-btn:hover {
@@ -9237,6 +9364,12 @@ body.tesla-mode .hud-action-btn {
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
   border-color: rgba(212, 175, 55, 0.3);
+}
+
+.reaction-btn[aria-pressed="true"] {
+  background: rgba(212, 175, 55, 0.14);
+  color: #f3e5ab;
+  border-color: rgba(212, 175, 55, 0.45);
 }
 
 .reaction-btn.reacted {
@@ -9385,6 +9518,16 @@ body.tesla-mode .hud-action-btn {
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+.radar-news-status {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--hairline, rgba(255, 255, 255, 0.08));
 }
 
 .radar-news-list {
@@ -9536,6 +9679,12 @@ body.tesla-mode .hud-action-btn {
 
 .nl-input:focus {
   border-color: #d4af37;
+}
+
+.nl-input:focus-visible {
+  border-color: #d4af37;
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
 }
 
 .nl-submit-btn {
@@ -10881,25 +11030,41 @@ html.device-eco-power * {
   border: 1px dashed rgba(255, 255, 255, 0.08);
 }
 
-/* Radar Topic Switcher */
+/* Radar Topic Switcher (Single-Row Scrollable Tabs) */
 .radar-topic-switcher {
   display: flex;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
   margin-bottom: 14px;
+  padding-bottom: 4px;
+}
+
+.radar-topic-switcher::-webkit-scrollbar {
+  display: none;
 }
 
 .radar-topic-btn {
+  position: relative;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 28px;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 4px 10px 6px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #a1a1aa;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .radar-topic-btn:hover {
@@ -10907,10 +11072,41 @@ html.device-eco-power * {
   color: #ffffff;
 }
 
+.radar-topic-btn[aria-selected="true"],
 .radar-topic-btn.active {
   background: rgba(56, 189, 248, 0.15);
   border-color: #38bdf8;
   color: #38bdf8;
+}
+
+.radar-topic-btn[aria-selected="true"]::after,
+.radar-topic-btn.active::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 1px;
+  border-block-end: 2px solid currentColor;
+}
+
+@media (pointer: coarse) {
+  .filter-chip,
+  .radar-topic-btn,
+  .reaction-btn,
+  .post-toggle-btn,
+  .radar-refresh-btn,
+  .feed-search-clear-btn {
+    min-block-size: 36px;
+  }
+}
+
+@media (forced-colors: active) {
+  .radar-topic-btn[aria-selected="true"]::after,
+  .radar-topic-btn.active::after {
+    border-block-end-color: Highlight;
+  }
+
+  .filter-chip[aria-pressed="true"] {
+    border-color: Highlight;
+  }
 }
 
 @media (max-width: 768px) {
@@ -17478,6 +17674,18 @@ html.light-theme .text-gold,
 :root[data-theme="light"] .ih-num,
 html.light-theme .ih-num {
   color: #92400e !important;
+}
+
+:root[data-theme="light"] .ih-num.ih-num-sky,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .ih-num.ih-num-sky,
+html.light-theme .ih-num.ih-num-sky {
+  color: #0369a1 !important;
+}
+
+:root[data-theme="light"] .ih-num.ih-num-green,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .ih-num.ih-num-green,
+html.light-theme .ih-num.ih-num-green {
+  color: #047857 !important;
 }
 
 :root[data-theme="light"] .taino-sun-svg text[fill="#f59e0b"],

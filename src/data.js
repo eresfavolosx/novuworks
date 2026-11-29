@@ -1176,7 +1176,7 @@ export const INTEL_POSTS = [
     summary:
       'When raw model intelligence meets everyday creative work, magic happens only when the interface feels trustworthy and human. Here is how we combined deterministic tool-calling with human-in-the-loop steering across 20+ live prototypes.',
     content: `
-<p>When teams first experiment with frontier models, they often treat them like an oracle in a chat box. At <strong>Money Group</strong>, collaborating with a 100+ person organization across 5 consumer domains, we asked a different question: <em>what if frontier models acted like aninstrument you could play—one that gathers context, calls real tools, and hands a clear sketch back to the human creator?</em></p>
+<p>When teams first experiment with frontier models, they often treat them like an oracle in a chat box. At <strong>Money Group</strong>, collaborating with a 100+ person organization across 5 consumer domains, we asked a different question: <em>what if frontier models acted like an instrument you could play—one that gathers context, calls real tools, and hands a clear sketch back to the human creator?</em></p>
 
 <div class="intel-highlight-card">
   <div class="ih-num text-gold">20+ Prototypes</div>
@@ -1227,7 +1227,7 @@ if (drift > 0.05) {
 <p>Standard analytics tools chop a learner's multi-week exploration—browsing syllabi at midnight, comparing universities, returning on Sunday morning—into disconnected fragments. When you lose the thread of curiosity, the interface feels cold and generic.</p>
 
 <div class="intel-highlight-card">
-  <div class="ih-num" style="color: #38bdf8;">+200%</div>
+  <div class="ih-num ih-num-sky">+200%</div>
   <div class="ih-text">Surge in AI-guided learner inquiries and +50% discovery lift across 1,250+ harmonized learning portals.</div>
 </div>
 
@@ -1283,7 +1283,7 @@ synthesis_df = project_df.join(interaction_df, on="project_id").withColumn(
 # Prompts a human creative check-in and fresh prototype sketch 45 days early</code></pre>
 
 <div class="intel-highlight-card">
-  <div class="ih-num" style="color: #4ade80;">+83%</div>
+  <div class="ih-num ih-num-green">+83%</div>
   <div class="ih-text">Improvement in long-term creative continuity (95% sustained partnerships) alongside a +40% lift in studio prototyping velocity.</div>
 </div>
 
