@@ -255,7 +255,8 @@ class FabianPortfolioApp {
     try {
       this.visitorTools = new VisitorTools({
         spatial: this.spatial,
-        showToast: (msg) => this.showToast(msg)
+        showToast: (msg) => this.showToast(msg),
+        getActiveRoleLens: () => this.activeRoleLens,
       });
     } catch (e) {
       console.warn('Visitor Tools init notice:', e);
@@ -652,6 +653,7 @@ class FabianPortfolioApp {
       dlTools.setAttribute('href', resumePath);
       dlTools.setAttribute('download', resumeFilename);
     }
+    this.visitorTools?.syncRoleLens?.(lensId);
 
     if (!silent) {
       audio.click(850);
