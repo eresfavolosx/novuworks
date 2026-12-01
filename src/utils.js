@@ -69,19 +69,25 @@ export async function copyTextToClipboard(text) {
     }
   }
   if (typeof document === 'undefined') return false;
+  const previousFocus = document.activeElement;
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.setAttribute('aria-hidden', 'true');
+  ta.tabIndex = -1;
+  ta.style.position = 'fixed';
+  ta.style.insetBlockStart = '0';
+  ta.style.opacity = '0';
+  ta.style.pointerEvents = 'none';
   try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    ta.style.pointerEvents = 'none';
     document.body.appendChild(ta);
     ta.select();
     const ok = document.execCommand ? document.execCommand('copy') : false;
-    ta.remove();
     return Boolean(ok);
   } catch (_) {
     return false;
+  } finally {
+    ta.remove();
+    previousFocus?.focus?.({ preventScroll: true });
   }
 }
