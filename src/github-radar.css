@@ -1,0 +1,400 @@
+/* ─────────────────────────────────────────────────────────────
+   Novu Works — Live GitHub Codebase Radar Styles & A11y Polish
+   ───────────────────────────────────────────────────────────── */
+
+.gh-radar-root {
+  display: block;
+}
+
+.gh-user-badge {
+  flex-wrap: wrap;
+}
+
+.gh-dot-live,
+.gh-dot-partial,
+.gh-dot-snapshot {
+  flex-shrink: 0;
+}
+
+.gh-dot-partial {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+}
+
+.gh-dot-snapshot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+.gh-sync-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.gh-sync-badge--live {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.34);
+  color: #86efac;
+}
+
+.gh-sync-badge--partial {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #fcd34d;
+}
+
+.gh-sync-badge--snapshot {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+}
+
+/* ── WAI-ARIA Radar Filter & Sync Toolbar ─────────────────── */
+.gh-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.gh-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.gh-toolbar-sep {
+  width: 1px;
+  align-self: stretch;
+  min-block-size: 20px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.gh-filter-btn,
+.gh-refresh-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  min-block-size: 32px;
+  min-inline-size: 32px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gh-filter-count {
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+
+.gh-filter-btn[aria-pressed="true"] {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: rgba(240, 201, 84, 0.72);
+  color: #fef08a;
+  box-shadow: inset 0 0 0 1px rgba(240, 201, 84, 0.35);
+}
+
+.gh-refresh-btn[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.gh-refresh-icon {
+  flex-shrink: 0;
+}
+
+@media (pointer: coarse) {
+  .gh-filter-btn,
+  .gh-refresh-btn {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+    padding: 8px 13px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gh-filter-btn,
+  .gh-refresh-btn {
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .gh-refresh-icon.is-spinning {
+    animation: ghRadarSpin 0.85s linear infinite;
+  }
+}
+
+@keyframes ghRadarSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Semantic Repo Grid Reset ─────────────────────────────── */
+ul.gh-repos-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gh-repo-item {
+  display: flex;
+  min-width: 0;
+}
+
+.gh-repo-item > .gh-repo-card {
+  width: 100%;
+}
+
+/* ── Hover & Focus Indicators ─────────────────────────────── */
+@media (hover: hover) {
+  .gh-filter-btn:hover:not([aria-pressed="true"]) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+
+  .gh-refresh-btn:hover:not([aria-disabled="true"]) {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #e0f2fe;
+  }
+
+  .gh-repo-card:hover {
+    background: rgba(20, 22, 32, 0.95);
+    border-color: rgba(212, 160, 23, 0.45);
+  }
+
+  .gh-view-all-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+}
+
+.gh-filter-btn:focus-visible,
+.gh-refresh-btn:focus-visible,
+.gh-repo-card:focus-visible,
+.gh-view-all-link:focus-visible {
+  outline: 2px solid var(--gold-light, #f0c954);
+  outline-offset: 2px;
+}
+
+/* ── Light-Mode Contrast Parity (All 3 Theme Selectors) ───── */
+:root[data-theme="light"] .gh-toolbar,
+html.light-theme .gh-toolbar,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-toolbar {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .gh-toolbar-sep,
+html.light-theme .gh-toolbar-sep,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-toolbar-sep {
+  border-inline-start-color: rgba(15, 23, 42, 0.16);
+}
+
+:root[data-theme="light"] .gh-filter-btn,
+html.light-theme .gh-filter-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-filter-btn,
+:root[data-theme="light"] .gh-refresh-btn,
+html.light-theme .gh-refresh-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-refresh-btn {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #1e293b;
+}
+
+@media (hover: hover) {
+  :root[data-theme="light"] .gh-filter-btn:hover:not([aria-pressed="true"]),
+  html.light-theme .gh-filter-btn:hover:not([aria-pressed="true"]),
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .gh-filter-btn:hover:not([aria-pressed="true"]),
+  :root[data-theme="light"] .gh-refresh-btn:hover:not([aria-disabled="true"]),
+  html.light-theme .gh-refresh-btn:hover:not([aria-disabled="true"]),
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .gh-refresh-btn:hover:not([aria-disabled="true"]) {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.34);
+    color: #0f172a;
+  }
+
+  :root[data-theme="light"] .gh-repo-card:hover,
+  html.light-theme .gh-repo-card:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .gh-repo-card:hover {
+    background: #f8fafc !important;
+    border-color: rgba(146, 64, 14, 0.42) !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(146, 64, 14, 0.14);
+  }
+}
+
+:root[data-theme="light"] .gh-filter-btn[aria-pressed="true"],
+html.light-theme .gh-filter-btn[aria-pressed="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-filter-btn[aria-pressed="true"] {
+  background: #78350f;
+  border-color: #78350f;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .gh-sync-badge--live,
+html.light-theme .gh-sync-badge--live,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-sync-badge--live {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.32);
+  color: #065f46;
+}
+
+:root[data-theme="light"] .gh-sync-badge--partial,
+html.light-theme .gh-sync-badge--partial,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-sync-badge--partial,
+:root[data-theme="light"] .gh-sync-badge--snapshot,
+html.light-theme .gh-sync-badge--snapshot,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-sync-badge--snapshot {
+  background: rgba(180, 83, 9, 0.12);
+  border-color: rgba(180, 83, 9, 0.34);
+  color: #78350f;
+}
+
+:root[data-theme="light"] .gh-card-title-row,
+html.light-theme .gh-card-title-row,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-card-title-row {
+  color: #0369a1;
+}
+
+:root[data-theme="light"] .gh-card-footer,
+html.light-theme .gh-card-footer,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-card-footer {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .gh-lang-dot,
+html.light-theme .gh-lang-dot,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-lang-dot {
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.24);
+}
+
+:root[data-theme="light"] .gh-view-all-link:hover,
+html.light-theme .gh-view-all-link:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-view-all-link:hover {
+  color: #451a03 !important;
+}
+
+:root[data-theme="light"] .gh-filter-btn:focus-visible,
+html.light-theme .gh-filter-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-filter-btn:focus-visible,
+:root[data-theme="light"] .gh-refresh-btn:focus-visible,
+html.light-theme .gh-refresh-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-refresh-btn:focus-visible,
+:root[data-theme="light"] .gh-repo-card:focus-visible,
+html.light-theme .gh-repo-card:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-repo-card:focus-visible,
+:root[data-theme="light"] .gh-view-all-link:focus-visible,
+html.light-theme .gh-view-all-link:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .gh-view-all-link:focus-visible {
+  outline-color: #92400e;
+}
+
+/* ── Forced Colors / Windows High Contrast Mode ───────────── */
+@media (forced-colors: active) {
+  .gh-toolbar,
+  .gh-repo-card,
+  .gh-sync-badge {
+    border: 1px solid CanvasText;
+  }
+
+  .gh-toolbar-sep {
+    border-inline-start: 1px solid CanvasText;
+  }
+
+  .gh-filter-btn,
+  .gh-refresh-btn {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+  }
+
+  .gh-filter-btn[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .gh-filter-btn:focus-visible,
+  .gh-refresh-btn:focus-visible,
+  .gh-repo-card:focus-visible,
+  .gh-view-all-link:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .gh-lang-dot {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ── Mobile Toolbar Reflow ────────────────────────────────── */
+@media (max-width: 640px) {
+  .gh-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gh-toolbar-sep {
+    opacity: 0;
+    height: 0;
+    border: 0;
+    min-block-size: 0;
+  }
+
+  .gh-filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: inline proximity;
+    padding-bottom: 2px;
+  }
+
+  .gh-filter-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gh-filter-btn {
+    scroll-snap-align: start;
+  }
+
+  .gh-refresh-btn {
+    align-self: flex-start;
+  }
+}
