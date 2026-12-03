@@ -4,9 +4,11 @@
 //  The Trifecta of Mastery: Design × Marketing × Engineering
 // ─────────────────────────────────────────────────────────────
 
+import './bilingual-binary-hero.css';
 import { getLanguage } from './i18n.js';
 import { audio } from './audio.js';
 import { logCandidateEvent } from './firebase.js';
+import { bindDialogLightDismissFallback } from './utils.js';
 
 export const DISCIPLINE_DATA = {
   en: {
@@ -142,6 +144,10 @@ export class BilingualBinaryHero {
     this.currentLang = getLanguage() || 'en';
     this.autoTimer = null;
     this.isOpen = false;
+    this.hasSelectionChanged = false;
+    this._pendingApplyLens = false;
+    this._closeToken = 0;
+    this._announceTimer = null;
 
     this.dom = {
       introOverlay: document.getElementById('cinematic-master-intro'),
@@ -149,7 +155,9 @@ export class BilingualBinaryHero {
       btnEnter: document.getElementById('btn-enter-portfolio'),
       progressFill: document.getElementById('intro-progress-fill'),
       statementContainer: document.getElementById('intro-statement-display'),
-      discCards: document.querySelectorAll('.intro-disc-card'),
+      tablist: document.getElementById('intro-disciplines-tablist'),
+      statusLive: document.getElementById('intro-status-live'),
+      discCards: Array.from(document.querySelectorAll('.intro-disc-card')),
       btnTailorExperience: document.getElementById('btn-tailor-experience'),
       heroHybridBar: document.getElementById('hero-hybrid-bar')
     };
@@ -157,6 +165,7 @@ export class BilingualBinaryHero {
 
   init() {
     this.bindEvents();
+    this.syncLocaleAccessibility();
     this.render();
 
     // Do NOT auto-open modal on initial page load.
@@ -165,63 +174,143 @@ export class BilingualBinaryHero {
   }
 
   bindEvents() {
-    // 1. Skip / Enter buttons
+    // 1. Close / Apply buttons
     if (this.dom.btnSkip) {
-      this.dom.btnSkip.addEventListener('click', () => this.closeIntro());
+      this.dom.btnSkip.addEventListener('click', () => this.closeIntro(false));
     }
     if (this.dom.btnEnter) {
-      this.dom.btnEnter.addEventListener('click', () => this.closeIntro());
+      this.dom.btnEnter.addEventListener('click', () => this.closeIntro(true));
     }
 
-    // 2. Discipline card clicks in modal
-    if (this.dom.discCards) {
-      this.dom.discCards.forEach((card) => {
+    // 2. Native <dialog> light-dismiss fallback (Safari), cancel animation guard, and close sync
+    if (this.dom.introOverlay) {
+      bindDialogLightDismissFallback(this.dom.introOverlay, () => this.closeIntro(false));
+
+      this.dom.introOverlay.addEventListener('cancel', (e) => {
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced || this.dom.introOverlay.hasAttribute('data-closing')) {
+          return;
+        }
+        e.preventDefault();
+        this.closeIntro(false);
+      });
+
+      this.dom.introOverlay.addEventListener('close', () => {
+        this.dom.introOverlay.returnValue = '';
+        this.dom.introOverlay.removeAttribute('data-closing');
+        this.dom.introOverlay.classList.remove('is-visible');
+        this.clearAutoTimer();
+        this.isOpen = false;
+
+        try {
+          sessionStorage.setItem('seen_cinematic_intro', '1');
+        } catch (e) {}
+
+        if (this._pendingApplyLens) {
+          this._applyLensToApp(this.currentDiscipline);
+        }
+        this._pendingApplyLens = false;
+        this.hasSelectionChanged = false;
+      });
+    }
+
+    // 3. Discipline card tabs in modal (manual-activation WAI-ARIA 2D tablist)
+    if (this.dom.discCards.length) {
+      this.dom.discCards.forEach((card, idx) => {
         card.addEventListener('click', () => {
           const disc = card.dataset.discipline;
           if (disc) {
             this.clearAutoTimer();
-            this.selectDiscipline(disc);
+            this.selectDiscipline(disc, { announce: true });
+          }
+        });
+
+        card.addEventListener('keydown', (e) => {
+          const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+          if (!keys.includes(e.key)) return;
+          e.preventDefault();
+
+          const count = this.dom.discCards.length;
+          if (!count) return;
+          const cols =
+            typeof window !== 'undefined' && window.matchMedia?.('(max-width: 520px)').matches
+              ? 1
+              : 2;
+
+          let nextIdx = idx;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % count;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + count) % count;
+          else if (e.key === 'ArrowDown') nextIdx = idx + cols < count ? idx + cols : idx % cols;
+          else if (e.key === 'ArrowUp') {
+            nextIdx = idx - cols >= 0 ? idx - cols : Math.min(count - 1, idx + cols);
+          } else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = count - 1;
+
+          const targetTab = this.dom.discCards[nextIdx];
+          if (targetTab) {
+            this.dom.discCards.forEach((c) => {
+              c.tabIndex = c === targetTab ? 0 : -1;
+            });
+            targetTab.focus();
+            targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           }
         });
       });
     }
 
-    // 3. Click/Keyboard Shortcuts inside Cinematic Intro modal:
-    // Header button is wired cleanly in main.js; only Escape dismisses this modal so
-    // pressing Enter or Space on focused discipline cards or action controls doesn't close prematurely.
-    document.addEventListener('keydown', (e) => {
-      if (!this.isOpen) return;
-
-      if (e.key === 'Escape') {
-        this.closeIntro();
-      } else if (e.key === '1') {
-        this.selectDiscipline('all');
-      } else if (e.key === '2') {
-        this.selectDiscipline('design');
-      } else if (e.key === '3') {
-        this.selectDiscipline('marketing');
-      } else if (e.key === '4') {
-        this.selectDiscipline('engineering');
-      }
-    });
-
-    // 5. Click outside card on backdrop to close
-    if (this.dom.introOverlay) {
-      this.dom.introOverlay.addEventListener('click', (e) => {
-        if (e.target.classList.contains('cinematic-intro-backdrop') || e.target === this.dom.introOverlay) {
-          this.closeIntro();
+    if (this.dom.tablist) {
+      this.dom.tablist.addEventListener('focusout', (e) => {
+        if (!this.dom.tablist.contains(e.relatedTarget)) {
+          this.dom.discCards.forEach((c) => {
+            c.tabIndex = c.getAttribute('aria-selected') === 'true' ? 0 : -1;
+          });
         }
       });
     }
+
+    // 4. Number key shortcuts (1-4) inside modal; native <dialog> owns Escape dismissal
+    document.addEventListener('keydown', (e) => {
+      if (!this.isOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+
+      const target = e.target;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const keyMap = {
+        '1': 'all',
+        '2': 'design',
+        '3': 'marketing',
+        '4': 'engineering'
+      };
+      const disc = keyMap[e.key];
+      if (!disc) return;
+
+      this.clearAutoTimer();
+      this.selectDiscipline(disc, { announce: true });
+      const activeTab = this.dom.discCards.find((c) => c.dataset.discipline === disc);
+      activeTab?.focus();
+    });
   }
 
   openIntro(withAutoTimer = false) {
     if (!this.dom.introOverlay) return;
 
+    this._closeToken += 1;
+    this.dom.introOverlay.removeAttribute('data-closing');
     this.isOpen = true;
-    this.dom.introOverlay.style.display = 'flex';
-    void this.dom.introOverlay.offsetWidth; // force reflow
-    this.dom.introOverlay.classList.add('is-visible');
+    this.hasSelectionChanged = false;
+    this._pendingApplyLens = false;
+    this.currentLang = getLanguage() || this.currentLang || 'en';
 
     try {
       audio.confirm();
@@ -241,8 +330,23 @@ export class BilingualBinaryHero {
       all: 'all'
     };
     this.currentDiscipline = discMap[activeLens] || 'all';
+    this.syncLocaleAccessibility();
     this.updateActiveCardUI(this.currentDiscipline);
     this.renderStatement();
+
+    if (typeof this.dom.introOverlay.showModal === 'function') {
+      if (!this.dom.introOverlay.open) {
+        this.dom.introOverlay.showModal();
+      }
+    } else {
+      this.dom.introOverlay.setAttribute('open', '');
+    }
+    this.dom.introOverlay.classList.add('is-visible');
+
+    const activeTab =
+      this.dom.discCards.find((c) => c.dataset.discipline === this.currentDiscipline) ||
+      this.dom.discCards[0];
+    activeTab?.focus?.({ preventScroll: true });
 
     if (withAutoTimer) {
       this.startAutoTimer();
@@ -251,11 +355,12 @@ export class BilingualBinaryHero {
     }
   }
 
-  closeIntro() {
-    if (!this.dom.introOverlay || !this.isOpen) return;
+  async closeIntro(applySelection = false) {
+    const dialog = this.dom.introOverlay;
+    if (!dialog || (!this.isOpen && !dialog.open)) return;
 
     this.clearAutoTimer();
-    this.isOpen = false;
+    this._pendingApplyLens = Boolean(applySelection);
 
     try {
       audio.click();
@@ -265,15 +370,48 @@ export class BilingualBinaryHero {
       sessionStorage.setItem('seen_cinematic_intro', '1');
     } catch (e) {}
 
-    this.dom.introOverlay.classList.remove('is-visible');
-    this.dom.introOverlay.classList.add('is-closing');
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    setTimeout(() => {
-      this.dom.introOverlay.style.display = 'none';
-      this.dom.introOverlay.classList.remove('is-closing');
-    }, 380);
+    if (prefersReduced || dialog.hasAttribute('data-closing') || typeof dialog.close !== 'function') {
+      dialog.removeAttribute('data-closing');
+      if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+        dialog.classList.remove('is-visible');
+        this.isOpen = false;
+        if (this._pendingApplyLens) {
+          this._applyLensToApp(this.currentDiscipline);
+        }
+        this._pendingApplyLens = false;
+        this.hasSelectionChanged = false;
+      }
+      return;
+    }
 
-    // Apply the selected discipline to the whole portfolio app
+    const token = ++this._closeToken;
+    dialog.setAttribute('data-closing', '');
+
+    const animations = typeof dialog.getAnimations === 'function'
+      ? dialog.getAnimations({ subtree: true })
+      : [];
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((resolve) => setTimeout(resolve, 320))
+      ]);
+    }
+
+    if (token !== this._closeToken || !dialog.hasAttribute('data-closing')) return;
+    dialog.removeAttribute('data-closing');
+    if (dialog.open) {
+      dialog.close();
+    }
+  }
+
+  _applyLensToApp(disciplineId) {
     if (this.app && typeof this.app.setRoleLens === 'function') {
       const lensMap = {
         all: 'master',
@@ -281,7 +419,7 @@ export class BilingualBinaryHero {
         marketing: 'revops_analytics',
         engineering: 'ai_engineering'
       };
-      const lens = lensMap[this.currentDiscipline] || 'master';
+      const lens = lensMap[disciplineId] || 'master';
       this.app.setRoleLens(lens);
     }
   }
@@ -298,7 +436,7 @@ export class BilingualBinaryHero {
     }
 
     this.autoTimer = setTimeout(() => {
-      this.closeIntro();
+      this.closeIntro(true);
     }, 3600);
   }
 
@@ -313,9 +451,13 @@ export class BilingualBinaryHero {
     }
   }
 
-  selectDiscipline(disciplineId) {
-    if (this.currentDiscipline === disciplineId) return;
+  selectDiscipline(disciplineId, { announce = false } = {}) {
+    if (this.currentDiscipline === disciplineId) {
+      this.updateActiveCardUI(disciplineId);
+      return;
+    }
     this.currentDiscipline = disciplineId;
+    this.hasSelectionChanged = true;
 
     try {
       audio.click();
@@ -323,16 +465,16 @@ export class BilingualBinaryHero {
 
     this.updateActiveCardUI(disciplineId);
     this.renderStatement();
+    this._applyLensToApp(disciplineId);
 
-    // Inform the main app lens
-    if (this.app && typeof this.app.setRoleLens === 'function') {
-      const lensMap = {
-        all: 'master',
-        design: 'tech_ops',
-        marketing: 'revops_analytics',
-        engineering: 'ai_engineering'
-      };
-      this.app.setRoleLens(lensMap[disciplineId] || 'master');
+    if (announce) {
+      const langData = DISCIPLINE_DATA[this.currentLang] || DISCIPLINE_DATA.en;
+      const disc = langData.disciplines[disciplineId] || langData.disciplines.all;
+      const msg =
+        this.currentLang === 'es'
+          ? `Enfoque actualizado: ${disc.pillLabel}`
+          : `Lens updated: ${disc.pillLabel}`;
+      this.announce(msg);
     }
 
     try {
@@ -344,17 +486,54 @@ export class BilingualBinaryHero {
   }
 
   updateActiveCardUI(disciplineId) {
-    if (this.dom.discCards) {
+    let activeTabId = 'intro-pill-all';
+    if (this.dom.discCards.length) {
       this.dom.discCards.forEach((card) => {
         const isActive = card.dataset.discipline === disciplineId;
         card.classList.toggle('active', isActive);
         card.setAttribute('aria-selected', String(isActive));
+        card.tabIndex = isActive ? 0 : -1;
+        if (isActive && card.id) {
+          activeTabId = card.id;
+        }
       });
     }
+    if (this.dom.statementContainer) {
+      this.dom.statementContainer.setAttribute('aria-labelledby', activeTabId);
+    }
+  }
+
+  syncLocaleAccessibility() {
+    const isEs = this.currentLang === 'es';
+    if (this.dom.btnSkip) {
+      this.dom.btnSkip.setAttribute(
+        'aria-label',
+        isEs ? 'Cerrar (Atajo: Escape)' : 'Close (Shortcut: Escape)'
+      );
+    }
+    if (this.dom.tablist) {
+      this.dom.tablist.setAttribute(
+        'aria-label',
+        isEs ? 'Disciplinas Principales' : 'Core Disciplines'
+      );
+    }
+  }
+
+  announce(message) {
+    const live = this.dom.statusLive;
+    if (!live || !message) return;
+    if (this._announceTimer) {
+      clearTimeout(this._announceTimer);
+    }
+    live.textContent = '';
+    this._announceTimer = setTimeout(() => {
+      live.textContent = message;
+    }, 30);
   }
 
   setLanguage(lang) {
     this.currentLang = lang === 'es' ? 'es' : 'en';
+    this.syncLocaleAccessibility();
     this.render();
   }
 
@@ -369,19 +548,34 @@ export class BilingualBinaryHero {
     const langData = DISCIPLINE_DATA[this.currentLang] || DISCIPLINE_DATA.en;
     const disc = langData.disciplines[this.currentDiscipline] || langData.disciplines.all;
 
-    const tagsHtml = disc.tags
-      .map((t) => `<span class="lens-tag">${t}</span>`)
-      .join('');
+    const header = document.createElement('div');
+    header.className = 'intro-statement-header';
 
-    this.dom.statementContainer.innerHTML = `
-      <div class="intro-statement-header">
-        <span class="statement-icon">${disc.icon}</span>
-        <h3 class="statement-headline">${disc.headline}</h3>
-      </div>
-      <p class="statement-body">${disc.body}</p>
-      <div class="statement-tags-row">${tagsHtml}</div>
-    `;
+    const icon = document.createElement('span');
+    icon.className = 'statement-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = disc.icon;
 
+    const headline = document.createElement('h2');
+    headline.className = 'statement-headline';
+    headline.textContent = disc.headline;
+
+    header.append(icon, headline);
+
+    const body = document.createElement('p');
+    body.className = 'statement-body';
+    body.textContent = disc.body;
+
+    const tagsRow = document.createElement('div');
+    tagsRow.className = 'statement-tags-row';
+    disc.tags.forEach((tag) => {
+      const span = document.createElement('span');
+      span.className = 'lens-tag';
+      span.textContent = tag;
+      tagsRow.appendChild(span);
+    });
+
+    this.dom.statementContainer.replaceChildren(header, body, tagsRow);
     this.dom.statementContainer.style.opacity = '1';
     this.dom.statementContainer.style.transform = 'translateY(0)';
   }

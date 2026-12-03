@@ -1651,72 +1651,72 @@
       </aside>
 
       <!-- Compact Executive Lens Modal ("The Trifecta of Mastery: Design × Marketing × Engineering") -->
-      <aside id="cinematic-master-intro" class="cinematic-intro-overlay" role="dialog" aria-modal="true" aria-label="The Trifecta of Mastery" style="display: none;">
-        <div class="cinematic-intro-backdrop"></div>
+      <dialog id="cinematic-master-intro" class="cinematic-intro-overlay" closedby="any" aria-labelledby="intro-modal-title" aria-describedby="intro-modal-manifesto">
+        <div id="intro-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
         <div class="cinematic-intro-card">
           <div class="intro-top-meta">
             <div class="intro-kicker-badge">
-              <span class="intro-dot"></span>
+              <span class="intro-dot" aria-hidden="true"></span>
               <span data-i18n="intro_kicker">NOVU.WORKS // THE RARE HYBRID</span>
             </div>
-            <button type="button" class="intro-skip-btn" id="btn-skip-intro" aria-label="Close dialog (Shortcut: ESC)">
+            <button type="button" class="intro-skip-btn" id="btn-skip-intro" aria-label="Close (Shortcut: Escape)">
               <span data-i18n="intro_close">Close</span>
-              <kbd class="intro-kbd">ESC</kbd>
+              <kbd class="intro-kbd" aria-hidden="true">ESC</kbd>
             </button>
           </div>
 
           <div class="intro-hero-block">
             <div class="intro-eyebrow" data-i18n="hybrid_badge_title">BEYOND CODE · THE HYBRID MAKER</div>
-            <h2 class="intro-headline">
+            <h1 id="intro-modal-title" class="intro-headline" data-i18n="intro_headline" data-i18n-html="true">
               The Creative Technologist.<br/>
               <span class="intro-gradient-text">Storytelling × Design × Frontier Tech.</span>
-            </h2>
-            <p class="intro-manifesto" data-i18n="hybrid_badge_subtitle">
+            </h1>
+            <p id="intro-modal-manifesto" class="intro-manifesto" data-i18n="hybrid_badge_subtitle">
               Select a creative lens to calibrate interactive prototypes, engineering depth, and human impact across the atelier:
             </p>
           </div>
 
-          <!-- 4 Core Disciplines Selection Grid (Compact 2x2 Grid) -->
-          <div class="intro-disciplines-grid" role="tablist" aria-label="Core Disciplines">
-            <button type="button" class="intro-disc-card active" data-discipline="all" id="intro-pill-all" role="tab" aria-selected="true">
+          <!-- 4 Core Disciplines Selection Grid (Compact 2x2 Grid, Manual-Activation Tablist) -->
+          <div class="intro-disciplines-grid" id="intro-disciplines-tablist" role="tablist" aria-label="Core Disciplines">
+            <button type="button" class="intro-disc-card active" data-discipline="all" id="intro-pill-all" role="tab" aria-selected="true" tabindex="0" autofocus>
               <div class="disc-header">
-                <span class="disc-icon">✨</span>
-                <span class="disc-badge disc-badge-gold">UNIFIED MAKER</span>
+                <span class="disc-icon" aria-hidden="true">✨</span>
+                <span class="disc-badge disc-badge-gold" data-i18n="intro_card_all_badge">UNIFIED MAKER</span>
               </div>
-              <div class="disc-title">The Hybrid Maker</div>
-              <div class="disc-sub">Synthesis of Storytelling, Design &amp; Code</div>
+              <div class="disc-title" data-i18n="intro_card_all_title">The Hybrid Maker</div>
+              <div class="disc-sub" data-i18n="intro_card_all_sub">Synthesis of Storytelling, Design &amp; Code</div>
             </button>
 
-            <button type="button" class="intro-disc-card" data-discipline="design" id="intro-pill-design" role="tab" aria-selected="false">
+            <button type="button" class="intro-disc-card" data-discipline="design" id="intro-pill-design" role="tab" aria-selected="false" tabindex="-1">
               <div class="disc-header">
-                <span class="disc-icon">🎨</span>
-                <span class="disc-badge disc-badge-pink">HUMAN-CENTRIC DESIGN</span>
+                <span class="disc-icon" aria-hidden="true">🎨</span>
+                <span class="disc-badge disc-badge-pink" data-i18n="intro_card_design_badge">HUMAN-CENTRIC DESIGN</span>
               </div>
-              <div class="disc-title">Design &amp; Sensory Craft</div>
-              <div class="disc-sub">60 FPS Shaders, Tactile UI &amp; Accessibility</div>
+              <div class="disc-title" data-i18n="intro_card_design_title">Design &amp; Sensory Craft</div>
+              <div class="disc-sub" data-i18n="intro_card_design_sub">60 FPS Shaders, Tactile UI &amp; Accessibility</div>
             </button>
 
-            <button type="button" class="intro-disc-card" data-discipline="marketing" id="intro-pill-marketing" role="tab" aria-selected="false">
+            <button type="button" class="intro-disc-card" data-discipline="marketing" id="intro-pill-marketing" role="tab" aria-selected="false" tabindex="-1">
               <div class="disc-header">
-                <span class="disc-icon">📖</span>
-                <span class="disc-badge disc-badge-cyan">NARRATIVE &amp; SYNTHESIS</span>
+                <span class="disc-icon" aria-hidden="true">📖</span>
+                <span class="disc-badge disc-badge-cyan" data-i18n="intro_card_marketing_badge">NARRATIVE &amp; SYNTHESIS</span>
               </div>
-              <div class="disc-title">Interactive Storytelling</div>
-              <div class="disc-sub">40M+ Journeys, Curiosity &amp; Cultural Resonance</div>
+              <div class="disc-title" data-i18n="intro_card_marketing_title">Interactive Storytelling</div>
+              <div class="disc-sub" data-i18n="intro_card_marketing_sub">40M+ Journeys, Curiosity &amp; Cultural Resonance</div>
             </button>
 
-            <button type="button" class="intro-disc-card" data-discipline="engineering" id="intro-pill-engineering" role="tab" aria-selected="false">
+            <button type="button" class="intro-disc-card" data-discipline="engineering" id="intro-pill-engineering" role="tab" aria-selected="false" tabindex="-1">
               <div class="disc-header">
-                <span class="disc-icon">⚡</span>
-                <span class="disc-badge disc-badge-emerald">FRONTIER ORCHESTRATION</span>
+                <span class="disc-icon" aria-hidden="true">⚡</span>
+                <span class="disc-badge disc-badge-emerald" data-i18n="intro_card_eng_badge">FRONTIER ORCHESTRATION</span>
               </div>
-              <div class="disc-title">Computer Engineering</div>
-              <div class="disc-sub">4.0 GPA, Stanford Fellow &amp; Agentic AI</div>
+              <div class="disc-title" data-i18n="intro_card_eng_title">Computer Engineering</div>
+              <div class="disc-sub" data-i18n="intro_card_eng_sub">4.0 GPA, Stanford Fellow &amp; Agentic AI</div>
             </button>
           </div>
 
           <!-- Dynamic Statement Box -->
-          <div class="intro-statement-box" id="intro-statement-display" aria-live="polite">
+          <div class="intro-statement-box" id="intro-statement-display" role="tabpanel" aria-labelledby="intro-pill-all" tabindex="0">
             <!-- Injected dynamically -->
           </div>
 
@@ -1724,11 +1724,11 @@
           <div class="intro-footer-actions">
             <button type="button" class="intro-enter-btn" id="btn-enter-portfolio">
               <span data-i18n="intro_apply">Apply Lens &amp; Continue</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
           </div>
         </div>
-      </aside>
+      </dialog>
 
       <!-- Toast Feedback Popup -->
       <div id="toast-banner" class="toast-popup" role="status" aria-live="polite"></div>
