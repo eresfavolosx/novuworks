@@ -169,7 +169,7 @@
     <div id="webgl-container" class="webgl-canvas-layer" aria-hidden="true"></div>
 
     <!-- Epic Cinematic Intro & Executive Signature Sign-Off Screen -->
-    <div id="particle-loading-screen" class="particle-loading-screen epic-intro-screen" role="dialog" aria-modal="true" aria-label="Fabián Vélez Vicente Executive Intro and Sign-Off">
+    <div id="particle-loading-screen" class="particle-loading-screen epic-intro-screen" role="dialog" aria-modal="true" aria-label="Fabián Vélez Vicente Executive Intro and Sign-Off" data-i18n-aria-label="intro_dialog_label">
       <div class="epic-intro-backdrop"></div>
       <div class="loading-sculpture-frame epic-intro-frame">
         <div class="loading-center-hud epic-intro-hud">
@@ -178,12 +178,12 @@
           <div class="intro-telemetry-header">
             <div class="loading-brand-badge">
               <img src="/assets/nw-mark-transparent.png" alt="" aria-hidden="true" class="intro-nw-icon" width="22" height="11" style="object-fit: contain;" />
-              <span class="loading-badge-dot"></span>
-              <span class="loading-badge-text">NOVU.WORKS // THE RARE HYBRID</span>
+              <span class="loading-badge-dot" aria-hidden="true"></span>
+              <span class="loading-badge-text" data-i18n="intro_kicker">NOVU.WORKS // THE RARE HYBRID</span>
             </div>
             <div class="intro-auth-stamp">
               <span class="intro-pr-flag" aria-hidden="true">🇵🇷</span>
-              <span>SAN JUAN, PUERTO RICO · US CITIZEN</span>
+              <span data-i18n="intro_auth_stamp">SAN JUAN, PUERTO RICO · US CITIZEN</span>
             </div>
           </div>
 
@@ -202,11 +202,11 @@
 
           <!-- Epic Enter Button -->
           <div class="intro-action-container">
-            <button type="button" class="epic-enter-btn" id="loading-skip-btn" aria-label="Enter Experience · Novu Works Portfolio">
-              <span class="epic-btn-glow"></span>
+            <button type="button" class="epic-enter-btn" id="loading-skip-btn" aria-label="Enter Experience · Novu Works Portfolio" data-i18n-aria-label="intro_enter_aria">
+              <span class="epic-btn-glow" aria-hidden="true"></span>
               <span class="epic-btn-content">
                 <span class="epic-btn-text" data-i18n="intro_enter_btn">ENTER EXPERIENCE</span>
-                <svg class="epic-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                <svg class="epic-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               </span>
             </button>
             <div class="intro-shortcut-hint" data-i18n="intro_shortcut_hint" data-i18n-html="true">Press <kbd class="intro-kbd">ENTER</kbd> or click anywhere to explore</div>

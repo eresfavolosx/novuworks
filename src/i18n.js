@@ -862,6 +862,19 @@ export const I18N_STRINGS = {
     btn_replay_intro: '🎬 Replay Intro & Sign-Off',
     sig_replay_btn: 'Replay Signature',
     sig_verified_stamp: 'VERIFIED CREATIVE SIGN-OFF',
+    intro_auth_stamp: 'SAN JUAN, PUERTO RICO · US CITIZEN',
+    intro_dialog_label: 'Fabián Vélez Vicente Executive Intro and Sign-Off',
+    intro_enter_aria: 'Enter Experience · Novu Works Portfolio',
+    sig_kicker: 'EXECUTIVE VERIFIED SIGN-OFF',
+    sig_geo: 'SAN JUAN, PR',
+    sig_title: 'Creative Technologist · Computer Engineering (4.0 GPA)',
+    sig_cred_stanford: 'Stanford Innovation Fellow',
+    sig_cred_alum: 'Money Group & Red Ventures Alum',
+    sig_cred_founder: 'NovuWorks Founder',
+    sig_svg_label: 'Authentic handwritten signature of Fabián Vélez Vicente',
+    sig_replay_title: 'Replay calligraphic signature animation',
+    sig_status_replaying: 'Replaying handwritten signature of Fabián Vélez Vicente.',
+    sig_status_verified: 'Verified executive signature of Fabián Vélez Vicente displayed.',
     nav_overview: 'Overview',
     nav_cases: 'Case Studies',
     nav_projects: 'Live Prototypes',
@@ -1097,6 +1110,19 @@ export const I18N_STRINGS = {
     btn_replay_intro: '🎬 Repetir Introducción y Firma',
     sig_replay_btn: 'Repetir Firma',
     sig_verified_stamp: 'FIRMA CREATIVA VERIFICADA',
+    intro_auth_stamp: 'SAN JUAN, PUERTO RICO · CIUDADANO DE EE. UU.',
+    intro_dialog_label: 'Introducción Ejecutiva y Firma de Fabián Vélez Vicente',
+    intro_enter_aria: 'Entrar a la Experiencia · Portafolio Novu Works',
+    sig_kicker: 'FIRMA EJECUTIVA VERIFICADA',
+    sig_geo: 'SAN JUAN, PR',
+    sig_title: 'Tecnólogo Creativo · Ingeniería de Computadoras (4.0 GPA)',
+    sig_cred_stanford: 'Becario de Innovación Stanford',
+    sig_cred_alum: 'Exalumno de Money Group y Red Ventures',
+    sig_cred_founder: 'Fundador de NovuWorks',
+    sig_svg_label: 'Firma manuscrita auténtica de Fabián Vélez Vicente',
+    sig_replay_title: 'Repetir animación caligráfica de la firma',
+    sig_status_replaying: 'Repitiendo la firma manuscrita de Fabián Vélez Vicente.',
+    sig_status_verified: 'Firma ejecutiva verificada de Fabián Vélez Vicente mostrada.',
     nav_overview: 'Resumen',
     nav_cases: 'Casos de Estudio',
     nav_projects: 'Prototipos en Vivo',
@@ -1330,7 +1356,8 @@ export function resolveInitialLanguage() {
     const urlParams = new URLSearchParams(window.location.search);
     const queryLang = urlParams.get('lang')?.toLowerCase();
     if (queryLang && SUPPORTED_LANGS.includes(queryLang)) {
-      return queryLang;
+      currentLang = queryLang;
+      return currentLang;
     }
   } catch (e) {
     // ignore
@@ -1339,13 +1366,15 @@ export function resolveInitialLanguage() {
   try {
     const saved = localStorage.getItem('nov_lang')?.toLowerCase();
     if (saved && SUPPORTED_LANGS.includes(saved)) {
-      return saved;
+      currentLang = saved;
+      return currentLang;
     }
   } catch (e) {
     // ignore
   }
 
-  return DEFAULT_LANG;
+  currentLang = DEFAULT_LANG;
+  return currentLang;
 }
 
 /**
@@ -1388,6 +1417,9 @@ export function updateProfileDataForLanguage(lang) {
  * Updates all DOM elements that have data-i18n attributes or targeted IDs
  */
 export function updateDomTranslations(lang) {
+  if (SUPPORTED_LANGS.includes(lang)) {
+    currentLang = lang;
+  }
   const dict = I18N_STRINGS[lang] || I18N_STRINGS.en;
 
   // 1. Elements with explicit data-i18n attribute
@@ -1407,6 +1439,14 @@ export function updateDomTranslations(lang) {
     const key = el.getAttribute('data-i18n-title');
     if (dict[key] !== undefined) {
       el.setAttribute('title', dict[key]);
+    }
+  });
+
+  // 2b. Elements with explicit data-i18n-aria-label attribute
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-aria-label');
+    if (dict[key] !== undefined) {
+      el.setAttribute('aria-label', dict[key]);
     }
   });
 
