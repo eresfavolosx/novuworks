@@ -3,7 +3,7 @@
 > *"What if complex frontier intelligence, spatial mathematics, and physical hardware felt as warm, tactile, and inviting as a story?"*
 
 **Live Interactive Atelier:** [https://novu.works](https://novu.works)  
-**Maker:** **Fabián Vélez Vicente** · Creative Technologist · B.S. Computer Engineering (*Summa Cum Laude*, 4.0 GPA) · Stanford University Innovation Fellow
+**Maker:** **Fabián Vélez Vicente** · Creative Technologist · B.S. in Computer Engineering, in progress · 4.0 GPA · Stanford University Innovation Fellow
 
 ---
 

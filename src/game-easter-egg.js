@@ -55,7 +55,7 @@ export class CyberArcadeGame {
       { id: 'va', z: -3400, name: 'Viva Advertising (My Company / Founder)', metric: '150+ Interactive Stories & Creative Systems Shipped' },
       { id: 'lp', z: -4800, name: 'Link Puerto Rico (My Company / Co-Founder)', metric: '100+ Community Systems & Satellite Networks Restored' },
       { id: 'st', z: -6200, name: 'Stanford University', metric: 'Stanford University Innovation Fellow (Design Thinking)' },
-      { id: 'up', z: -7600, name: 'Univ. Politécnica PR', metric: 'B.S. Computer Engineering (Summa Cum Laude 4.0 GPA)' },
+      { id: 'up', z: -7600, name: 'Univ. Politécnica PR', metric: 'B.S. in Computer Engineering, in progress · 4.0 GPA' },
     ];
 
     this.collectibles = [];

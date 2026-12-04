@@ -709,7 +709,7 @@ export const PROFILE = {
         'Satellite WAN, MDM Provisioning & Safety Firewalls',
         'Docker, Cloud Run, Azure & Firebase Multi-Site Edge',
         'Stanford University Innovation Fellow (d.school)',
-        'B.S. Computer Engineering (4.0 GPA) & Bilingual (EN/ES)',
+        'B.S. in Computer Engineering (in progress, 4.0 GPA) & Bilingual (EN/ES)',
       ],
     },
   ],

@@ -377,7 +377,7 @@ export const PROFILE_ES = {
       shortTitle: 'Líder de Sistemas Creativos y Prototipado Rápido',
       headline: 'Arquitecto de Sistemas Creativos, Prototipador Rápido y Creador Físico-Digital',
       summary:
-        'Creador práctico de sistemas e Ingeniero de Computadoras (Promedio 4.0) y Becario de Innovación en Stanford con más de 8 años de experiencia lanzando prototipos funcionales en software, nube y hardware físico.',
+        'Creador práctico de sistemas y estudiante de Ingeniería de Computadoras (promedio 4.0), becario de Innovación en Stanford con más de 8 años de experiencia lanzando prototipos funcionales en software, nube y hardware físico.',
       skills: [
         {
           title: 'Prototipado Físico-Digital y Rápido',

@@ -575,7 +575,7 @@ class FabianPortfolioApp {
           <div class="logo-badge-item" title="Stanford University (Innovation Fellow · Design Thinking & Strategy)">
             ${LOGOS.stanford}
           </div>
-          <div class="logo-badge-item" title="Universidad Politécnica de Puerto Rico (B.S. Computer Engineering, 4.0 GPA)">
+          <div class="logo-badge-item" title="Universidad Politécnica de Puerto Rico (B.S. in Computer Engineering in progress, 4.0 GPA)">
             ${LOGOS.politecnica}
           </div>
         </div>
@@ -596,7 +596,7 @@ class FabianPortfolioApp {
           <a href="https://linkpuertorico.org/" target="_blank" rel="noopener noreferrer" class="modal-logo-cell is-link" title="Link Puerto Rico (Co-Founder)">${LOGOS.linkPR}</a>
           <div class="modal-logo-cell" title="NovuWorks (Founder)">${LOGOS.novuWorks}</div>
           <div class="modal-logo-cell" title="Stanford University (Fellow)">${LOGOS.stanford}</div>
-          <div class="modal-logo-cell" title="Universidad Politécnica de PR (B.S. 4.0 GPA)">${LOGOS.politecnica}</div>
+          <div class="modal-logo-cell" title="Universidad Politécnica de PR (B.S. in Computer Engineering in progress, 4.0 GPA)">${LOGOS.politecnica}</div>
         </div>
       `;
     }
@@ -1548,7 +1548,7 @@ ${variant.skills.map((s) => `• ${s.title}: ${s.items}`).join('\n')}
 
 KEY PROOF POINTS & METRICS:
 ${variant.proofPoints ? variant.proofPoints.map((p) => `• [${p.metric}] ${p.title} (${p.sub}): ${p.desc}`).join('\n') : ''}
-• Education & Credentials: B.S. Computer Engineering (4.0 GPA), Universidad Politécnica de PR; Microsoft Certified Power BI Data Analyst Associate; Stanford University Innovation Fellow; Lean Six Sigma White Belt; CompTIA ITF+.`;
+• Education & Credentials: B.S. in Computer Engineering (in progress, 4.0 GPA), Universidad Politécnica de PR; Microsoft Certified Power BI Data Analyst Associate; Stanford University Innovation Fellow; Lean Six Sigma White Belt; CompTIA ITF+.`;
 
     copyTextToClipboard(text).then((ok) => {
       if (ok) {

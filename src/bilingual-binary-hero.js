@@ -13,7 +13,7 @@ import { bindDialogLightDismissFallback } from './utils.js';
 export const DISCIPLINE_DATA = {
   en: {
     badge_title: 'BEYOND CODE · THE HYBRID MAKER',
-    badge_subtitle: 'A creative technologist and computer engineer turning open-ended questions into working prototypes, interactive experiences, and human stories.',
+    badge_subtitle: 'A creative technologist and computer engineering student turning open-ended questions into working prototypes, interactive experiences, and human stories.',
     disciplines: {
       all: {
         id: 'all',
@@ -75,7 +75,7 @@ export const DISCIPLINE_DATA = {
   },
   es: {
     badge_title: 'MÁS ALLÁ DEL CÓDIGO · EL CREADOR HÍBRIDO',
-    badge_subtitle: 'Un tecnólogo creativo e ingeniero de computadoras transformando preguntas abiertas en prototipos funcionales, experiencias interactivas e historias humanas.',
+    badge_subtitle: 'Un tecnólogo creativo y estudiante de ingeniería de computadoras que transforma preguntas abiertas en prototipos funcionales, experiencias interactivas e historias humanas.',
     disciplines: {
       all: {
         id: 'all',
