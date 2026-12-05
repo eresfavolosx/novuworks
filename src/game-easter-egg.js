@@ -5,20 +5,49 @@
 //  "Back to the Future" featuring 88 MPH temporal displacement,
 //  twin flaming tire tracks, pulsing Y-flux capacitor, Mr. Fusion,
 //  dual turbine exhaust vents, endless procedural object recycling,
-//  invulnerability grace frames, and Web Audio synthesizer engine.
+//  invulnerability grace frames, delta-time physics, full EN/ES
+//  i18n, WCAG 2.2 AA semantics, and Web Audio synthesizer engine.
 // ─────────────────────────────────────────────────────────────
 
 import * as THREE from 'three';
 import { audio } from './audio.js';
+import { t } from './i18n.js';
+import './game-easter-egg.css';
+
+const MAX_CHRONO_SHIELDS = 4;
+
+const PAUSE_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>';
+const PLAY_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+const SOUND_ON_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+const SOUND_OFF_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatTemplate(template, vars = {}) {
+  return String(template ?? '').replace(/\{(\w+)\}/g, (_, key) =>
+    vars[key] !== undefined ? String(vars[key]) : ''
+  );
+}
 
 export class CyberArcadeGame {
   constructor(containerEl, onCloseCallback = null) {
     this.container = containerEl;
     this.onClose = onCloseCallback;
     this.isRunning = false;
+    this.isPaused = false;
+    this.isGameOver = false;
     this.isStopping = false;
     this.webglReady = false;
     this.animationId = null;
+    this.lastFrameTime = 0;
+    this.elapsedTime = 0;
 
     // Game state
     this.score = 0;
@@ -29,15 +58,30 @@ export class CyberArcadeGame {
     this.targetCarX = 0;
     this.distance = 0;
     this.growthVelocity = 0; // 0 to 100%
-    this.lives = 4; // 4 Chrono Shields for balanced, enjoyable gameplay
+    this.lives = MAX_CHRONO_SHIELDS;
     this.invulnerableTimer = 0; // i-frames (grace period) after collision
     this.timelineEra = 1;
     this.scoreMultiplier = 1.0;
     this.passedGates = new Set();
     this.hasTriggered88Mph = false;
+    this.lastOutcomeVictory = false;
 
-    // Input state
+    // Input & motion/audio preferences
     this.keys = { left: false, right: false, boost: false, brake: false };
+    this.engineMuted = Boolean(audio?.isMuted);
+    this.motionQuery = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    this.prefersReducedMotion = Boolean(this.motionQuery?.matches);
+
+    // Lifecycles, timers, and cached DOM refs
+    this.abortController = null;
+    this.toastTimer = null;
+    this.flashTimer = null;
+    this.liveAnnounceTimer = null;
+    this.hud = {};
+    this.hudCache = {};
+    this.touchButtons = [];
 
     // Deep link or testing param for 88 MPH boost
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -50,12 +94,12 @@ export class CyberArcadeGame {
 
     // Milestone career gates (Loop into endless timeline eras)
     this.checkpoints = [
-      { id: 'mg', z: -900, name: 'Money Group (Full-Time)', metric: '20+ Frontier AI & Tool-Calling Prototypes Shipped' },
-      { id: 'rv', z: -2100, name: 'Red Ventures / edX (Full-Time)', metric: '40M+ Human Learning Journeys Synthesized in Databricks' },
-      { id: 'va', z: -3400, name: 'Viva Advertising (My Company / Founder)', metric: '150+ Interactive Stories & Creative Systems Shipped' },
-      { id: 'lp', z: -4800, name: 'Link Puerto Rico (My Company / Co-Founder)', metric: '100+ Community Systems & Satellite Networks Restored' },
-      { id: 'st', z: -6200, name: 'Stanford University', metric: 'Stanford University Innovation Fellow (Design Thinking)' },
-      { id: 'up', z: -7600, name: 'Univ. Politécnica PR', metric: 'B.S. in Computer Engineering, in progress · 4.0 GPA' },
+      { id: 'mg', z: -900, nameKey: 'arcade_cp_mg_name', name: 'Money Group (Full-Time)', metricKey: 'arcade_cp_mg_metric', metric: '20+ Frontier AI & Tool-Calling Prototypes Shipped' },
+      { id: 'rv', z: -2100, nameKey: 'arcade_cp_rv_name', name: 'Red Ventures / edX (Full-Time)', metricKey: 'arcade_cp_rv_metric', metric: '40M+ Human Learning Journeys Synthesized in Databricks' },
+      { id: 'va', z: -3400, nameKey: 'arcade_cp_va_name', name: 'Viva Advertising (Founder)', metricKey: 'arcade_cp_va_metric', metric: '150+ Interactive Stories & Creative Systems Shipped' },
+      { id: 'lp', z: -4800, nameKey: 'arcade_cp_lp_name', name: 'Link Puerto Rico (Co-Founder)', metricKey: 'arcade_cp_lp_metric', metric: '100+ Community Systems & Satellite Networks Restored' },
+      { id: 'st', z: -6200, nameKey: 'arcade_cp_st_name', name: 'Stanford University', metricKey: 'arcade_cp_st_metric', metric: 'Stanford University Innovation Fellow (Design Thinking)' },
+      { id: 'up', z: -7600, nameKey: 'arcade_cp_up_name', name: 'Univ. Politécnica PR', metricKey: 'arcade_cp_up_metric', metric: 'B.S. in Computer Engineering, in progress · 4.0 GPA' },
     ];
 
     this.collectibles = [];
@@ -63,11 +107,13 @@ export class CyberArcadeGame {
     this.gateMeshes = [];
 
     // Synthesizer Audio State
+    this.audioCtx = null;
     this.engineGain = null;
     this.engineOsc = null;
+    this.engineFilter = null;
 
     this.renderHtml();
-    this.bindEvents(); // Bind buttons & Escape key immediately after DOM injection
+    this.bindEvents();
     try {
       this.initThree();
       this.webglReady = true;
@@ -76,159 +122,322 @@ export class CyberArcadeGame {
       console.warn('CyberArcade 3D init caught:', e);
       this.renderWebglFallback();
     }
-    try {
+
+    if (this.webglReady && !this.engineMuted) {
       this.initAudioEngine();
-    } catch (e) {
-      console.warn('CyberArcade audio init caught:', e);
     }
+
+    this.updatePauseUi();
+    this.updateMuteUi();
+    this.updateHUD(true);
+
     if (this.webglReady) {
       this.start();
+      this.focusElement(this.hud.mount);
+    } else {
+      if (this.hud.pauseBtn) {
+        this.hud.pauseBtn.disabled = true;
+        this.hud.pauseBtn.hidden = true;
+      }
+      if (this.hud.muteBtn) {
+        this.hud.muteBtn.disabled = true;
+        this.hud.muteBtn.hidden = true;
+      }
+      this.focusElement(this.hud.exitBtn);
     }
   }
 
+  focusElement(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch {
+      try { el.focus(); } catch {}
+    }
+  }
+
+  resetKeys() {
+    this.keys.left = false;
+    this.keys.right = false;
+    this.keys.boost = false;
+    this.keys.brake = false;
+    this.touchButtons.forEach((btn) => {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  announceLive(message) {
+    const liveEl = this.hud.liveRegion;
+    if (!liveEl || !message) return;
+    if (this.liveAnnounceTimer) {
+      clearTimeout(this.liveAnnounceTimer);
+      this.liveAnnounceTimer = null;
+    }
+    liveEl.textContent = '';
+    this.liveAnnounceTimer = setTimeout(() => {
+      this.liveAnnounceTimer = null;
+      if (!this.isStopping && liveEl.isConnected) {
+        liveEl.textContent = message;
+      }
+    }, 30);
+  }
+
   renderWebglFallback() {
-    const mount = this.container?.querySelector('#arcade-3d-mount');
+    const mount = this.hud.mount || this.container?.querySelector('#arcade-3d-mount');
     if (!mount) return;
+
     const notice = document.createElement('div');
     notice.className = 'arcade-webgl-fallback';
-    notice.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#ebebf0;background:radial-gradient(circle at 50% 40%, rgba(212,175,55,0.12), rgba(5,4,13,0.96));';
 
-    const title = document.createElement('h3');
-    title.style.cssText = 'margin:0 0 8px;color:#d4af37;font-size:1.25rem;';
-    title.textContent = 'WebGL Acceleration Unavailable';
+    const title = document.createElement('h2');
+    title.className = 'arcade-webgl-fallback-title';
+    title.setAttribute('data-i18n', 'arcade_webgl_title');
+    title.textContent = t('arcade_webgl_title', 'WebGL Acceleration Unavailable');
 
     const desc = document.createElement('p');
-    desc.style.cssText = 'margin:0;max-width:440px;color:#94a3b8;font-size:0.9rem;line-height:1.5;';
-    desc.textContent = 'Cyber Growth Racer 3D requires a hardware or software WebGL context. Enable WebGL in your browser settings or exit back to the portfolio.';
+    desc.className = 'arcade-webgl-fallback-desc';
+    desc.setAttribute('data-i18n', 'arcade_webgl_desc');
+    desc.textContent = t(
+      'arcade_webgl_desc',
+      'Cyber Growth Racer 3D requires a hardware or software WebGL context. Enable WebGL in your browser settings or exit back to the portfolio.'
+    );
 
     notice.append(title, desc);
     mount.replaceChildren(notice);
   }
 
   renderHtml() {
+    const eraText = escapeHtml(
+      formatTemplate(t('arcade_tc_era_fmt', 'ERA {era} · {mult}X'), {
+        era: this.timelineEra,
+        mult: this.scoreMultiplier.toFixed(1),
+      })
+    );
+    const shieldsAria = escapeHtml(
+      formatTemplate(t('arcade_shields_aria', '{current} of {max} Chrono Shields remaining'), {
+        current: this.lives,
+        max: MAX_CHRONO_SHIELDS,
+      })
+    );
+    const soundPressed = String(!this.engineMuted);
+
     this.container.innerHTML = `
       <div class="arcade-overlay">
-        <!-- Retro Arcade HUD Header -->
-        <header class="arcade-hud-header">
-          <div class="arcade-title-group">
-            <span class="arcade-tag">⚡ 1.21 GIGAWATTS · TIME DISPLACEMENT ACTIVE</span>
-            <h2 class="arcade-title">CYBER GROWTH RACER: 88 MPH DELOREAN</h2>
+        <div class="arcade-stage-shell" id="arc-stage-shell">
+          <!-- Retro Arcade HUD Header -->
+          <header class="arcade-hud-header">
+            <div class="arcade-title-group">
+              <span class="arcade-tag" data-i18n="arcade_tag">${escapeHtml(t('arcade_tag', '⚡ 1.21 GIGAWATTS · TIME DISPLACEMENT ACTIVE'))}</span>
+              <h1 class="arcade-title" id="arcade-hud-title" data-i18n="arcade_title">${escapeHtml(t('arcade_title', 'CYBER GROWTH RACER: 88 MPH DELOREAN'))}</h1>
+            </div>
+
+            <!-- Doc Brown's 3-Color Time Circuit Readout -->
+            <div class="time-circuits-banner" id="arc-time-circuits">
+              <div class="tc-display red">
+                <span class="tc-label" data-i18n="arcade_tc_dest_label">${escapeHtml(t('arcade_tc_dest_label', 'DESTINATION'))}</span>
+                <span class="tc-val" data-i18n="arcade_tc_dest_val">${escapeHtml(t('arcade_tc_dest_val', '+200% LIFT'))}</span>
+              </div>
+              <div class="tc-display green">
+                <span class="tc-label" data-i18n="arcade_tc_present_label">${escapeHtml(t('arcade_tc_present_label', 'PRESENT'))}</span>
+                <span class="tc-val" id="tc-era-val">${eraText}</span>
+              </div>
+              <div class="tc-display amber" id="tc-status-box">
+                <span class="tc-label" data-i18n="arcade_tc_status_label">${escapeHtml(t('arcade_tc_status_label', 'TIME CIRCUITS'))}</span>
+                <span class="tc-val is-standby" id="tc-status-val">${escapeHtml(t('arcade_tc_standby', 'STANDBY'))}</span>
+              </div>
+            </div>
+
+            <!-- Live Score & Telemetry Meters -->
+            <div class="arcade-stats-row">
+              <div class="arcade-stat-box bttf-speed-box" id="hud-speed-box">
+                <span class="as-label" data-i18n="arcade_stat_speed">${escapeHtml(t('arcade_stat_speed', 'SPEEDOMETER'))}</span>
+                <span class="as-value text-speed" id="arc-speed">50.0 MPH</span>
+              </div>
+              <div class="arcade-stat-box">
+                <span class="as-label" data-i18n="arcade_stat_score">${escapeHtml(t('arcade_stat_score', 'EXPERIENCES SYNTHESIZED'))}</span>
+                <span class="as-value text-gold" id="arc-score">0</span>
+              </div>
+              <div class="arcade-stat-box">
+                <span class="as-label" data-i18n="arcade_stat_velocity">${escapeHtml(t('arcade_stat_velocity', 'CREATIVE VELOCITY'))}</span>
+                <span class="as-value text-velocity" id="arc-pacing">+0% ${escapeHtml(t('arcade_stat_velocity_unit', 'FLOW'))}</span>
+              </div>
+              <div class="arcade-stat-box">
+                <span class="as-label" data-i18n="arcade_stat_shields">${escapeHtml(t('arcade_stat_shields', 'CHRONO SHIELDS'))}</span>
+                <span class="as-value shields-full" id="arc-lives" role="img" aria-label="${shieldsAria}">♥♥♥♥</span>
+              </div>
+            </div>
+
+            <div class="arcade-hud-actions">
+              <button type="button" class="arcade-hud-btn" id="btn-pause-arcade" title="${escapeHtml(t('arcade_btn_pause_title', 'Pause or resume simulation (P)'))}" data-i18n-title="arcade_btn_pause_title">
+                <span class="arcade-btn-icon" id="btn-pause-icon" aria-hidden="true">${PAUSE_ICON_SVG}</span>
+                <span id="btn-pause-label">${escapeHtml(t('arcade_btn_pause', 'Pause'))}</span>
+              </button>
+              <button type="button" class="arcade-hud-btn" id="btn-mute-arcade" aria-pressed="${soundPressed}" title="${escapeHtml(t('arcade_btn_sound_title', 'Toggle engine synthesizer audio (M)'))}" data-i18n-title="arcade_btn_sound_title">
+                <span class="arcade-btn-icon" id="btn-mute-icon" aria-hidden="true">${this.engineMuted ? SOUND_OFF_ICON_SVG : SOUND_ON_ICON_SVG}</span>
+                <span data-i18n="arcade_btn_sound">${escapeHtml(t('arcade_btn_sound', 'Sound'))}</span>
+              </button>
+              <button type="button" class="arcade-exit-btn" id="btn-exit-arcade" title="${escapeHtml(t('arcade_btn_exit_title', 'Exit to Portfolio (Esc)'))}" data-i18n-title="arcade_btn_exit_title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <span data-i18n="arcade_btn_exit">${escapeHtml(t('arcade_btn_exit', 'Exit Arcade'))}</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- 3D WebGL Canvas Layer -->
+          <div class="arcade-canvas-wrap" id="arcade-3d-mount" tabindex="-1" role="region" aria-label="${escapeHtml(t('arcade_stage_label', 'Cyber Growth Racer 3D highway canvas'))}" data-i18n-aria-label="arcade_stage_label" aria-describedby="arcade-key-hints"></div>
+
+          <!-- 88 MPH Flash Screen Effect -->
+          <div class="time-displacement-flash hidden" id="arc-time-flash" aria-hidden="true"></div>
+
+          <!-- Checkpoint Toast Banner (visual; SR announcements route through centralized #arc-live-region) -->
+          <div class="arcade-checkpoint-toast" id="arc-checkpoint-toast" aria-hidden="true">
+            <div class="cp-title" id="cp-toast-title"></div>
+            <div class="cp-desc" id="cp-toast-desc"></div>
           </div>
 
-          <!-- Doc Brown's 3-Color Time Circuit Readout -->
-          <div class="time-circuits-banner" id="arc-time-circuits">
-            <div class="tc-display red">
-              <span class="tc-label">DESTINATION</span>
-              <span class="tc-val">+200% LIFT</span>
-            </div>
-            <div class="tc-display green">
-              <span class="tc-label">PRESENT</span>
-              <span class="tc-val" id="tc-era-val">ERA 1 · TOP 1%</span>
-            </div>
-            <div class="tc-display amber" id="tc-status-box">
-              <span class="tc-label">TIME CIRCUITS</span>
-              <span class="tc-val" id="tc-status-val">STANDBY</span>
+          <!-- Pause Overlay Banner -->
+          <div class="arcade-pause-banner" id="arc-pause-banner" hidden>
+            <div class="arcade-pause-card" role="region" aria-labelledby="arc-pause-title">
+              <h2 class="arcade-pause-title" id="arc-pause-title" data-i18n="arcade_paused_title">${escapeHtml(t('arcade_paused_title', 'TIME CIRCUITS PAUSED'))}</h2>
+              <p class="arcade-pause-sub" data-i18n="arcade_paused_sub">${escapeHtml(t('arcade_paused_sub', 'Press P or click Resume to continue driving.'))}</p>
+              <button type="button" class="luxury-btn primary-gold" id="btn-arc-resume-banner">
+                <span data-i18n="arcade_btn_resume">${escapeHtml(t('arcade_btn_resume', 'Resume'))}</span>
+              </button>
             </div>
           </div>
 
-          <!-- Live Score & Telemetry Meters -->
-          <div class="arcade-stats-row">
-            <div class="arcade-stat-box bttf-speed-box" id="hud-speed-box">
-              <span class="as-label">SPEEDOMETER</span>
-              <span class="as-value text-speed" id="arc-speed">50.0 MPH</span>
+          <!-- Controls Guide & On-Screen Touch Controls -->
+          <footer class="arcade-controls-footer">
+            <div class="arcade-key-hints" id="arcade-key-hints">
+              <span><strong>[A / ◄]</strong> <span data-i18n="arcade_key_left">${escapeHtml(t('arcade_key_left', 'Steer Left'))}</span></span>
+              <span><strong>[D / ►]</strong> <span data-i18n="arcade_key_right">${escapeHtml(t('arcade_key_right', 'Steer Right'))}</span></span>
+              <span><strong>[W / ▲ / SPACE]</strong> <span data-i18n="arcade_key_boost">${escapeHtml(t('arcade_key_boost', 'Accelerate to 88 MPH ⚡'))}</span></span>
+              <span><strong>[S / ▼]</strong> <span data-i18n="arcade_key_brake">${escapeHtml(t('arcade_key_brake', 'Regenerative Brake'))}</span></span>
+              <span><strong>[P]</strong> <span data-i18n="arcade_key_pause">${escapeHtml(t('arcade_key_pause', 'Pause'))}</span></span>
+              <span><strong>[M]</strong> <span data-i18n="arcade_key_sound">${escapeHtml(t('arcade_key_sound', 'Audio'))}</span></span>
             </div>
-            <div class="arcade-stat-box">
-              <span class="as-label">EXPERIENCES SYNTHESIZED</span>
-              <span class="as-value text-gold" id="arc-score">000,000</span>
+
+            <!-- On-screen pedals for mobile & coarse-pointer touch devices -->
+            <div class="arcade-touch-pedals">
+              <button type="button" class="touch-btn" id="btn-touch-left" aria-pressed="false" aria-label="${escapeHtml(t('arcade_touch_left_aria', 'Steer left'))}" data-i18n-aria-label="arcade_touch_left_aria" data-i18n="arcade_touch_left">${escapeHtml(t('arcade_touch_left', '◄ STEER L'))}</button>
+              <button type="button" class="touch-btn brake-btn" id="btn-touch-brake" aria-pressed="false" aria-label="${escapeHtml(t('arcade_touch_brake_aria', 'Regenerative brake'))}" data-i18n-aria-label="arcade_touch_brake_aria" data-i18n="arcade_touch_brake">${escapeHtml(t('arcade_touch_brake', 'BRAKE'))}</button>
+              <button type="button" class="touch-btn boost-btn" id="btn-touch-boost" aria-pressed="false" aria-label="${escapeHtml(t('arcade_touch_boost_aria', 'Accelerate to 88 MPH boost'))}" data-i18n-aria-label="arcade_touch_boost_aria" data-i18n="arcade_touch_boost">${escapeHtml(t('arcade_touch_boost', '⚡ 88 MPH'))}</button>
+              <button type="button" class="touch-btn" id="btn-touch-right" aria-pressed="false" aria-label="${escapeHtml(t('arcade_touch_right_aria', 'Steer right'))}" data-i18n-aria-label="arcade_touch_right_aria" data-i18n="arcade_touch_right">${escapeHtml(t('arcade_touch_right', 'STEER R ►'))}</button>
             </div>
-            <div class="arcade-stat-box">
-              <span class="as-label">CREATIVE VELOCITY</span>
-              <span class="as-value" style="color: #4ade80;" id="arc-pacing">+200% FLOW</span>
-            </div>
-            <div class="arcade-stat-box">
-              <span class="as-label">CHRONO SHIELDS</span>
-              <span class="as-value" id="arc-lives" style="color: #38bdf8;">♥♥♥♥</span>
-            </div>
-          </div>
-
-          <button type="button" class="arcade-exit-btn" id="btn-exit-arcade" title="Exit to Portfolio (Esc)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            <span>Exit Arcade</span>
-          </button>
-        </header>
-
-        <!-- 3D WebGL Canvas Layer -->
-        <div class="arcade-canvas-wrap" id="arcade-3d-mount"></div>
-
-        <!-- 88 MPH Flash Screen Effect -->
-        <div class="time-displacement-flash hidden" id="arc-time-flash"></div>
-
-        <!-- Checkpoint Toast Banner -->
-        <div class="arcade-checkpoint-toast" id="arc-checkpoint-toast">
-          <div class="cp-title" id="cp-toast-title">GATE REACHED</div>
-          <div class="cp-desc" id="cp-toast-desc">Milestone Passed</div>
+          </footer>
         </div>
 
-        <!-- Controls Guide & On-Screen Touch Controls -->
-        <footer class="arcade-controls-footer">
-          <div class="arcade-key-hints">
-            <span><strong>[A / ◄]</strong> Steer Left</span>
-            <span><strong>[D / ►]</strong> Steer Right</span>
-            <span><strong>[W / ▲ / SPACE]</strong> Accelerate to 88 MPH ⚡</span>
-            <span><strong>[S / ▼]</strong> Regenerative Brake</span>
-          </div>
-
-          <!-- On-screen pedals for mobile touch devices -->
-          <div class="arcade-touch-pedals">
-            <button type="button" class="touch-btn" id="btn-touch-left">◄ STEER L</button>
-            <button type="button" class="touch-btn boost-btn" id="btn-touch-boost">⚡ 88 MPH BOOST</button>
-            <button type="button" class="touch-btn" id="btn-touch-right">STEER R ►</button>
-          </div>
-        </footer>
-
         <!-- Game Over Modal -->
-        <div class="arcade-modal-backdrop hidden" id="arc-end-modal">
+        <div class="arcade-modal-backdrop hidden" id="arc-end-modal" role="dialog" aria-modal="true" aria-labelledby="am-verdict-title" aria-describedby="am-verdict-sub" hidden>
           <div class="arcade-modal-card">
-            <span class="am-kicker">TEMPORAL MISSION DEBRIEF</span>
-            <h3 class="am-title" id="am-verdict-title">GREAT SCOTT! MAXIMUM GROWTH VELOCITY ACHIEVED!</h3>
-            <p class="am-sub" id="am-verdict-sub">
-              You pushed the DeLorean past 88 MPH, generated 1.21 Gigawatts of attribution lift, and navigated Fabián's career milestones.
-            </p>
+            <span class="am-kicker" data-i18n="arcade_debrief_kicker">${escapeHtml(t('arcade_debrief_kicker', 'TEMPORAL MISSION DEBRIEF'))}</span>
+            <h2 class="am-title" id="am-verdict-title">${escapeHtml(t('arcade_debrief_victory_title', 'GREAT SCOTT! MAXIMUM GROWTH VELOCITY ACHIEVED!'))}</h2>
+            <p class="am-sub" id="am-verdict-sub">${escapeHtml(t('arcade_debrief_victory_sub', 'All corporate and academic milestones unlocked: Money Group, Red Ventures (edX), Viva Advertising, Link PR, Stanford, and UPPR 4.0 GPA.'))}</p>
 
             <div class="am-score-grid">
               <div class="am-score-cell">
-                <span class="am-key">TOTAL EXPERIENCES SYNTHESIZED</span>
+                <span class="am-key" data-i18n="arcade_debrief_score_key">${escapeHtml(t('arcade_debrief_score_key', 'TOTAL EXPERIENCES SYNTHESIZED'))}</span>
                 <span class="am-val text-gold" id="am-final-score">0</span>
               </div>
               <div class="am-score-cell">
-                <span class="am-key">MAKER CLASSIFICATION</span>
-                <span class="am-val" style="color: #38bdf8;">Creative Technologist · Frontier Prototyper</span>
+                <span class="am-key" data-i18n="arcade_debrief_class_key">${escapeHtml(t('arcade_debrief_class_key', 'MAKER CLASSIFICATION'))}</span>
+                <span class="am-val text-maker" data-i18n="arcade_debrief_class_val">${escapeHtml(t('arcade_debrief_class_val', 'Creative Technologist · Frontier Prototyper'))}</span>
               </div>
             </div>
 
-            <p class="am-cta-note">
-              Fabián engineered this entire Back to the Future DeLorean 3D simulation, physical shaders, procedural audio synth, and game loop. Ready to hire a visionary who builds the impossible?
-            </p>
+            <p class="am-cta-note" data-i18n="arcade_debrief_note">${escapeHtml(t('arcade_debrief_note', 'Fabián engineered this entire Back to the Future DeLorean 3D simulation, physical shaders, procedural Web Audio synth, and delta-time game loop. Ready to hire a visionary who builds the impossible?'))}</p>
 
             <div class="am-actions-row">
               <button type="button" class="luxury-btn primary-gold" id="btn-arc-play-again">
-                <span>Engage Time Circuits Again</span>
+                <span data-i18n="arcade_debrief_play_again">${escapeHtml(t('arcade_debrief_play_again', 'Engage Time Circuits Again'))}</span>
               </button>
               <a href="mailto:fabianvvicente1@gmail.com?subject=Strategic%20Role%20Inquiry%20-%20From%20DeLorean%20Easter%20Egg" class="luxury-btn outline-platinum">
-                <span>Hire Fabián / Interview</span>
+                <span data-i18n="arcade_debrief_hire">${escapeHtml(t('arcade_debrief_hire', 'Hire Fabián / Interview'))}</span>
               </a>
               <button type="button" class="luxury-btn subtle-ghost" id="btn-arc-exit-portfolio">
-                <span>Return to Executive Portfolio</span>
+                <span data-i18n="arcade_debrief_exit">${escapeHtml(t('arcade_debrief_exit', 'Return to Executive Portfolio'))}</span>
               </button>
             </div>
           </div>
         </div>
+
+        <div class="sr-only" id="arc-live-region" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
     `;
+
+    this.cacheHudRefs();
+  }
+
+  cacheHudRefs() {
+    this.hud = {
+      stageShell: this.container.querySelector('#arc-stage-shell'),
+      mount: this.container.querySelector('#arcade-3d-mount'),
+      scoreEl: this.container.querySelector('#arc-score'),
+      speedEl: this.container.querySelector('#arc-speed'),
+      speedBox: this.container.querySelector('#hud-speed-box'),
+      tcEraVal: this.container.querySelector('#tc-era-val'),
+      tcStatusVal: this.container.querySelector('#tc-status-val'),
+      pacingEl: this.container.querySelector('#arc-pacing'),
+      livesEl: this.container.querySelector('#arc-lives'),
+      flashEl: this.container.querySelector('#arc-time-flash'),
+      toast: this.container.querySelector('#arc-checkpoint-toast'),
+      toastTitle: this.container.querySelector('#cp-toast-title'),
+      toastDesc: this.container.querySelector('#cp-toast-desc'),
+      pauseBanner: this.container.querySelector('#arc-pause-banner'),
+      pauseBtn: this.container.querySelector('#btn-pause-arcade'),
+      pauseIcon: this.container.querySelector('#btn-pause-icon'),
+      pauseLabel: this.container.querySelector('#btn-pause-label'),
+      resumeBannerBtn: this.container.querySelector('#btn-arc-resume-banner'),
+      muteBtn: this.container.querySelector('#btn-mute-arcade'),
+      muteIcon: this.container.querySelector('#btn-mute-icon'),
+      exitBtn: this.container.querySelector('#btn-exit-arcade'),
+      endModal: this.container.querySelector('#arc-end-modal'),
+      verdictTitle: this.container.querySelector('#am-verdict-title'),
+      verdictSub: this.container.querySelector('#am-verdict-sub'),
+      finalScoreEl: this.container.querySelector('#am-final-score'),
+      playAgainBtn: this.container.querySelector('#btn-arc-play-again'),
+      exitPortfolioBtn: this.container.querySelector('#btn-arc-exit-portfolio'),
+      liveRegion: this.container.querySelector('#arc-live-region'),
+    };
+    this.hudCache = {};
+  }
+
+  refreshTranslations() {
+    if (!this.container) return;
+
+    // Update any static data-i18n / title / aria-label bindings inside container (covers dynamic WebGL fallback & debrief elements)
+    this.container.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key, el.textContent);
+    });
+    this.container.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) el.setAttribute('title', t(key, el.getAttribute('title') || ''));
+    });
+    this.container.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria-label');
+      if (key) el.setAttribute('aria-label', t(key, el.getAttribute('aria-label') || ''));
+    });
+
+    if (this.hud.tcEraVal) {
+      this.hud.tcEraVal.textContent = formatTemplate(t('arcade_tc_era_fmt', 'ERA {era} · {mult}X'), {
+        era: this.timelineEra,
+        mult: this.scoreMultiplier.toFixed(1),
+      });
+    }
+
+    if (this.isGameOver && this.hud.verdictTitle && this.hud.verdictSub) {
+      this.updateEndModalCopy(this.lastOutcomeVictory);
+    }
+
+    this.updatePauseUi();
+    this.updateMuteUi();
+    this.updateHUD(true);
   }
 
   initThree() {
-    const mount = this.container.querySelector('#arcade-3d-mount');
+    const mount = this.hud.mount || this.container.querySelector('#arcade-3d-mount');
     const width = mount.clientWidth || window.innerWidth;
     const height = mount.clientHeight || window.innerHeight;
 
@@ -398,7 +607,11 @@ export class CyberArcadeGame {
       roughness: 0.35,
     });
 
-    const ventInteriorMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
+    const ventInteriorMat = new THREE.MeshBasicMaterial({
+      color: 0x0284c7,
+      transparent: true,
+      opacity: 0.4,
+    });
 
     const tireRubberMat = new THREE.MeshStandardMaterial({
       color: 0x151518,
@@ -915,6 +1128,7 @@ export class CyberArcadeGame {
   }
 
   initAudioEngine() {
+    if (this.audioCtx) return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -929,7 +1143,8 @@ export class CyberArcadeGame {
       this.engineFilter.frequency.setValueAtTime(260, this.audioCtx.currentTime);
 
       this.engineGain = this.audioCtx.createGain();
-      this.engineGain.gain.setValueAtTime(0.04, this.audioCtx.currentTime);
+      const activeGain = (!this.engineMuted && this.isRunning && !this.isPaused && !this.isGameOver) ? 0.04 : 0;
+      this.engineGain.gain.setValueAtTime(activeGain, this.audioCtx.currentTime);
 
       this.engineOsc.connect(this.engineFilter);
       this.engineFilter.connect(this.engineGain);
@@ -940,122 +1155,380 @@ export class CyberArcadeGame {
     }
   }
 
-  trigger88MphSonicBoom() {
-    if (!this.audioCtx) return;
+  syncEngineGain() {
+    if (!this.engineGain || !this.audioCtx) return;
+    const shouldSound = !this.engineMuted && this.isRunning && !this.isPaused && !this.isGameOver && !document.hidden;
     try {
-      const t = this.audioCtx.currentTime;
+      this.engineGain.gain.setTargetAtTime(shouldSound ? 0.04 : 0, this.audioCtx.currentTime, 0.04);
+    } catch {}
+  }
+
+  setEngineMuted(muted, { announce = false } = {}) {
+    this.engineMuted = Boolean(muted);
+    if (!this.engineMuted && this.webglReady) {
+      if (!this.audioCtx) {
+        this.initAudioEngine();
+      }
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        try { this.audioCtx.resume(); } catch {}
+      }
+    }
+    this.syncEngineGain();
+    this.updateMuteUi();
+    if (announce) {
+      this.announceLive(
+        this.engineMuted
+          ? t('arcade_sr_sound_off', 'Engine synthesizer audio muted.')
+          : t('arcade_sr_sound_on', 'Engine synthesizer audio enabled.')
+      );
+    }
+  }
+
+  toggleMute() {
+    if (!this.webglReady) return;
+    this.setEngineMuted(!this.engineMuted, { announce: true });
+    if (!this.engineMuted) {
+      audio.click(1200);
+    }
+  }
+
+  updateMuteUi() {
+    const { muteBtn, muteIcon } = this.hud;
+    if (!muteBtn) return;
+    muteBtn.setAttribute('aria-pressed', String(!this.engineMuted));
+    if (muteIcon) {
+      muteIcon.innerHTML = this.engineMuted ? SOUND_OFF_ICON_SVG : SOUND_ON_ICON_SVG;
+    }
+  }
+
+  setPaused(paused, { announce = false, restoreFocus = false } = {}) {
+    if (!this.webglReady || this.isGameOver) return;
+    const nextPaused = Boolean(paused);
+    if (this.isPaused === nextPaused) return;
+
+    this.isPaused = nextPaused;
+    if (this.isPaused) {
+      this.resetKeys();
+      if (this.animationId) {
+        cancelAnimationFrame(this.animationId);
+        this.animationId = null;
+      }
+      this.syncEngineGain();
+      if (this.hud.pauseBanner) {
+        this.hud.pauseBanner.hidden = false;
+      }
+      this.updatePauseUi();
+      if (restoreFocus) {
+        this.focusElement(this.hud.resumeBannerBtn);
+      }
+      if (announce) {
+        this.announceLive(t('arcade_sr_paused', 'Game paused.'));
+      }
+    } else {
+      this.lastFrameTime = 0;
+      if (this.hud.pauseBanner) {
+        this.hud.pauseBanner.hidden = true;
+      }
+      this.updatePauseUi();
+      if (this.audioCtx && !this.engineMuted && this.audioCtx.state === 'suspended') {
+        try { this.audioCtx.resume(); } catch {}
+      }
+      this.syncEngineGain();
+      if (restoreFocus) {
+        this.focusElement(this.hud.mount);
+      }
+      if (announce) {
+        this.announceLive(t('arcade_sr_resumed', 'Game resumed.'));
+      }
+      if (this.isRunning && !document.hidden) {
+        this.loop();
+      }
+    }
+  }
+
+  togglePause() {
+    if (!this.webglReady || this.isGameOver) return;
+    this.setPaused(!this.isPaused, { announce: true, restoreFocus: true });
+    audio.click(980);
+  }
+
+  updatePauseUi() {
+    const { pauseLabel, pauseIcon } = this.hud;
+    if (pauseLabel) {
+      pauseLabel.textContent = this.isPaused
+        ? t('arcade_btn_resume', 'Resume')
+        : t('arcade_btn_pause', 'Pause');
+    }
+    if (pauseIcon) {
+      pauseIcon.innerHTML = this.isPaused ? PLAY_ICON_SVG : PAUSE_ICON_SVG;
+    }
+  }
+
+  trigger88MphSonicBoom() {
+    if (!this.audioCtx || this.engineMuted) return;
+    try {
+      const now = this.audioCtx.currentTime;
       [220, 277.18, 329.63, 440, 554.37].forEach((freq) => {
         const osc = this.audioCtx.createOscillator();
         const g = this.audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, t + 0.8);
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.8);
 
-        g.gain.setValueAtTime(0.08, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
 
         osc.connect(g);
         g.connect(this.audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 1.3);
+        osc.start(now);
+        osc.stop(now + 1.3);
       });
     } catch {
       // Audio fallback
     }
   }
 
+  showToastBanner(title, desc, durationMs = 3000) {
+    const { toast, toastTitle, toastDesc } = this.hud;
+    if (!toast || !toastTitle || !toastDesc) return;
+
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+    toastTitle.textContent = title;
+    toastDesc.textContent = desc;
+    toast.classList.add('visible');
+    this.toastTimer = setTimeout(() => {
+      this.toastTimer = null;
+      toast.classList.remove('visible');
+    }, durationMs);
+  }
+
   triggerShieldRestoreToast() {
     audio.chime(4);
-    const toast = this.container.querySelector('#arc-checkpoint-toast');
-    const titleEl = this.container.querySelector('#cp-toast-title');
-    const descEl = this.container.querySelector('#cp-toast-desc');
-
-    if (toast && titleEl && descEl) {
-      titleEl.textContent = `⚡ CHRONO SHIELD RECHARGED!`;
-      descEl.textContent = `Shield Integrity Restored to ${this.lives} Hearts`;
-      toast.classList.add('visible');
-      setTimeout(() => toast.classList.remove('visible'), 2400);
-    }
+    const title = t('arcade_toast_shield_title', '⚡ CHRONO SHIELD RECHARGED!');
+    const desc = formatTemplate(
+      t('arcade_toast_shield_desc', 'Shield integrity restored to {lives} of 4'),
+      { lives: this.lives }
+    );
+    this.showToastBanner(title, desc, 2400);
+    this.announceLive(`${title} ${desc}`);
   }
 
   bindEvents() {
-    this.keydownHandler = (e) => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = true;
-      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = true;
-      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') this.keys.boost = true;
-      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') this.keys.brake = true;
-      if (e.key === 'Escape') this.stop();
-    };
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+    this.abortController = new AbortController();
+    const { signal } = this.abortController;
 
-    this.keyupHandler = (e) => {
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'Escape') {
+        this.stop();
+        return;
+      }
+
+      if ((e.key === 'p' || e.key === 'P') && !e.repeat && this.webglReady && !this.isGameOver) {
+        e.preventDefault();
+        this.togglePause();
+        return;
+      }
+
+      if ((e.key === 'm' || e.key === 'M') && !e.repeat && this.webglReady) {
+        e.preventDefault();
+        this.toggleMute();
+        return;
+      }
+
+      if (!this.isRunning || this.isPaused) return;
+
+      const onInteractiveControl = Boolean(e.target?.closest?.('button, a[href], input, select, textarea'));
+
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        if (e.key === 'ArrowLeft' && onInteractiveControl) return;
+        e.preventDefault();
+        this.keys.left = true;
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        if (e.key === 'ArrowRight' && onInteractiveControl) return;
+        e.preventDefault();
+        this.keys.right = true;
+      } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+        if ((e.key === ' ' || e.key === 'ArrowUp') && onInteractiveControl) return;
+        e.preventDefault();
+        this.keys.boost = true;
+      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        if (e.key === 'ArrowDown' && onInteractiveControl) return;
+        e.preventDefault();
+        this.keys.brake = true;
+      }
+    }, { signal });
+
+    window.addEventListener('keyup', (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.keys.left = false;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.keys.right = false;
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') this.keys.boost = false;
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') this.keys.brake = false;
-    };
+    }, { signal });
 
-    window.addEventListener('keydown', this.keydownHandler);
-    window.addEventListener('keyup', this.keyupHandler);
+    window.addEventListener('blur', () => {
+      this.resetKeys();
+    }, { signal });
 
-    // Mobile touch controls
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.resetKeys();
+        if (this.animationId) {
+          cancelAnimationFrame(this.animationId);
+          this.animationId = null;
+        }
+        this.syncEngineGain();
+      } else if (this.isRunning && !this.isPaused && this.webglReady) {
+        this.lastFrameTime = 0;
+        this.syncEngineGain();
+        this.loop();
+      }
+    }, { signal });
+
+    if (this.motionQuery) {
+      const handleMotionChange = (e) => {
+        this.prefersReducedMotion = Boolean(e.matches);
+        if (this.prefersReducedMotion) {
+          if (this.car) this.car.visible = true;
+          if (this.camera) {
+            this.camera.fov = 65;
+            this.camera.updateProjectionMatrix();
+          }
+          if (this.sparks) this.sparks.material.opacity = 0;
+        }
+      };
+      if (typeof this.motionQuery.addEventListener === 'function') {
+        this.motionQuery.addEventListener('change', handleMotionChange, { signal });
+      }
+    }
+
+    window.addEventListener('novu:language-changed', () => {
+      this.refreshTranslations();
+    }, { signal });
+
+    if (this.container?.tagName === 'DIALOG') {
+      this.container.addEventListener('close', () => {
+        this.stop();
+      }, { signal });
+    }
+
+    // Focusing the 3D stage on canvas click lets Space accelerate immediately
+    this.hud.mount?.addEventListener('pointerdown', () => {
+      this.focusElement(this.hud.mount);
+    }, { signal });
+
+    // Mobile & coarse-pointer touch controls
     const btnL = this.container.querySelector('#btn-touch-left');
-    const btnR = this.container.querySelector('#btn-touch-right');
+    const btnBrake = this.container.querySelector('#btn-touch-brake');
     const btnB = this.container.querySelector('#btn-touch-boost');
+    const btnR = this.container.querySelector('#btn-touch-right');
+    this.touchButtons = [btnL, btnBrake, btnB, btnR].filter(Boolean);
 
     const addTouch = (el, key) => {
       if (!el) return;
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.keys[key] = true; });
-      el.addEventListener('pointerup', () => { this.keys[key] = false; });
-      el.addEventListener('pointerleave', () => { this.keys[key] = false; });
+      const release = () => {
+        this.keys[key] = false;
+        el.classList.remove('is-active');
+        el.setAttribute('aria-pressed', 'false');
+      };
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (!this.isRunning || this.isPaused) return;
+        try { el.setPointerCapture(e.pointerId); } catch {}
+        this.keys[key] = true;
+        el.classList.add('is-active');
+        el.setAttribute('aria-pressed', 'true');
+      }, { signal });
+      el.addEventListener('pointerup', release, { signal });
+      el.addEventListener('pointercancel', release, { signal });
+      el.addEventListener('lostpointercapture', release, { signal });
     };
 
     addTouch(btnL, 'left');
-    addTouch(btnR, 'right');
+    addTouch(btnBrake, 'brake');
     addTouch(btnB, 'boost');
+    addTouch(btnR, 'right');
 
-    this.container.querySelector('#btn-exit-arcade')?.addEventListener('click', () => this.stop());
-    this.container.querySelector('#btn-arc-play-again')?.addEventListener('click', () => this.restart());
-    this.container.querySelector('#btn-arc-exit-portfolio')?.addEventListener('click', () => this.stop());
+    this.hud.pauseBtn?.addEventListener('click', () => this.togglePause(), { signal });
+    this.hud.resumeBannerBtn?.addEventListener('click', () => this.setPaused(false, { announce: true, restoreFocus: true }), { signal });
+    this.hud.muteBtn?.addEventListener('click', () => this.toggleMute(), { signal });
+    this.hud.exitBtn?.addEventListener('click', () => this.stop(), { signal });
+    this.hud.playAgainBtn?.addEventListener('click', () => this.restart(), { signal });
+    this.hud.exitPortfolioBtn?.addEventListener('click', () => this.stop(), { signal });
 
-    this.resizeHandler = () => {
-      const mount = this.container.querySelector('#arcade-3d-mount');
+    window.addEventListener('resize', () => {
+      const mount = this.hud.mount;
       if (!mount || !this.renderer || !this.camera) return;
       const w = mount.clientWidth;
       const h = mount.clientHeight;
+      if (!w || !h) return;
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', this.resizeHandler);
+    }, { signal });
   }
 
   start() {
     if (!this.webglReady || !this.renderer || !this.car) return;
     this.isRunning = true;
+    this.isPaused = false;
+    this.isGameOver = false;
+    this.lastFrameTime = 0;
     audio.confirm();
-    if (this.audioCtx && this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume();
+    if (this.audioCtx && !this.engineMuted && this.audioCtx.state === 'suspended') {
+      try { this.audioCtx.resume(); } catch {}
     }
-    this.loop();
+    this.syncEngineGain();
+    this.updatePauseUi();
+    if (!document.hidden) {
+      this.loop();
+    }
   }
 
   stop() {
     if (this.isStopping) return;
     this.isStopping = true;
     this.isRunning = false;
+    this.isPaused = false;
     this.webglReady = false;
+    this.resetKeys();
+
     if (this.animationId) {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
     }
-    window.removeEventListener('keydown', this.keydownHandler);
-    window.removeEventListener('keyup', this.keyupHandler);
-    window.removeEventListener('resize', this.resizeHandler);
+
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+    if (this.flashTimer) {
+      clearTimeout(this.flashTimer);
+      this.flashTimer = null;
+    }
+    if (this.liveAnnounceTimer) {
+      clearTimeout(this.liveAnnounceTimer);
+      this.liveAnnounceTimer = null;
+    }
+
+    if (this.abortController) {
+      this.abortController.abort();
+      this.abortController = null;
+    }
 
     if (this.engineOsc) {
       try { this.engineOsc.stop(); } catch {}
       this.engineOsc = null;
     }
+    this.engineFilter = null;
+    this.engineGain = null;
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch {}
       this.audioCtx = null;
@@ -1075,13 +1548,17 @@ export class CyberArcadeGame {
     }
 
     if (this.scene) {
+      const disposedGeos = new Set();
+      const disposedMats = new Set();
       this.scene.traverse((obj) => {
-        if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+        if (obj.geometry && typeof obj.geometry.dispose === 'function' && !disposedGeos.has(obj.geometry)) {
+          disposedGeos.add(obj.geometry);
           obj.geometry.dispose();
         }
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (const mat of mats) {
-          if (!mat) continue;
+          if (!mat || disposedMats.has(mat)) continue;
+          disposedMats.add(mat);
           if (mat.map && typeof mat.map.dispose === 'function') mat.map.dispose();
           if (typeof mat.dispose === 'function') mat.dispose();
         }
@@ -1097,7 +1574,12 @@ export class CyberArcadeGame {
       } catch {}
       this.renderer = null;
     }
+
+    this.hud = {};
+    this.hudCache = {};
+    this.touchButtons = [];
     this.container?.replaceChildren();
+
     const cb = this.onClose;
     this.onClose = null;
     if (cb) cb();
@@ -1110,15 +1592,34 @@ export class CyberArcadeGame {
     this.carX = 0;
     this.targetCarX = 0;
     this.distance = 0;
-    this.lives = 4;
+    this.growthVelocity = 0;
+    this.lives = MAX_CHRONO_SHIELDS;
     this.invulnerableTimer = 0;
     this.timelineEra = 1;
     this.scoreMultiplier = 1.0;
     this.hasTriggered88Mph = false;
+    this.isPaused = false;
+    this.isGameOver = false;
+    this.lastFrameTime = 0;
     this.passedGates.clear();
+    this.resetKeys();
 
-    const endModal = this.container.querySelector('#arc-end-modal');
-    if (endModal) endModal.classList.add('hidden');
+    if (this.hud.pauseBanner) {
+      this.hud.pauseBanner.hidden = true;
+    }
+    if (this.hud.endModal) {
+      this.hud.endModal.classList.add('hidden');
+      this.hud.endModal.hidden = true;
+    }
+    if (this.hud.stageShell) {
+      this.hud.stageShell.inert = false;
+    }
+    if (this.hud.tcEraVal) {
+      this.hud.tcEraVal.textContent = formatTemplate(t('arcade_tc_era_fmt', 'ERA {era} · {mult}X'), {
+        era: this.timelineEra,
+        mult: this.scoreMultiplier.toFixed(1),
+      });
+    }
 
     const carZ = this.car.position.z;
     const lanes = [-4.5, -2.2, 0, 2.2, 4.5];
@@ -1151,15 +1652,27 @@ export class CyberArcadeGame {
       }
     });
 
+    this.updateHUD(true);
     this.start();
+    this.focusElement(this.hud.mount);
   }
 
-  loop() {
-    if (!this.isRunning || !this.webglReady || !this.car || !this.renderer) return;
-    this.animationId = requestAnimationFrame(() => this.loop());
+  loop(now = performance.now()) {
+    if (!this.isRunning || this.isPaused || document.hidden || !this.webglReady || !this.car || !this.renderer) {
+      this.animationId = null;
+      return;
+    }
 
-    this.updatePhysics();
-    this.updateEntities();
+    const dt = this.lastFrameTime
+      ? Math.min(Math.max((now - this.lastFrameTime) / 1000, 0.001), 0.05)
+      : 1 / 60;
+    this.lastFrameTime = now;
+    this.elapsedTime += dt;
+
+    this.animationId = requestAnimationFrame((ts) => this.loop(ts));
+
+    this.updatePhysics(dt);
+    this.updateEntities(dt);
     this.checkCollisions();
     this.updateHUD();
     if (this.renderer && this.scene && this.camera) {
@@ -1167,13 +1680,16 @@ export class CyberArcadeGame {
     }
   }
 
-  updatePhysics() {
-    const steerSpeed = 0.26;
+  updatePhysics(dt) {
+    const step = dt * 60;
+    const lerpRate = (factor) => 1 - Math.pow(1 - factor, step);
+
+    const steerSpeed = 0.26 * step;
     if (this.keys.left) this.targetCarX = Math.max(-5.5, this.targetCarX - steerSpeed);
     if (this.keys.right) this.targetCarX = Math.min(5.5, this.targetCarX + steerSpeed);
 
     // Smooth ease-out car position
-    this.carX += (this.targetCarX - this.carX) * 0.18;
+    this.carX += (this.targetCarX - this.carX) * lerpRate(0.18);
     this.car.position.x = this.carX;
     this.car.rotation.z = (this.carX - this.targetCarX) * 0.14; // DeLorean banking
     this.car.rotation.y = (this.targetCarX - this.carX) * 0.08;
@@ -1186,18 +1702,23 @@ export class CyberArcadeGame {
     // Speed acceleration / boost mechanics
     if (this.keys.boost) {
       this.targetSpeed = this.maxSpeed;
-      this.camera.fov = 76; // Warp camera perspective
     } else if (this.keys.brake) {
       this.targetSpeed = 40;
-      this.camera.fov = 60;
     } else {
       this.targetSpeed = 75;
-      this.camera.fov = 66;
     }
-    this.camera.updateProjectionMatrix();
 
-    this.speed += (this.targetSpeed - this.speed) * 0.07;
-    const deltaZ = (this.speed / 60) * 0.85;
+    // Smooth FOV transition (disabled under prefers-reduced-motion)
+    const targetFov = this.prefersReducedMotion
+      ? 65
+      : (this.keys.boost ? 76 : (this.keys.brake ? 60 : 66));
+    if (Math.abs(this.camera.fov - targetFov) > 0.02) {
+      this.camera.fov += (targetFov - this.camera.fov) * lerpRate(0.14);
+      this.camera.updateProjectionMatrix();
+    }
+
+    this.speed += (this.targetSpeed - this.speed) * lerpRate(0.07);
+    const deltaZ = (this.speed / 60) * 0.85 * step;
     this.distance += deltaZ;
     this.car.position.z -= deltaZ;
 
@@ -1225,20 +1746,22 @@ export class CyberArcadeGame {
     this.stars.position.z = this.car.position.z;
     this.sun.position.z = this.car.position.z - 300;
 
-    // Invulnerability i-frames handling & visual blinking
+    // Invulnerability i-frames handling (WCAG-safe blink rate; static when reduced-motion preferred)
     if (this.invulnerableTimer > 0) {
-      this.invulnerableTimer -= 1 / 60;
-      this.car.visible = Math.floor(performance.now() / 90) % 2 === 0;
+      this.invulnerableTimer = Math.max(0, this.invulnerableTimer - dt);
+      this.car.visible = this.prefersReducedMotion
+        ? true
+        : Math.floor(this.elapsedTime / 0.22) % 2 === 0;
     } else {
       this.car.visible = true;
     }
 
     // ── 88 MPH TIME DISPLACEMENT SPECIAL EFFECTS ─────────────
     const isAt88Mph = this.speed >= 88.0;
-    const t = performance.now() * 0.003;
+    const tOsc = this.elapsedTime * 3.0;
 
     // Update Web Audio engine tone
-    if (this.engineOsc && this.audioCtx) {
+    if (this.engineOsc && this.audioCtx && !this.engineMuted) {
       const freq = 60 + (this.speed / 135) * 160;
       this.engineOsc.frequency.setTargetAtTime(freq, this.audioCtx.currentTime, 0.05);
       if (this.engineFilter) {
@@ -1248,7 +1771,7 @@ export class CyberArcadeGame {
 
     // Pulse interior Flux Capacitor & PointLight
     const fluxRate = isAt88Mph ? 24 : 8;
-    const fluxPulse = 0.6 + Math.sin(t * fluxRate) * 0.4;
+    const fluxPulse = this.prefersReducedMotion ? 0.9 : 0.6 + Math.sin(tOsc * fluxRate) * 0.4;
     if (this.fluxLight) {
       this.fluxLight.intensity = isAt88Mph ? 2.4 * fluxPulse : 1.2 * fluxPulse;
     }
@@ -1263,7 +1786,9 @@ export class CyberArcadeGame {
 
     // 88 MPH Flaming Tire Tracks Activation
     if (isAt88Mph || this.keys.boost) {
-      const flameFlicker = Math.min(1.0, 0.7 + Math.sin(t * 35) * 0.3);
+      const flameFlicker = this.prefersReducedMotion
+        ? 0.85
+        : Math.min(1.0, 0.7 + Math.sin(tOsc * 35) * 0.3);
       this.fireTrailL.material.opacity = flameFlicker;
       this.fireTrailR.material.opacity = flameFlicker;
 
@@ -1274,7 +1799,9 @@ export class CyberArcadeGame {
       }
 
       // Elongate and flicker flame scale
-      const flameLen = 1.0 + (this.speed - 88) * 0.02 + Math.sin(t * 20) * 0.15;
+      const flameLen = this.prefersReducedMotion
+        ? 1.0 + Math.max(0, (this.speed - 88) * 0.02)
+        : 1.0 + (this.speed - 88) * 0.02 + Math.sin(tOsc * 20) * 0.15;
       this.fireTrailL.scale.set(1.0, 1.0, Math.max(0.5, flameLen));
       this.fireTrailR.scale.set(1.0, 1.0, Math.max(0.5, flameLen));
 
@@ -1282,56 +1809,64 @@ export class CyberArcadeGame {
       if (!this.hasTriggered88Mph && this.speed >= 88) {
         this.hasTriggered88Mph = true;
         this.trigger88MphSonicBoom();
-        const flashEl = this.container.querySelector('#arc-time-flash');
-        if (flashEl) {
+        this.announceLive(t('arcade_sr_88mph', '88 miles per hour reached. Time circuits active.'));
+
+        const flashEl = this.hud.flashEl;
+        if (flashEl && !this.prefersReducedMotion) {
+          if (this.flashTimer) clearTimeout(this.flashTimer);
           flashEl.classList.remove('hidden');
           flashEl.classList.add('flash-active');
-          setTimeout(() => {
+          this.flashTimer = setTimeout(() => {
+            this.flashTimer = null;
             flashEl.classList.remove('flash-active');
             flashEl.classList.add('hidden');
           }, 450);
         }
       }
 
-      // Temporal blue electric lightning arcs around the car body
+      // Temporal blue electric lightning arcs around the car body (disabled under reduced-motion)
       if (this.sparks) {
-        this.sparks.material.opacity = 0.95;
-        const positions = this.sparks.geometry.attributes.position.array;
-        for (let i = 0; i < positions.length; i += 6) {
-          const xBase = (Math.random() - 0.5) * 1.8;
-          const yBase = Math.random() * 0.8 + 0.2;
-          const zBase = (Math.random() - 0.5) * 3.6;
+        if (this.prefersReducedMotion) {
+          this.sparks.material.opacity = 0;
+        } else {
+          this.sparks.material.opacity = 0.95;
+          const positions = this.sparks.geometry.attributes.position.array;
+          for (let i = 0; i < positions.length; i += 6) {
+            const xBase = (Math.random() - 0.5) * 1.8;
+            const yBase = Math.random() * 0.8 + 0.2;
+            const zBase = (Math.random() - 0.5) * 3.6;
 
-          positions[i] = xBase;
-          positions[i + 1] = yBase;
-          positions[i + 2] = zBase;
+            positions[i] = xBase;
+            positions[i + 1] = yBase;
+            positions[i + 2] = zBase;
 
-          positions[i + 3] = xBase + (Math.random() - 0.5) * 0.4;
-          positions[i + 4] = yBase + (Math.random() - 0.5) * 0.4;
-          positions[i + 5] = zBase + (Math.random() - 0.5) * 0.5;
+            positions[i + 3] = xBase + (Math.random() - 0.5) * 0.4;
+            positions[i + 4] = yBase + (Math.random() - 0.5) * 0.4;
+            positions[i + 5] = zBase + (Math.random() - 0.5) * 0.5;
+          }
+          this.sparks.geometry.attributes.position.needsUpdate = true;
         }
-        this.sparks.geometry.attributes.position.needsUpdate = true;
       }
     } else {
       // Fade out fire trails when below 88 MPH
-      this.fireTrailL.material.opacity = Math.max(0, this.fireTrailL.material.opacity - 0.05);
-      this.fireTrailR.material.opacity = Math.max(0, this.fireTrailR.material.opacity - 0.05);
+      this.fireTrailL.material.opacity = Math.max(0, this.fireTrailL.material.opacity - 0.05 * step);
+      this.fireTrailR.material.opacity = Math.max(0, this.fireTrailR.material.opacity - 0.05 * step);
       if (this.fireLightL) this.fireLightL.intensity = 0;
       if (this.fireLightR) this.fireLightR.intensity = 0;
       if (this.sparks) this.sparks.material.opacity = 0;
     }
   }
 
-  updateEntities() {
-    const t = performance.now() * 0.003;
+  updateEntities(_dt) {
+    const tSpin = this.elapsedTime * 3.0;
     const carZ = this.car.position.z;
     const recycleLimit = carZ + 25; // 25 units behind car
     const lanes = [-4.5, -2.2, 0, 2.2, 4.5];
 
     // Spin & Continuously Recycle Collectibles Ahead
     this.collectibles.forEach((c) => {
-      c.mesh.rotation.y = t * 2.2;
-      c.mesh.rotation.x = t * 1.1;
+      c.mesh.rotation.y = tSpin * 2.2;
+      c.mesh.rotation.x = tSpin * 1.1;
 
       // If collectible passed behind player, respawn it ahead of the highway
       if (c.mesh.position.z > recycleLimit) {
@@ -1353,8 +1888,8 @@ export class CyberArcadeGame {
 
     // Spin & Continuously Recycle Obstacles Ahead
     this.obstacles.forEach((o) => {
-      o.mesh.rotation.y = -t * 1.8;
-      o.mesh.rotation.z = t * 1.2;
+      o.mesh.rotation.y = -tSpin * 1.8;
+      o.mesh.rotation.z = tSpin * 1.2;
 
       // If obstacle passed behind player, respawn it ahead
       if (o.mesh.position.z > recycleLimit) {
@@ -1389,14 +1924,14 @@ export class CyberArcadeGame {
 
         let pts = 250;
         if (c.type === 'velocity') {
-          pts = 2000; // +200% ROAS Golden Core
-          if (this.lives < 4) {
+          pts = 2000;
+          if (this.lives < MAX_CHRONO_SHIELDS) {
             this.lives += 1;
             this.triggerShieldRestoreToast();
           }
         } else if (c.type === 'plutonium') {
           pts = 1000;
-          if (this.lives < 4) {
+          if (this.lives < MAX_CHRONO_SHIELDS) {
             this.lives += 1;
             this.triggerShieldRestoreToast();
           }
@@ -1410,7 +1945,7 @@ export class CyberArcadeGame {
     });
 
     // Obstacles Collision Check (with Grace Period i-frames)
-    this.obstacles.forEach((o) => {
+    for (const o of this.obstacles) {
       if (!o.hit && Math.abs(o.z - carZ) < 1.8 && Math.abs(o.lane - carX) < 1.05) {
         o.hit = true;
         o.mesh.visible = false;
@@ -1423,10 +1958,18 @@ export class CyberArcadeGame {
 
           if (this.lives <= 0) {
             this.endGame(false);
+            return;
           }
+
+          this.announceLive(
+            formatTemplate(
+              t('arcade_sr_shield_hit', 'Shield impact. {lives} of 4 Chrono Shields remaining.'),
+              { lives: this.lives }
+            )
+          );
         }
       }
-    });
+    }
 
     // Milestone Checkpoint Gates
     this.checkpoints.forEach((cp) => {
@@ -1448,21 +1991,20 @@ export class CyberArcadeGame {
     this.scoreMultiplier += 0.5;
     this.trigger88MphSonicBoom();
 
-    const tcEraVal = this.container.querySelector('#tc-era-val');
-    if (tcEraVal) {
-      tcEraVal.textContent = `ERA ${this.timelineEra} · ${this.scoreMultiplier.toFixed(1)}X`;
+    if (this.hud.tcEraVal) {
+      this.hud.tcEraVal.textContent = formatTemplate(t('arcade_tc_era_fmt', 'ERA {era} · {mult}X'), {
+        era: this.timelineEra,
+        mult: this.scoreMultiplier.toFixed(1),
+      });
     }
 
-    const toast = this.container.querySelector('#arc-checkpoint-toast');
-    const titleEl = this.container.querySelector('#cp-toast-title');
-    const descEl = this.container.querySelector('#cp-toast-desc');
-
-    if (toast && titleEl && descEl) {
-      titleEl.textContent = `⚡ MAXIMUM GROWTH VELOCITY ACHIEVED!`;
-      descEl.textContent = `Entering Temporal Era ${this.timelineEra} (${this.scoreMultiplier.toFixed(1)}x Multiplier Active)`;
-      toast.classList.add('visible');
-      setTimeout(() => toast.classList.remove('visible'), 4000);
-    }
+    const title = t('arcade_toast_era_title', '⚡ MAXIMUM GROWTH VELOCITY ACHIEVED!');
+    const desc = formatTemplate(
+      t('arcade_toast_era_desc', 'Entering Temporal Era {era} ({mult}x Multiplier Active)'),
+      { era: this.timelineEra, mult: this.scoreMultiplier.toFixed(1) }
+    );
+    this.showToastBanner(title, desc, 4000);
+    this.announceLive(`${title} ${desc}`);
 
     // Reposition gates ahead for the next milestone era
     const carZ = this.car.position.z;
@@ -1477,75 +2019,134 @@ export class CyberArcadeGame {
 
   triggerGateToast(cp) {
     audio.confirm();
-    const toast = this.container.querySelector('#arc-checkpoint-toast');
-    const titleEl = this.container.querySelector('#cp-toast-title');
-    const descEl = this.container.querySelector('#cp-toast-desc');
-
-    if (toast && titleEl && descEl) {
-      titleEl.textContent = `CHECKPOINT: ${cp.name.toUpperCase()}`;
-      descEl.textContent = cp.metric;
-      toast.classList.add('visible');
-      setTimeout(() => toast.classList.remove('visible'), 3400);
-    }
+    const prefix = t('arcade_cp_prefix', 'CHECKPOINT');
+    const cpName = t(cp.nameKey, cp.name);
+    const cpMetric = t(cp.metricKey, cp.metric);
+    const title = `${prefix}: ${cpName.toUpperCase()}`;
+    this.showToastBanner(title, cpMetric, 3400);
+    this.announceLive(`${title}. ${cpMetric}`);
   }
 
-  updateHUD() {
-    const scoreEl = this.container.querySelector('#arc-score');
-    if (scoreEl) scoreEl.textContent = `$${this.score.toLocaleString()}`;
+  updateHUD(force = false) {
+    const { scoreEl, speedEl, speedBox, tcStatusVal, pacingEl, livesEl } = this.hud;
 
-    const speedEl = this.container.querySelector('#arc-speed');
-    const speedBox = this.container.querySelector('#hud-speed-box');
-    const tcStatusVal = this.container.querySelector('#tc-status-val');
+    const scoreFormatted = this.score.toLocaleString();
+    if (scoreEl && (force || this.hudCache.score !== scoreFormatted)) {
+      this.hudCache.score = scoreFormatted;
+      scoreEl.textContent = scoreFormatted;
+    }
 
-    if (speedEl) {
-      speedEl.textContent = `${this.speed.toFixed(1)} MPH`;
-      if (this.speed >= 88.0) {
-        speedEl.style.color = '#ef4444';
-        speedBox?.classList.add('time-circuits-engaged');
-        if (tcStatusVal) {
-          tcStatusVal.textContent = '88 MPH ⚡ ACTIVE';
-          tcStatusVal.style.color = '#ef4444';
-        }
-      } else {
-        speedEl.style.color = '#38bdf8';
-        speedBox?.classList.remove('time-circuits-engaged');
-        if (tcStatusVal) {
-          tcStatusVal.textContent = 'STANDBY';
-          tcStatusVal.style.color = '#f59e0b';
-        }
+    const speedFormatted = `${this.speed.toFixed(1)} MPH`;
+    const is88 = this.speed >= 88.0;
+    if (speedEl && (force || this.hudCache.speed !== speedFormatted || this.hudCache.is88 !== is88)) {
+      this.hudCache.speed = speedFormatted;
+      speedEl.textContent = speedFormatted;
+      speedEl.classList.toggle('is-88mph', is88);
+    }
+
+    if (force || this.hudCache.is88 !== is88) {
+      this.hudCache.is88 = is88;
+      speedBox?.classList.toggle('time-circuits-engaged', is88);
+      if (tcStatusVal) {
+        tcStatusVal.textContent = is88
+          ? t('arcade_tc_active', '88 MPH ⚡ ACTIVE')
+          : t('arcade_tc_standby', 'STANDBY');
+        tcStatusVal.classList.toggle('is-88mph', is88);
+        tcStatusVal.classList.toggle('is-standby', !is88);
       }
     }
 
-    const pacingEl = this.container.querySelector('#arc-pacing');
-    if (pacingEl) pacingEl.textContent = `+${Math.min(200, Math.round(this.score / 50))}% ROAS`;
+    const pacingPct = Math.min(200, Math.round(this.score / 50));
+    const pacingText = `+${pacingPct}% ${t('arcade_stat_velocity_unit', 'FLOW')}`;
+    if (pacingEl && (force || this.hudCache.pacing !== pacingText)) {
+      this.hudCache.pacing = pacingText;
+      pacingEl.textContent = pacingText;
+    }
 
-    const livesEl = this.container.querySelector('#arc-lives');
-    if (livesEl) {
-      livesEl.textContent = '♥'.repeat(Math.max(0, this.lives)) + '♡'.repeat(Math.max(0, 4 - this.lives));
-      livesEl.style.color = this.lives <= 1 ? '#ef4444' : (this.lives === 4 ? '#38bdf8' : '#4ade80');
+    if (livesEl && (force || this.hudCache.lives !== this.lives)) {
+      this.hudCache.lives = this.lives;
+      const safeLives = Math.max(0, Math.min(MAX_CHRONO_SHIELDS, this.lives));
+      livesEl.textContent = '♥'.repeat(safeLives) + '♡'.repeat(MAX_CHRONO_SHIELDS - safeLives);
+      livesEl.classList.remove('shields-full', 'shields-mid', 'shields-critical');
+      if (safeLives <= 1) {
+        livesEl.classList.add('shields-critical');
+      } else if (safeLives === MAX_CHRONO_SHIELDS) {
+        livesEl.classList.add('shields-full');
+      } else {
+        livesEl.classList.add('shields-mid');
+      }
+      livesEl.setAttribute(
+        'aria-label',
+        formatTemplate(t('arcade_shields_aria', '{current} of {max} Chrono Shields remaining'), {
+          current: safeLives,
+          max: MAX_CHRONO_SHIELDS,
+        })
+      );
+    }
+  }
+
+  updateEndModalCopy(isVictory) {
+    const { verdictTitle, verdictSub } = this.hud;
+    if (!verdictTitle || !verdictSub) return;
+
+    if (isVictory) {
+      verdictTitle.textContent = t(
+        'arcade_debrief_victory_title',
+        'GREAT SCOTT! MAXIMUM GROWTH VELOCITY ACHIEVED!'
+      );
+      verdictSub.textContent = t(
+        'arcade_debrief_victory_sub',
+        'All corporate and academic milestones unlocked: Money Group, Red Ventures (edX), Viva Advertising, Link PR, Stanford, and UPPR 4.0 GPA.'
+      );
+    } else {
+      verdictTitle.textContent = t(
+        'arcade_debrief_loss_title',
+        'TEMPORAL DISPLACEMENT COLLAPSED'
+      );
+      verdictSub.textContent = t(
+        'arcade_debrief_loss_sub',
+        'Chrono Shields depleted! Re-ignite the Flux Capacitor to restore +200% creative velocity.'
+      );
     }
   }
 
   endGame(isVictory) {
     this.isRunning = false;
+    this.isPaused = false;
+    this.isGameOver = true;
+    this.lastOutcomeVictory = Boolean(isVictory);
+    this.resetKeys();
+
+    if (this.animationId) {
+      cancelAnimationFrame(this.animationId);
+      this.animationId = null;
+    }
+    this.syncEngineGain();
     audio.confirm();
 
-    const endModal = this.container.querySelector('#arc-end-modal');
-    const titleEl = this.container.querySelector('#am-verdict-title');
-    const subEl = this.container.querySelector('#am-verdict-sub');
-    const scoreEl = this.container.querySelector('#am-final-score');
-
-    if (endModal && titleEl && subEl && scoreEl) {
-      endModal.classList.remove('hidden');
-      scoreEl.textContent = `$${this.score.toLocaleString()}`;
-
-      if (isVictory) {
-        titleEl.textContent = 'GREAT SCOTT! MAXIMUM GROWTH VELOCITY ACHIEVED!';
-        subEl.textContent = 'All corporate and academic milestones unlocked: Money Group (Full-Time), Red Ventures (Full-Time), Viva Advertising (Founder), Link PR (Co-Founder), Stanford, and UPPR 4.0 GPA.';
-      } else {
-        titleEl.textContent = 'TEMPORAL DISPLACEMENT COLLAPSED';
-        subEl.textContent = 'Attribution loss encountered! Re-ignite the Flux Capacitor to restore +200% ROAS pacing.';
-      }
+    const { stageShell, endModal, finalScoreEl, playAgainBtn, pauseBanner } = this.hud;
+    if (pauseBanner) {
+      pauseBanner.hidden = true;
     }
+    if (stageShell) {
+      stageShell.inert = true;
+    }
+
+    this.updateHUD(true);
+
+    if (endModal && finalScoreEl) {
+      finalScoreEl.textContent = this.score.toLocaleString();
+      this.updateEndModalCopy(this.lastOutcomeVictory);
+      endModal.classList.remove('hidden');
+      endModal.hidden = false;
+      this.focusElement(playAgainBtn);
+    }
+
+    this.announceLive(
+      formatTemplate(
+        t('arcade_sr_gameover', 'Run ended. Final score: {score} experiences synthesized in Era {era}.'),
+        { score: this.score.toLocaleString(), era: this.timelineEra }
+      )
+    );
   }
 }
