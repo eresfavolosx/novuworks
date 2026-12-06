@@ -614,36 +614,66 @@
             <div class="standalone-projects-grid" id="projects-view-mount"></div>
 
             <!-- Interactive Minimalist NovuWorks Particle Matrix Showcase (Bottom of Live Projects Page) -->
-            <div class="engineering-particle-showcase-card" id="particle-matrix-showcase">
+            <article class="engineering-particle-showcase-card" id="particle-matrix-showcase" aria-labelledby="ep-matrix-title">
               <div class="ep-showcase-top">
                 <div class="ep-showcase-left">
                   <div class="ep-kicker-row">
-                    <img src="/assets/novuworks-wordmark-transparent.png" alt="NovuWorks" style="height: 20px; width: auto; object-fit: contain;" />
-                    <span class="ep-kicker-pill">CREATIVE COMPUTING & GRAPHICS ENGINEERING</span>
-                    <span class="ep-status-pill"><span class="ep-live-dot"></span> 60 FPS PROCEDURAL</span>
+                    <img src="/assets/novuworks-wordmark-transparent.png" alt="" aria-hidden="true" width="117" height="20" class="ep-wordmark" />
+                    <span class="ep-kicker-pill" data-i18n="ep_kicker">CREATIVE COMPUTING &amp; GRAPHICS ENGINEERING</span>
+                    <span class="ep-status-pill" id="ep-status-pill" data-state="live">
+                      <span class="ep-live-dot" aria-hidden="true"></span>
+                      <span id="ep-status-text" data-i18n="ep_status_live">60 FPS PROCEDURAL</span>
+                    </span>
                   </div>
-                  <h2 class="ep-title">NovuWorks Quantum Particle Matrix</h2>
-                  <p class="ep-desc">
+                  <h2 class="ep-title" id="ep-matrix-title" data-i18n="ep_title">NovuWorks Quantum Particle Matrix</h2>
+                  <p class="ep-desc" data-i18n="ep_desc">
                     Minimalist procedural particle constellation inspired by the NovuWorks emblem. Hover, tap, or warp the particle field to experience real-time spring physics, harmonic wave drift, and dynamic filament connections.
                   </p>
                 </div>
-                <div class="ep-controls-row">
-                  <button type="button" class="ep-btn ep-btn-warp" id="ep-btn-warp" title="Emit kinetic shockwave across particle matrix">
-                    <span>⚡ Pulse Energy</span>
-                  </button>
-                  <button type="button" class="ep-btn ep-btn-palette" id="ep-btn-palette" title="Cycle color spectrum (Novu Gradient / Champagne Gold / Emerald)">
-                    <span>🎨 Palette</span>
-                  </button>
-                  <button type="button" class="ep-btn ep-btn-3d" id="ep-btn-launch-3d" title="Launch Fullscreen 3D Spatial Visualizer Mode">
-                    <span>✦ Full 3D Visualizer</span>
-                  </button>
+                <div
+                  class="ep-controls-row"
+                  id="ep-controls-toolbar"
+                  role="toolbar"
+                  focusgroup="toolbar wrap"
+                  aria-label="Particle matrix controls"
+                  data-i18n-aria-label="ep_toolbar_label"
+                  aria-controls="minimal-particle-canvas"
+                >
+                  <div class="ep-controls-group" role="group" aria-label="Particle simulation" data-i18n-aria-label="ep_group_sim">
+                    <button type="button" class="ep-btn ep-btn-warp" id="ep-btn-warp" title="Emit kinetic shockwave across particle matrix" data-i18n-title="ep_btn_warp_title">
+                      <span class="ep-btn-icon" aria-hidden="true">⚡</span>
+                      <span data-i18n="ep_btn_warp">Pulse Energy</span>
+                    </button>
+                    <button type="button" class="ep-btn ep-btn-palette" id="ep-btn-palette" title="Cycle color spectrum (Novu Signature / Champagne Gold / Cyber Emerald)" data-i18n-title="ep_btn_palette_title">
+                      <span class="ep-btn-icon" aria-hidden="true">🎨</span>
+                      <span data-i18n="ep_btn_palette">Palette</span>
+                    </button>
+                    <button type="button" class="ep-btn ep-btn-pause" id="ep-btn-pause" aria-pressed="false" title="Pause or resume particle matrix motion" data-i18n-title="ep_btn_pause_title">
+                      <span class="ep-btn-icon" aria-hidden="true">⏸</span>
+                      <span data-i18n="ep_btn_pause">Pause Motion</span>
+                    </button>
+                  </div>
+                  <span class="ep-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+                  <div class="ep-controls-group" role="group" aria-label="3D mode" data-i18n-aria-label="ep_group_view">
+                    <button type="button" class="ep-btn ep-btn-3d" id="ep-btn-launch-3d" title="Launch Fullscreen 3D Spatial Visualizer Mode" data-i18n-title="ep_btn_3d_title">
+                      <span class="ep-btn-icon" aria-hidden="true">✦</span>
+                      <span data-i18n="ep_btn_3d">Full 3D Visualizer</span>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="ep-canvas-wrapper">
-                <canvas id="minimal-particle-canvas" class="minimal-particle-canvas"></canvas>
-                <div class="ep-canvas-hint">Touch or drag anywhere to perturb the field · Click for kinetic shockwave</div>
+                <canvas
+                  id="minimal-particle-canvas"
+                  class="minimal-particle-canvas"
+                  role="img"
+                  aria-label="Interactive NovuWorks NW monogram particle constellation, animating in Novu Signature palette"
+                  aria-describedby="ep-canvas-hint"
+                ></canvas>
+                <div class="ep-canvas-hint" id="ep-canvas-hint" data-i18n="ep_canvas_hint">Touch or drag anywhere to perturb the field · Click for kinetic shockwave</div>
               </div>
-            </div>
+              <p class="sr-only" id="ep-live-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            </article>
           </div>
         </section>
 
