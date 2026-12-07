@@ -1191,6 +1191,15 @@ export const I18N_STRINGS = {
     ep_sr_paused: 'Particle matrix motion paused.',
     ep_sr_resumed: 'Particle matrix motion resumed.',
 
+    // Spatial Immersion & Geodesic Telemetry HUD
+    spatial_gyro_readout: 'Spatial {roll}° / {pitch}°',
+    spatial_gyro_aria: 'Spatial orientation: roll {roll} degrees, pitch {pitch} degrees',
+    spatial_gps_local: 'San Juan Local HQ',
+    spatial_gps_local_aria: 'San Juan Local HQ, Puerto Rico',
+    spatial_gps_distance: '{miles} mi to San Juan HQ ({bearing}° {cardinal})',
+    spatial_gps_tooltip: 'Great-Circle Distance: {miles} miles ({km} km) · Heading: {bearing}° {cardinal} · Theoretical Fiber Transit: ~{latency}ms. Click to recalculate via GPS.',
+    spatial_gps_aria: '{miles} miles ({km} kilometers) to San Juan HQ, heading {bearing} degrees {cardinal}, theoretical fiber transit {latency} milliseconds',
+
     // Toasts
     toast_lang_switched: 'Language switched to English (Default)',
   },
@@ -1547,6 +1556,15 @@ export const I18N_STRINGS = {
     ep_sr_palette: 'Paleta de partículas cambiada a {palette}.',
     ep_sr_paused: 'Movimiento de la matriz de partículas en pausa.',
     ep_sr_resumed: 'Movimiento de la matriz de partículas reanudado.',
+
+    // Spatial Immersion & Geodesic Telemetry HUD
+    spatial_gyro_readout: 'Espacial {roll}° / {pitch}°',
+    spatial_gyro_aria: 'Orientación espacial: alabeo {roll} grados, cabeceo {pitch} grados',
+    spatial_gps_local: 'Sede Local San Juan',
+    spatial_gps_local_aria: 'Sede Local San Juan, Puerto Rico',
+    spatial_gps_distance: '{miles} mi a San Juan HQ ({bearing}° {cardinal})',
+    spatial_gps_tooltip: 'Distancia Ortodrómica: {miles} millas ({km} km) · Rumbo: {bearing}° {cardinal} · Tránsito Teórico en Fibra: ~{latency}ms. Clic para recalcular con GPS.',
+    spatial_gps_aria: '{miles} millas ({km} kilómetros) hasta San Juan HQ, rumbo {bearing} grados {cardinal}, tránsito teórico en fibra {latency} milisegundos',
 
     // Toasts
     toast_lang_switched: 'Idioma cambiado a Español (Puerto Rico / EE.UU.)',
