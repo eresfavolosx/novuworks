@@ -8,13 +8,46 @@ import { PROFILE } from './data.js';
 
 export const SUPPORTED_LANGS = ['en', 'es'];
 export const DEFAULT_LANG = 'en';
+export const I18N_HTML_ALLOWED_ELEMENTS = ['br', 'code', 'em', 'kbd', 'span', 'strong'];
+export const I18N_HTML_ALLOWED_ATTRS = ['class'];
+
+const ALLOWED_ELEMENT_SET = new Set(I18N_HTML_ALLOWED_ELEMENTS);
+const ALLOWED_ATTR_SET = new Set(I18N_HTML_ALLOWED_ATTRS);
+const UNSAFE_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isPlainObject(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function cloneValue(value) {
+  if (typeof structuredClone === 'function') {
+    try {
+      return structuredClone(value);
+    } catch (_) {
+      // Fall back to recursive data clone if host structuredClone rejects a value
+    }
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => cloneValue(item));
+  }
+  if (isPlainObject(value)) {
+    const copy = {};
+    for (const key of Object.keys(value)) {
+      copy[key] = cloneValue(value[key]);
+    }
+    return copy;
+  }
+  return value;
+}
 
 // Capture Pristine English Snapshot at module evaluation time
 let PROFILE_EN = null;
 
 function ensureSnapshots() {
   if (!PROFILE_EN) {
-    PROFILE_EN = structuredClone(PROFILE);
+    PROFILE_EN = cloneValue(PROFILE);
   }
 }
 
@@ -1200,6 +1233,73 @@ export const I18N_STRINGS = {
     spatial_gps_tooltip: 'Great-Circle Distance: {miles} miles ({km} km) · Heading: {bearing}° {cardinal} · Theoretical Fiber Transit: ~{latency}ms. Click to recalculate via GPS.',
     spatial_gps_aria: '{miles} miles ({km} kilometers) to San Juan HQ, heading {bearing} degrees {cardinal}, theoretical fiber transit {latency} milliseconds',
 
+    // Document, Landmarks, Header & Modal Accessibility
+    page_title: 'Fabián Vélez Vicente — Creative Technologist, AI Product Leader & Systems Architect',
+    skip_to_main: 'Skip to main content',
+    nav_primary_label: 'Primary',
+    nav_drawer_label: 'Quick access drawer',
+    brand_home_aria: 'Fabián Vélez Vicente Home',
+    brand_role_tagline: 'Creative Technologist · Frontier Experiments',
+    loading_progress_aria: 'Initializing Novu Works 3D portfolio experience',
+    pts_dialog_aria: 'Project Subsystem Transition Gateway',
+    tools_aria: 'Tools · Open interactive creative tech utilities',
+    tools_title: 'Open Interactive Creative Tech Utilities (Event Deduplication Lab, Synthesis Simulator, Resume Export)',
+    status_available_title: 'Available for Creative Technologist & Frontier Experiments Roles',
+    pr_roots_aria: 'San Juan, PR · Puerto Rico heritage, click for Coquí chime',
+    pr_roots_title: 'San Juan, Puerto Rico (18.4655° N, 66.1057° W) · Click for Coquí chime & live atmospheric report',
+    visualizer_aria: 'View 3D · Background visualization',
+    visualizer_title: 'View 3D Background Visualization (Zen Mode · Press ESC to exit)',
+    theme_aria: 'Theme · Toggle dark and light mode',
+    theme_title: 'Switch Theme (Dark / Light)',
+    cmd_aria: 'Search ⌘K · Open command palette',
+    audio_aria: 'Sound · Toggle tactile audio effects',
+    audio_title: 'Unmute Tactile Audio (Muted by Default)',
+    menu_aria: 'Menu · Toggle quick access drawer',
+    menu_title: 'Open Quick Access Menu',
+    nav_drawer_desc_core: 'Creative Thesis & Prototypes',
+    nav_drawer_desc_cases: 'Money Group · edX · Viva · Link PR',
+    nav_drawer_desc_projects: 'Interactive Experiments',
+    nav_drawer_desc_planner: 'Orchestration & Telemetry',
+    nav_drawer_desc_dossier: 'Verified Resume & Craft',
+    nav_drawer_desc_intel: 'Creative AI & Research',
+    nav_drawer_subdomains: 'LAUNCH PLATFORM SHOWCASES:',
+    nav_drawer_lang: 'Language (EN / ES)',
+    portal_kicker: 'SECONDARY SCREEN',
+    portal_tag: 'FULLSCREEN 3D ATELIER',
+    portal_title: 'NovuWorks 3D Sculpture Studio',
+    portal_desc: 'Separated from the reading experience into a dedicated full-screen interactive space. 360° orbit rotation, 3D particle monogram morphing, and tactile audio chime.',
+    portal_launch_btn: 'Launch 3D Secondary Screen (ESC to Exit) →',
+    viz_hud_aria: '3D Background Visualization Controls',
+    viz_title: '3D SPATIAL ENGINE · IMMERSIVE VIEW',
+    viz_subtitle: 'Three.js WebGL · Drag to Orbit · Scroll to Zoom',
+    viz_morph_group_aria: 'Select 3D Sculpture Morph',
+    viz_audio_aria: 'Toggle Soundscape',
+    viz_coqui_aria: 'Puerto Rico Coquí Chime',
+    viz_exit_btn: 'Show Portfolio',
+    viz_exit_aria: 'Show Portfolio · Exit 3D visualizer',
+    viz_exit_title: 'Restore Portfolio View (Shortcut: ESC)',
+    modal_close_aria: 'Close dialog',
+    survey_close_aria: 'Close onboarding survey',
+    chat_close_aria: 'Close chat dialog',
+    chat_close_title: 'Close (ESC)',
+    chat_channels_aria: 'Select communications channel',
+    floating_wa_aside_aria: 'Direct WhatsApp concierge',
+    floating_wa_btn_title: 'Chat directly with Fabián on WhatsApp',
+    floating_wa_close_aria: 'Dismiss chat concierge',
+    floating_wa_close_title: 'Dismiss',
+    gh_skeleton_region_aria: 'Loading GitHub Codebase Radar',
+    gh_skeleton_progress_aria: 'Loading GitHub repositories and telemetry',
+    sr_opens_new_tab: ' (opens in a new tab)',
+    res_print_title: 'Print or Save as PDF',
+    res_copy_title: 'Copy text resume to clipboard',
+    res_download_title: 'Download Official PDF Resume',
+    rec_copy_title: 'Copy ATS pre-formatted sourcing notes',
+    coqui_kicker_title: 'Hecho en Puerto Rico (Click for Coquí chime)',
+    colophon_title: 'Sol de Jayuya · Click for Coquí chime',
+    dossier_proj_sub: 'Agentic LLM orchestration, 60 FPS WebRTC Daltonization, human-centric financial clarity, and tactile Web NFC hardware.',
+    dossier_particle_btn: '✦ NovuWorks Particle Matrix',
+    dossier_particle_title: 'Inspect Interactive NovuWorks Particle Matrix & 3D Visualizer',
+
     // Toasts
     toast_lang_switched: 'Language switched to English (Default)',
   },
@@ -1566,6 +1666,73 @@ export const I18N_STRINGS = {
     spatial_gps_tooltip: 'Distancia Ortodrómica: {miles} millas ({km} km) · Rumbo: {bearing}° {cardinal} · Tránsito Teórico en Fibra: ~{latency}ms. Clic para recalcular con GPS.',
     spatial_gps_aria: '{miles} millas ({km} kilómetros) hasta San Juan HQ, rumbo {bearing} grados {cardinal}, tránsito teórico en fibra {latency} milisegundos',
 
+    // Document, Landmarks, Header & Modal Accessibility
+    page_title: 'Fabián Vélez Vicente — Tecnólogo Creativo, Líder de Producto IA y Arquitecto de Sistemas',
+    skip_to_main: 'Saltar al contenido principal',
+    nav_primary_label: 'Principal',
+    nav_drawer_label: 'Panel de acceso rápido',
+    brand_home_aria: 'Inicio de Fabián Vélez Vicente',
+    brand_role_tagline: 'Tecnólogo Creativo · Experimentos de Frontera',
+    loading_progress_aria: 'Inicializando la experiencia 3D de Novu Works',
+    pts_dialog_aria: 'Puerta de transición del subsistema del proyecto',
+    tools_aria: 'Sandbox · Abrir utilidades interactivas de tecnología creativa',
+    tools_title: 'Abrir utilidades interactivas (Laboratorio de Deduplicación, Simulador de Síntesis y Exportación de Currículum)',
+    status_available_title: 'Disponible para roles de Tecnólogo Creativo y Experimentos de Frontera',
+    pr_roots_aria: 'San Juan, PR · Herencia de Puerto Rico, clic para escuchar el coquí',
+    pr_roots_title: 'San Juan, Puerto Rico (18.4655° N, 66.1057° W) · Clic para escuchar el coquí y ver el clima en vivo',
+    visualizer_aria: 'Ver 3D · Visualización de fondo',
+    visualizer_title: 'Ver visualización 3D de fondo (Modo Zen · Presiona ESC para salir)',
+    theme_aria: 'Tema · Cambiar entre modo oscuro y claro',
+    theme_title: 'Cambiar tema (Oscuro / Claro)',
+    cmd_aria: 'Buscar ⌘K · Abrir paleta de comandos',
+    audio_aria: 'Sonido · Activar o silenciar efectos de audio táctil',
+    audio_title: 'Activar audio táctil (silenciado por defecto)',
+    menu_aria: 'Menú · Abrir o cerrar panel de acceso rápido',
+    menu_title: 'Abrir menú de acceso rápido',
+    nav_drawer_desc_core: 'Tesis Creativa y Prototipos',
+    nav_drawer_desc_cases: 'Money Group · edX · Viva · Link PR',
+    nav_drawer_desc_projects: 'Experimentos Interactivos',
+    nav_drawer_desc_planner: 'Orquestación y Telemetría',
+    nav_drawer_desc_dossier: 'Currículum Verificado y Oficio',
+    nav_drawer_desc_intel: 'IA Creativa e Investigación',
+    nav_drawer_subdomains: 'EXPLORAR PLATAFORMAS EN VIVO:',
+    nav_drawer_lang: 'Idioma (EN / ES)',
+    portal_kicker: 'PANTALLA SECUNDARIA',
+    portal_tag: 'TALLER 3D PANTALLA COMPLETA',
+    portal_title: 'Estudio Escultórico 3D NovuWorks',
+    portal_desc: 'Separado de la lectura en un espacio interactivo a pantalla completa. Órbita 360°, transformación de monograma en partículas 3D y audio táctil.',
+    portal_launch_btn: 'Abrir Pantalla Secundaria 3D (ESC para salir) →',
+    viz_hud_aria: 'Controles de visualización 3D de fondo',
+    viz_title: 'MOTOR ESPACIAL 3D · VISTA INMERSIVA',
+    viz_subtitle: 'Three.js WebGL · Arrastra para orbitar · Rueda para acercar',
+    viz_morph_group_aria: 'Seleccionar forma de escultura 3D',
+    viz_audio_aria: 'Activar o silenciar paisaje sonoro',
+    viz_coqui_aria: 'Sonido del coquí de Puerto Rico',
+    viz_exit_btn: 'Mostrar Portafolio',
+    viz_exit_aria: 'Mostrar Portafolio · Salir del visualizador 3D',
+    viz_exit_title: 'Restaurar vista del portafolio (Atajo: ESC)',
+    modal_close_aria: 'Cerrar diálogo',
+    survey_close_aria: 'Cerrar encuesta de bienvenida',
+    chat_close_aria: 'Cerrar diálogo de chat',
+    chat_close_title: 'Cerrar (ESC)',
+    chat_channels_aria: 'Seleccionar canal de comunicación',
+    floating_wa_aside_aria: 'Asistente directo por WhatsApp',
+    floating_wa_btn_title: 'Chatea directamente con Fabián por WhatsApp',
+    floating_wa_close_aria: 'Ocultar botón de chat',
+    floating_wa_close_title: 'Ocultar',
+    gh_skeleton_region_aria: 'Cargando radar de repositorios de GitHub',
+    gh_skeleton_progress_aria: 'Cargando repositorios y telemetría de GitHub',
+    sr_opens_new_tab: ' (se abre en una pestaña nueva)',
+    res_print_title: 'Imprimir o guardar como PDF',
+    res_copy_title: 'Copiar currículum en texto al portapapeles',
+    res_download_title: 'Descargar currículum oficial en PDF',
+    rec_copy_title: 'Copiar notas ATS formateadas',
+    coqui_kicker_title: 'Hecho en Puerto Rico (Clic para escuchar el coquí)',
+    colophon_title: 'Sol de Jayuya · Clic para escuchar el coquí',
+    dossier_proj_sub: 'Orquestación agéntica de LLMs, daltonización WebRTC a 60 FPS, claridad financiera centrada en las personas y hardware táctil Web NFC.',
+    dossier_particle_btn: '✦ Matriz de Partículas NovuWorks',
+    dossier_particle_title: 'Explorar la matriz interactiva de partículas NovuWorks y el visualizador 3D',
+
     // Toasts
     toast_lang_switched: 'Idioma cambiado a Español (Puerto Rico / EE.UU.)',
   }
@@ -1589,21 +1756,25 @@ export function getLanguage() {
 export function resolveInitialLanguage() {
   ensureSnapshots();
   try {
-    const urlParams = new URLSearchParams(window.location.search);
-    const queryLang = urlParams.get('lang')?.toLowerCase();
-    if (queryLang && SUPPORTED_LANGS.includes(queryLang)) {
-      currentLang = queryLang;
-      return currentLang;
+    if (typeof window !== 'undefined' && typeof window.location?.search === 'string') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryLang = urlParams.get('lang')?.toLowerCase();
+      if (queryLang && SUPPORTED_LANGS.includes(queryLang)) {
+        currentLang = queryLang;
+        return currentLang;
+      }
     }
   } catch (e) {
     // ignore
   }
 
   try {
-    const saved = localStorage.getItem('nov_lang')?.toLowerCase();
-    if (saved && SUPPORTED_LANGS.includes(saved)) {
-      currentLang = saved;
-      return currentLang;
+    if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
+      const saved = localStorage.getItem('nov_lang')?.toLowerCase();
+      if (saved && SUPPORTED_LANGS.includes(saved)) {
+        currentLang = saved;
+        return currentLang;
+      }
     }
   } catch (e) {
     // ignore
@@ -1622,18 +1793,87 @@ export function t(key, fallback = '') {
 }
 
 /**
- * Applies deep properties into target in-place
+ * Applies deep properties into target in-place while isolating snapshots and guarding prototype keys
  */
 function mergeDeep(target, source) {
+  if (!isPlainObject(target) || !isPlainObject(source)) return target;
   for (const key of Object.keys(source)) {
-    if (source[key] instanceof Object && !Array.isArray(source[key])) {
-      if (!target[key]) Object.assign(target, { [key]: {} });
-      mergeDeep(target[key], source[key]);
+    if (UNSAFE_MERGE_KEYS.has(key)) continue;
+    const sourceVal = source[key];
+    if (isPlainObject(sourceVal)) {
+      if (!isPlainObject(target[key])) {
+        target[key] = {};
+      }
+      mergeDeep(target[key], sourceVal);
     } else {
-      target[key] = source[key];
+      target[key] = cloneValue(sourceVal);
     }
   }
   return target;
+}
+
+function sanitizeFragmentNodes(sourceParent, targetParent, doc) {
+  const children = sourceParent?.childNodes;
+  if (!children) return;
+  for (const node of children) {
+    if (node.nodeType === 3) {
+      targetParent.appendChild(doc.createTextNode(node.nodeValue ?? ''));
+      continue;
+    }
+    if (node.nodeType !== 1) continue;
+    const tag = (node.localName || node.tagName || '').toLowerCase();
+    // Match native Sanitizer API behavior: drop disallowed elements along with their content
+    if (!ALLOWED_ELEMENT_SET.has(tag)) continue;
+
+    const cleanEl = doc.createElement(tag);
+    for (const attr of ALLOWED_ATTR_SET) {
+      if (typeof node.hasAttribute === 'function' && node.hasAttribute(attr)) {
+        cleanEl.setAttribute(attr, node.getAttribute(attr));
+      }
+    }
+    sanitizeFragmentNodes(node, cleanEl, doc);
+    targetParent.appendChild(cleanEl);
+  }
+}
+
+/**
+ * Inserts allowlisted inline i18n markup via native Sanitizer API (`setHTML`)
+ * when available, or an inert `<template>` allowlist + `replaceChildren` fallback.
+ */
+export function setSafeI18nHtml(el, html) {
+  if (!el) return;
+  const rawHtml = html == null ? '' : String(html);
+
+  if (typeof Element !== 'undefined' && 'setHTML' in Element.prototype && typeof el.setHTML === 'function') {
+    el.setHTML(rawHtml, {
+      sanitizer: {
+        elements: I18N_HTML_ALLOWED_ELEMENTS,
+        attributes: I18N_HTML_ALLOWED_ATTRS,
+      },
+    });
+    return;
+  }
+
+  const doc = el.ownerDocument || (typeof document !== 'undefined' ? document : null);
+  if (doc && typeof doc.createElement === 'function' && typeof doc.createDocumentFragment === 'function') {
+    const template = doc.createElement('template');
+    if (template && 'content' in template && template.content) {
+      template.innerHTML = rawHtml;
+      const fragment = doc.createDocumentFragment();
+      sanitizeFragmentNodes(template.content, fragment, doc);
+      if (typeof el.replaceChildren === 'function') {
+        el.replaceChildren(fragment);
+      } else {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+        el.appendChild(fragment);
+      }
+      return;
+    }
+  }
+
+  el.textContent = rawHtml.replace(/<[^>]*>/g, '');
 }
 
 /**
@@ -1653,17 +1893,19 @@ export function updateProfileDataForLanguage(lang) {
  * Updates all DOM elements that have data-i18n attributes or targeted IDs
  */
 export function updateDomTranslations(lang) {
-  if (SUPPORTED_LANGS.includes(lang)) {
-    currentLang = lang;
+  const resolvedLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG;
+  currentLang = resolvedLang;
+  if (typeof document === 'undefined') {
+    return resolvedLang;
   }
-  const dict = I18N_STRINGS[lang] || I18N_STRINGS.en;
+  const dict = I18N_STRINGS[resolvedLang] || I18N_STRINGS.en;
 
   // 1. Elements with explicit data-i18n attribute
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (dict[key] !== undefined) {
       if (el.getAttribute('data-i18n-html') === 'true') {
-        el.innerHTML = dict[key];
+        setSafeI18nHtml(el, dict[key]);
       } else {
         el.textContent = dict[key];
       }
@@ -1686,8 +1928,21 @@ export function updateDomTranslations(lang) {
     }
   });
 
-  // 3. Document language attribute
-  document.documentElement.lang = lang;
+  // 2c. Elements with explicit data-i18n-placeholder attribute
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key] !== undefined) {
+      el.setAttribute('placeholder', dict[key]);
+    }
+  });
+
+  // 3. Document language & title
+  if (document.documentElement) {
+    document.documentElement.lang = resolvedLang;
+  }
+  if (dict.page_title) {
+    document.title = dict.page_title;
+  }
 
   // 4. Update Language toggle pill states in header
   const btnToggle = document.getElementById('btn-lang-toggle');
@@ -1695,7 +1950,7 @@ export function updateDomTranslations(lang) {
     const enCode = btnToggle.querySelector('.lang-code-en');
     const esCode = btnToggle.querySelector('.lang-code-es');
     if (enCode && esCode) {
-      if (lang === 'en') {
+      if (resolvedLang === 'en') {
         enCode.classList.add('active');
         esCode.classList.remove('active');
       } else {
@@ -1704,8 +1959,13 @@ export function updateDomTranslations(lang) {
       }
     }
     btnToggle.setAttribute('title', dict.lang_btn_title || 'Switch language / Cambiar idioma (EN / ES)');
-    btnToggle.setAttribute('aria-label', `EN / ES · ${lang === 'es' ? 'Idioma: Español. Clic para cambiar a Inglés' : 'Switch Language (Current: English)'}`);
+    btnToggle.setAttribute(
+      'aria-label',
+      `EN / ES · ${resolvedLang === 'es' ? 'Idioma: Español. Clic para cambiar a Inglés' : 'Switch Language (Current: English)'}`
+    );
   }
+
+  return resolvedLang;
 }
 
 /**
@@ -1716,7 +1976,9 @@ export function switchLanguage(lang, appInstance, showNotification = true) {
   currentLang = lang;
 
   try {
-    localStorage.setItem('nov_lang', lang);
+    if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+      localStorage.setItem('nov_lang', lang);
+    }
   } catch (e) {
     // ignore
   }
@@ -1747,14 +2009,14 @@ export function switchLanguage(lang, appInstance, showNotification = true) {
       console.warn('Re-rendering error upon language switch:', err);
     }
 
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('novu:language-changed', { detail: { lang } }));
-    }
-
     if (showNotification && typeof appInstance.showToast === 'function') {
       const dict = I18N_STRINGS[lang] || I18N_STRINGS.en;
       appInstance.showToast(dict.toast_lang_switched);
     }
+  }
+
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('novu:language-changed', { detail: { lang } }));
   }
 
   return currentLang;
