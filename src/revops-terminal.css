@@ -1,0 +1,307 @@
+/* ─────────────────────────────────────────────────────────────
+   Novu Works — Live Behavioral Synthesis & Agent Terminal Styles
+   WCAG AAA Light/Dark Parity, Forced Colors Mode, Motion Discipline,
+   Copy Control, Focus-Visible Rings & Responsive Reflow
+   ───────────────────────────────────────────────────────────── */
+
+.revops-terminal-card .win-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.revops-terminal-card .win-copy-btn {
+  appearance: none;
+  min-block-size: 32px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f4f5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.revops-terminal-card .win-copy-btn[data-copy-state="copied"] {
+  background: rgba(74, 222, 128, 0.16);
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #86efac;
+}
+
+.revops-terminal-card .win-copy-btn[data-copy-state="error"] {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.revops-terminal-card .win-run-btn {
+  min-block-size: 32px;
+  border: 1px solid transparent;
+  transform: none;
+  transition: none;
+}
+
+.revops-terminal-card .win-run-btn:hover {
+  transform: none;
+}
+
+.revops-terminal-card .res-status-dot {
+  animation: none;
+}
+
+/* Touch Targets */
+@media (pointer: coarse) {
+  .revops-terminal-card .rev-tab-btn,
+  .revops-terminal-card .win-copy-btn,
+  .revops-terminal-card .win-run-btn {
+    min-block-size: 40px;
+  }
+}
+
+/* Motion Discipline */
+@media (hover: hover) {
+  .revops-terminal-card .win-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .revops-terminal-card .win-copy-btn,
+  .revops-terminal-card .win-run-btn,
+  .revops-terminal-card .win-results-drawer {
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease, opacity 0.25s ease;
+  }
+
+  .revops-terminal-card .res-status-dot {
+    animation: revopsDotPulse 2.4s ease-in-out infinite;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .revops-terminal-card .win-run-btn:not([aria-disabled="true"]):hover {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes revopsDotPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+/* Keyboard Focus Indicators */
+.revops-terminal-card .rev-tab-btn:focus-visible,
+.revops-terminal-card .win-copy-btn:focus-visible,
+.revops-terminal-card .win-run-btn:focus-visible {
+  outline: 2px solid #f0c954;
+  outline-offset: 2px;
+}
+
+.revops-terminal-card .win-code:focus-visible,
+.revops-terminal-card .res-table-wrap:focus-visible {
+  outline: 2px solid #f0c954;
+  outline-offset: -2px;
+}
+
+/* Mobile Header Reflow */
+@media (max-width: 600px) {
+  .revops-terminal-card .win-header {
+    flex-wrap: wrap;
+  }
+
+  .revops-terminal-card .win-title {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .revops-terminal-card .win-actions {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+}
+
+/* Responsive Stacked Table Label Contrast */
+@container (width < 600px) {
+  .revops-terminal-card .term-data-table td::before {
+    opacity: 1;
+    color: #cbd5e1;
+  }
+
+  :root[data-theme="light"] .revops-terminal-card .term-data-table td::before,
+  html.light-theme .revops-terminal-card .term-data-table td::before,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .term-data-table td::before {
+    color: #334155;
+  }
+}
+
+/* Light-Mode WCAG AAA Contrast Parity */
+:root[data-theme="light"] .revops-terminal-card .revops-kicker,
+html.light-theme .revops-terminal-card .revops-kicker,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .revops-kicker {
+  color: #784900;
+}
+
+:root[data-theme="light"] .revops-terminal-card .rev-tab-btn,
+html.light-theme .revops-terminal-card .rev-tab-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .rev-tab-btn {
+  color: #334155;
+}
+
+:root[data-theme="light"] .revops-terminal-card .rev-tab-btn[aria-selected="true"],
+html.light-theme .revops-terminal-card .rev-tab-btn[aria-selected="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .rev-tab-btn[aria-selected="true"] {
+  background: rgba(148, 104, 0, 0.14);
+  border-color: #784900;
+  color: #5c3d00;
+}
+
+:root[data-theme="light"] .revops-terminal-card .win-copy-btn,
+html.light-theme .revops-terminal-card .win-copy-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-copy-btn {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.24);
+  color: #0f172a;
+}
+
+@media (hover: hover) {
+  :root[data-theme="light"] .revops-terminal-card .win-copy-btn:hover,
+  html.light-theme .revops-terminal-card .win-copy-btn:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-copy-btn:hover {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.36);
+  }
+}
+
+:root[data-theme="light"] .revops-terminal-card .win-copy-btn[data-copy-state="copied"],
+html.light-theme .revops-terminal-card .win-copy-btn[data-copy-state="copied"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-copy-btn[data-copy-state="copied"] {
+  background: rgba(6, 95, 70, 0.1);
+  border-color: rgba(6, 95, 70, 0.38);
+  color: #065f46;
+}
+
+:root[data-theme="light"] .revops-terminal-card .win-copy-btn[data-copy-state="error"],
+html.light-theme .revops-terminal-card .win-copy-btn[data-copy-state="error"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-copy-btn[data-copy-state="error"] {
+  background: rgba(153, 27, 27, 0.1);
+  border-color: rgba(153, 27, 27, 0.38);
+  color: #991b1b;
+}
+
+:root[data-theme="light"] .revops-terminal-card .wm-val-emerald,
+html.light-theme .revops-terminal-card .wm-val-emerald,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .wm-val-emerald {
+  color: #065f46;
+}
+
+:root[data-theme="light"] .revops-terminal-card .win-output-title,
+html.light-theme .revops-terminal-card .win-output-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-output-title,
+:root[data-theme="light"] .revops-terminal-card .res-drawer-header,
+html.light-theme .revops-terminal-card .res-drawer-header,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .res-drawer-header {
+  color: #065f46;
+}
+
+:root[data-theme="light"] .revops-terminal-card .td-risk-low,
+html.light-theme .revops-terminal-card .td-risk-low,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .td-risk-low {
+  color: #065f46;
+}
+
+:root[data-theme="light"] .revops-terminal-card .td-risk-high,
+html.light-theme .revops-terminal-card .td-risk-high,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .td-risk-high {
+  color: #991b1b;
+}
+
+:root[data-theme="light"] .revops-terminal-card .agent-tag-active,
+html.light-theme .revops-terminal-card .agent-tag-active,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .agent-tag-active {
+  background: rgba(6, 95, 70, 0.1);
+  border-color: rgba(6, 95, 70, 0.36);
+  color: #065f46;
+}
+
+:root[data-theme="light"] .revops-terminal-card .agent-tag-idle,
+html.light-theme .revops-terminal-card .agent-tag-idle,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .agent-tag-idle {
+  background: rgba(30, 41, 59, 0.08);
+  border-color: rgba(30, 41, 59, 0.28);
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .revops-terminal-card .rev-tab-btn:focus-visible,
+html.light-theme .revops-terminal-card .rev-tab-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .rev-tab-btn:focus-visible,
+:root[data-theme="light"] .revops-terminal-card .win-copy-btn:focus-visible,
+html.light-theme .revops-terminal-card .win-copy-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-copy-btn:focus-visible,
+:root[data-theme="light"] .revops-terminal-card .win-run-btn:focus-visible,
+html.light-theme .revops-terminal-card .win-run-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-run-btn:focus-visible,
+:root[data-theme="light"] .revops-terminal-card .win-code:focus-visible,
+html.light-theme .revops-terminal-card .win-code:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .win-code:focus-visible,
+:root[data-theme="light"] .revops-terminal-card .res-table-wrap:focus-visible,
+html.light-theme .revops-terminal-card .res-table-wrap:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .revops-terminal-card .res-table-wrap:focus-visible {
+  outline-color: #78350f;
+}
+
+/* Forced Colors / Windows High Contrast Mode */
+@media (forced-colors: active) {
+  .revops-terminal-card,
+  .revops-terminal-card .revops-window,
+  .revops-terminal-card .win-metrics-ribbon,
+  .revops-terminal-card .term-data-table tr,
+  .revops-terminal-card .agent-tag-active,
+  .revops-terminal-card .agent-tag-idle {
+    border: 1px solid CanvasText;
+  }
+
+  .revops-terminal-card .rev-tab-btn,
+  .revops-terminal-card .win-copy-btn,
+  .revops-terminal-card .win-run-btn {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+  }
+
+  .revops-terminal-card .rev-tab-btn[aria-selected="true"] {
+    border-color: Highlight;
+    color: Highlight;
+  }
+
+  .revops-terminal-card .rev-tab-btn[aria-selected="true"]::after {
+    border-block-end: 3px solid Highlight;
+  }
+
+  .revops-terminal-card .win-results-drawer.flash-glow {
+    border-block-start: 2px solid Highlight;
+  }
+
+  .revops-terminal-card .rev-tab-btn:focus-visible,
+  .revops-terminal-card .win-copy-btn:focus-visible,
+  .revops-terminal-card .win-run-btn:focus-visible,
+  .revops-terminal-card .win-code:focus-visible,
+  .revops-terminal-card .res-table-wrap:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
