@@ -236,7 +236,7 @@ export class CyberArcadeGame {
             <div class="time-circuits-banner" id="arc-time-circuits">
               <div class="tc-display red">
                 <span class="tc-label" data-i18n="arcade_tc_dest_label">${escapeHtml(t('arcade_tc_dest_label', 'DESTINATION'))}</span>
-                <span class="tc-val" data-i18n="arcade_tc_dest_val">${escapeHtml(t('arcade_tc_dest_val', '+200% LIFT'))}</span>
+                <span class="tc-val" data-i18n="arcade_tc_dest_val">${escapeHtml(t('arcade_tc_dest_val', 'edX'))}</span>
               </div>
               <div class="tc-display green">
                 <span class="tc-label" data-i18n="arcade_tc_present_label">${escapeHtml(t('arcade_tc_present_label', 'PRESENT'))}</span>

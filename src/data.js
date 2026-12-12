@@ -27,11 +27,11 @@ export const PROFILE = {
     vivaAdvertising: 'https://viva-advertising.com/',
     linkPR: 'https://linkpuertorico.org/',
     resumes: {
-      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf',
-      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf',
-      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf',
-      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf',
-      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf',
+      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409',
+      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409',
+      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409',
+      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=d6cde36373',
+      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf?v=0450a82847',
     },
   },
   summary:
@@ -40,10 +40,10 @@ export const PROFILE = {
 
   headlineStats: [
     { label: 'Frontier AI Workflows Shipped', value: '20+', sub: 'Money Group (Full-Time) · Tool-Calling & Orchestration' },
-    { label: 'Discovery & Inquiry Surge', value: '+200%', sub: 'Red Ventures (Full-Time, edX) · Generative AI & UX' },
+    { label: 'Reporting reconciliation', value: 'GA4', sub: 'Red Ventures (edX)' },
     { label: 'Platforms & Prototypes Built', value: '110+', sub: 'Link Puerto Rico & Viva Studio · Full-Stack & Civic Tech' },
     { label: 'Partner Retention Continuity', value: '+83%', sub: 'Predictive Python/PySpark synthesis across 150+ organizations' },
-    { label: 'User Sessions Synthesized', value: '40M+', sub: 'Databricks SQL & Python Decision Science on edX' },
+    { label: 'Sessions covered', value: '40M+', sub: 'SQL and Python in Databricks' },
   ],
 
   // ─────────────────────────────────────────────────────────────
@@ -74,7 +74,7 @@ export const PROFILE = {
         },
         {
           title: 'Decision Science, Growth & Behavioral Synthesis',
-          items: 'Databricks & SQL (40M+ Sessions) | Python & PySpark | Power BI (Microsoft Certified), Looker & Tableau | Go-To-Market & Growth Experimentation (+200% Lift) | Predictive Retention Modeling (+83%)',
+          items: 'Databricks & SQL (40M+ Sessions) | Python & PySpark | Power BI (Microsoft Certified), Looker & Tableau | Go-To-Market & Growth Experimentation | Predictive Retention Modeling (+83%)',
         },
         {
           title: 'Full-Stack Engineering, Cloud & Leadership',
@@ -99,8 +99,8 @@ export const PROFILE = {
           role: 'AI Discovery, Product Growth & Decision Science Lead (edX) — Full-Time',
           period: 'August 2024 – January 2026',
           bullets: [
-            'Generative Learning Discovery: Partnered with Product and Engineering to reimagine how 100M+ global learners discover courses on **edX**, deploying **generative AI synthesis and adaptive front-end experiences** across **1,250+ learning portals** to drive a **3x (+200%) surge in learner inquiries** and **+38.1% verification lift**.',
-            'Decision Science & Behavioral Synthesis: Analyzed **40 million+ user sessions** using **Python and SQL in Databricks**, transforming complex multi-touch clickstreams into **actionable product strategy and human-centric stories**.',
+            'Course Discovery: Worked with Product and Engineering on course discovery features for edX.',
+            'Reporting Reconciliation: Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
             'Executive Observability & Visual Telemetry: Architected real-time **Looker and Tableau executive dashboards** that gave product managers, educators, and engineers immediate clarity into platform health (+19% YoY efficiency).',
           ],
         },
@@ -143,9 +143,9 @@ export const PROFILE = {
       ],
       proofPoints: [
         { metric: '20+', title: 'Frontier AI Workflows Shipped', sub: 'Money Group (Multi-Agent Orchestration)', desc: 'Conceived and shipped 20+ interactive AI skills and tool-calling agents that turned multi-day workflows into sub-4-hour exploration.' },
-        { metric: '+200%', title: 'Discovery & Inquiry Surge', sub: 'Red Ventures (edX Learning Platform)', desc: 'Deployed generative AI discovery experiences across 1,250+ learning portals, inspiring a 3x (+200%) lift in learner inquiries.' },
+        { metric: 'GA4', title: 'Reporting reconciliation', sub: 'Red Ventures (edX)', desc: 'Compared GA4 reporting with session data in Databricks.' },
         { metric: '110+', title: 'Platforms & Prototypes Built', sub: 'Link Puerto Rico & Viva Studio', desc: 'Led multidisciplinary teams to ship 110+ web platforms, NFC hardware bridges, and accessible tools impacting 4,000+ lives.' },
-        { metric: '40M+', title: 'User Journeys Synthesized', sub: 'Databricks SQL & Python Analytics', desc: 'Translated 40M+ raw learning sessions into actionable product strategy and behavioral insights with 100% telemetry fidelity.' }
+        { metric: '40M+', title: 'Sessions covered', sub: 'Red Ventures (edX)', desc: 'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.' },
       ]
     },
 
@@ -192,8 +192,8 @@ export const PROFILE = {
           role: 'Generative Discovery & Behavioral Synthesis Lead (edX) — Full-Time',
           period: 'August 2024 – January 2026',
           bullets: [
-            'Generative UI Personalization: Deployed frontier AI synthesis and adaptive interface rules across 1,250+ educational portals on edX, sparking a +200% increase in learner exploration and +38.1% course verification.',
-            'Large-Scale Behavioral Synthesis: Wrote Python and SQL synthesis workflows in Databricks across 40 million+ user sessions to uncover how curious learners navigate complex topics.',
+            'Generative UI Personalization: Deployed frontier AI synthesis and adaptive interface rules across 1,250+ educational portals on edX.',
+            'Reporting Reconciliation: Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
             'Visual Telemetry Canvases: Built real-time observability dashboards in Tableau and Looker that surfaced human engagement patterns with 19% greater year-over-year clarity.',
           ],
         },
@@ -235,7 +235,7 @@ export const PROFILE = {
       proofPoints: [
         { metric: '20+', title: 'Frontier AI Skills Shipped', sub: 'Money Group (Multi-Agent Orchestration)', desc: 'Engineered 20+ autonomous AI skills and tool-calling workflows that compressed multi-day synthesis into under 4 hours.' },
         { metric: '<4 Hours', title: 'Concept-to-Prototype Tempo', sub: 'Rapid Generative Prototyping', desc: 'Accelerated creative ideation and live prototype deployment by 3x using custom frontier model chains and structured JSON schemas.' },
-        { metric: '3x Lift', title: 'Interactive Learner Discovery', sub: 'Red Ventures (edX Platform)', desc: 'Shipped generative AI discovery modules across 1,250+ learning pages, tripling high-intent learner engagement (+200%).' },
+        { metric: '40M+', title: 'Sessions covered', sub: 'Red Ventures (edX)', desc: 'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.' },
         { metric: '50+', title: 'Maker Workshops Led', sub: 'Link PR (2,000+ Member Collective)', desc: 'Empowered 5,000+ students and builders across Puerto Rico through hands-on workshops in AI, cloud architecture, and creative coding.' }
       ]
     },
@@ -254,7 +254,7 @@ export const PROFILE = {
         },
         {
           title: 'Growth Architecture & Discovery Optimization',
-          items: 'Full-Funnel Discovery Optimization (+200% Lift) | A/B & Multivariate Testing | Organic & Paid Growth Strategy | Retention & Lifecycle Orchestration (+83%)',
+          items: 'Full-Funnel Discovery Optimization | A/B & Multivariate Testing | Organic & Paid Growth Strategy | Retention & Lifecycle Orchestration (+83%)',
         },
         {
           title: 'Frontier AI for Creative & Marketing Teams',
@@ -283,9 +283,9 @@ export const PROFILE = {
           role: 'Product Growth & Discovery Strategy Lead (edX) — Full-Time',
           period: 'August 2024 – January 2026',
           bullets: [
-            'Generative Discovery & Growth (+200% Lift): Integrated frontier AI workflows and adaptive UX across 1,250+ educational portals on edX, driving a 3x (+200%) surge in prospective student inquiries and +38.1% verified enrollment lift.',
+            'Course Discovery: Worked with Product and Engineering on course discovery features for edX.',
             'Executive Growth Dashboards: Designed interactive Looker and Tableau canvases tracking how 100M+ global learners discover courses, improving marketing and product decision velocity by 19% YoY.',
-            'Longitudinal Journey Attribution: Reconciled 40M+ learning sessions across Databricks SQL and web telemetry to map the complete user journey from first curiosity to enrollment.',
+            'Reporting Reconciliation: Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
           ],
         },
         {
@@ -326,7 +326,7 @@ export const PROFILE = {
       ],
       proofPoints: [
         { metric: '1B+ Views', title: 'Brand & Story Impressions', sub: 'Viva Studio (150+ Organizations)', desc: 'Directed positioning, digital narratives, and interactive experiences that resonated across 1 Billion+ audience impressions.' },
-        { metric: '+200%', title: 'Discovery & Inquiry Surge', sub: 'Red Ventures (edX 1,250+ Portals)', desc: 'Combined generative AI synthesis with conversion UX across 1,250+ pages to triple prospective learner inquiries.' },
+        { metric: '40M+', title: 'Sessions covered', sub: 'Red Ventures (edX)', desc: 'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.' },
         { metric: '3x Velocity', title: 'AI Creative Production Tempo', sub: 'Frontier Prompt Orchestration', desc: 'Built multi-stage prompt synthesis chains that tripled creative and GTM iteration speed while preserving human warmth.' },
         { metric: '+83%', title: 'Partner Retention Continuity', sub: 'Predictive Signal Synthesis', desc: 'Used proactive behavioral modeling to nurture 95% long-term partner retention (reducing attrition from 30% to 5%).' }
       ]
@@ -374,7 +374,7 @@ export const PROFILE = {
           role: 'Senior Decision Science & Behavioral Analyst (edX) — Full-Time',
           period: 'August 2024 – January 2026',
           bullets: [
-            '40M+ Session Synthesis in Databricks: Queried, cleaned, and normalized over 40 million user learning sessions using Databricks SQL and Python, resolving schema drift with 100% accuracy.',
+            'Reporting Reconciliation: Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
             'Executive BI & Discovery Lift: Built automated Looker and Tableau observability suites across 1,250+ course portals, uncovering behavioral bottlenecks to unlock a +50% organic discovery lift and +19% YoY reporting efficiency.',
           ],
         },
@@ -414,7 +414,7 @@ export const PROFILE = {
         },
       ],
       proofPoints: [
-        { metric: '40M+', title: 'User Sessions Synthesized', sub: 'Red Ventures (edX Databricks Lakehouse)', desc: 'Wrote advanced SQL and Python synthesis workflows in Databricks to reconstruct 40M+ human learning sessions with 100% fidelity.' },
+        { metric: '40M+', title: 'Sessions covered', sub: 'Red Ventures (edX)', desc: 'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.' },
         { metric: '100%', title: 'Ground-Truth Telemetry Parity', sub: 'Money Group (Automated Sentinels)', desc: 'Built automated verification agents that audited LLM outputs and API streams with zero unmitigated discrepancies.' },
         { metric: '1,250+', title: 'Portals Harmonized (+50% Lift)', sub: 'edX Global Discovery Catalog', desc: 'Synthesized server log telemetry across 1,250+ course portals to unlock a +50% discovery lift and +38.1% verification surge.' },
         { metric: '100+ DBs', title: 'Production Data Architectures', sub: 'Link Puerto Rico (80+ Organizations)', desc: 'Architected 100+ relational and real-time database schemas supporting 50,000+ seamless transactions.' }
@@ -463,8 +463,8 @@ export const PROFILE = {
           role: 'Technical Delivery & Platform Architecture Lead (edX) — Full-Time',
           period: 'August 2024 – January 2026',
           bullets: [
-            'Global Platform Modernization: Coordinated cross-functional product and engineering sprints in Jira to deploy generative AI discovery modules across 1,250+ pages on edX (+200% inquiry lift).',
-            'Real-Time System Observability: Built automated telemetry monitors in Databricks and Looker across 40M+ user sessions to guarantee platform reliability.',
+            'Global Platform Modernization: Coordinated cross-functional product and engineering sprints in Jira to deploy generative AI discovery modules across 1,250+ pages on edX.',
+            'Reporting Reconciliation: Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
           ],
         },
         {
@@ -738,8 +738,8 @@ export const PROFILE = {
       role: 'Interactive Discovery & Behavioral Synthesis Lead (edX) — Full-Time',
       period: 'August 2024 – January 2026',
       bullets: [
-        'Generative Learning Discovery: Led the deployment of Generative AI synthesis and adaptive front-end experiences across 1,250+ learning portals on edX, inspiring a +200% surge in AI-guided learner inquiries and a +38.1% verification lift.',
-        'Large-Scale Behavioral Synthesis: Leveraged Python and SQL (Databricks) to explore and reconcile 40M+ human learning sessions, turning raw telemetry into clear, human-centric product insights.',
+        'Course Discovery: Worked with Product and Engineering on course discovery features for edX.',
+        'Reporting Reconciliation: Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
         'Cross-Functional Observability: Led real-time visual monitoring across Engineering and Product in Jira to keep learning discovery seamless for millions of students worldwide.',
       ],
     },
@@ -944,26 +944,26 @@ export const PROFILE = {
       badge: 'Human-Centric AI Discovery (Full-Time)',
       color: '#4ade80',
       metrics: {
-        curiosityLift: '+200% Learner Inquiries',
-        discovery: '+50% Discovery Lift',
-        journeys: '40M+ Learning Sessions',
+        reporting: 'GA4',
+        tools: 'SQL and Python in Databricks',
+        sessions: '40M+ sessions',
       },
       concept:
         'Choosing what to learn next on a catalog of thousands of university courses can feel overwhelming. We set out to make online education discovery on edX feel personal, encouraging, and intuitive—helping millions of curious minds find the exact course that sparks their future.',
       technology:
-        'Synthesized 40M+ raw user learning sessions in Databricks using SQL and Python, and deployed generative AI discovery modules and adaptive front-end personalization across 1,250+ learning portals.',
+        'Compared GA4 reporting with session data using SQL and Python in Databricks.',
       impact:
-        'Inspired a 3x (+200%) surge in AI-guided learner inquiries, a +50% baseline discovery lift, and a +38.1% increase in verified course enrollments for lifelong learners worldwide.',
+        'The reconciliation covered datasets spanning 40M+ sessions.',
       summary:
-        'The Concept: Turning an overwhelming catalog of thousands of university courses into an intuitive, encouraging discovery journey for curious learners. The Technology: Databricks SQL & Python behavioral synthesis across 40M+ sessions paired with generative AI discovery modules on 1,250+ edX portals. The Impact: Sparked a +200% surge in learner inquiries and +50% discovery lift across the global edX platform.',
+        'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
       challenge:
         'The Concept: Millions of prospective learners visiting edX faced decision fatigue when navigating thousands of complex university programs and technical syllabi.',
       strategy:
-        'The Technology (Part 1 — Behavioral Synthesis): Wrote custom Databricks SQL and Python workflows to normalize 40M+ multi-touch learning journeys and understand what questions learners were truly asking.',
+        'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
       execution:
         'The Technology (Part 2 — Generative Interfaces): Partnered with Product and Engineering to deploy generative AI synthesis and adaptive front-end guidance across 1,250+ priority course portals.',
       impact_detail:
-        'The Impact: Generated a 3x (+200%) surge in prospective learner inquiries and a +38.1% lift in verified enrollments—helping more people confidently take their next educational step.',
+        'The analysis reconciled GA4 reporting with session data in Databricks.',
     },
     {
       id: 'viva-advertising',
@@ -1227,8 +1227,8 @@ if (drift > 0.05) {
 <p>Standard analytics tools chop a learner's multi-week exploration—browsing syllabi at midnight, comparing universities, returning on Sunday morning—into disconnected fragments. When you lose the thread of curiosity, the interface feels cold and generic.</p>
 
 <div class="intel-highlight-card">
-  <div class="ih-num ih-num-sky">+200%</div>
-  <div class="ih-text">Surge in AI-guided learner inquiries and +50% discovery lift across 1,250+ harmonized learning portals.</div>
+  <div class="ih-num ih-num-sky">40M+</div>
+  <div class="ih-text">Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.</div>
 </div>
 
 <h3>The Curiosity Sequence Synthesizer in Databricks</h3>
@@ -1251,7 +1251,7 @@ if (drift > 0.05) {
       scale: 172,
       bookmarked: 94,
     },
-    metricsBadge: '40M+ Journeys · +200% Discovery',
+    metricsBadge: '40M+ sessions · GA4 reporting',
   },
   {
     id: 'post-03',

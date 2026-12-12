@@ -66,10 +66,10 @@ export const PROFILE_ES = {
 
   headlineStats: [
     { label: 'Prototipos Generativos', value: '20+', sub: 'Money Group (Tiempo Completo) · Orquestación de Modelos de Frontera' },
-    { label: 'Impulso en Descubrimiento', value: '+200%', sub: 'Red Ventures (Tiempo Completo, edX) · Interfaces IA Humanas' },
+    { label: 'Conciliación de informes', value: 'GA4', sub: 'Red Ventures (edX)' },
     { label: 'Sistemas Interactivos', value: '110+', sub: 'Link Puerto Rico y Viva Studio · Comunidad y Tecnología Creativa' },
     { label: 'Continuidad de Colaboración', value: '+83%', sub: 'Síntesis predictiva de señales humanas en más de 150 equipos' },
-    { label: 'Trayectorias de Aprendizaje', value: '40M+', sub: 'Síntesis conductual con Databricks y Python en edX' },
+    { label: 'Sesiones incluidas', value: '40M+', sub: 'SQL y Python en Databricks' },
   ],
 
   roleVariants: {
@@ -116,8 +116,8 @@ export const PROFILE_ES = {
           role: 'Líder de Descubrimiento Interactivo y Síntesis Conductual (edX) — Tiempo Completo',
           period: 'Agosto 2024 – Enero 2026',
           bullets: [
-            'Descubrimiento de Aprendizaje Generativo: Reimaginó cómo millones de estudiantes curiosos descubren conocimiento en la plataforma global **edX**, desplegando **síntesis con IA generativa y experiencias front-end adaptativas** en **más de 1,250 portales educativos**, logrando un **aumento de 3x (+200%) en consultas estudiantiles**.',
-            'Síntesis de Telemetría Conductual: Exploró **más de 40 millones de sesiones de aprendizaje humano** usando **Python y SQL en Databricks**, transformando flujos fragmentados en **historias humanas coherentes** sobre cómo aprenden las personas.',
+            'Plataforma edX: Colaboré con los equipos de Producto e Ingeniería en el desarrollo de experiencias de búsqueda de cursos.',
+            'Conciliación de informes: Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
             'Observabilidad Interactiva y Claridad Visual: Creó **lienzos visuales de telemetría** en Looker y Tableau que brindaron claridad inmediata a educadores, escritores e ingenieros.',
           ],
         },
@@ -160,9 +160,9 @@ export const PROFILE_ES = {
       ],
       proofPoints: [
         { metric: '20+', title: 'Prototipos Generativos Lanzados', sub: 'Money Group (Orquestación de Modelos de Frontera)', desc: 'Concibió y desplegó más de 20 habilidades de IA interactivas y agentes con tool-calling que redujeron días de síntesis a menos de 4 horas.' },
-        { metric: '+200%', title: 'Impulso en Curiosidad Estudiantil', sub: 'Red Ventures (Plataforma Educativa edX)', desc: 'Diseñó experiencias de descubrimiento con IA generativa en más de 1,250 portales educativos, triplicando (+200%) las consultas de estudiantes.' },
+        { metric: 'GA4', title: 'Conciliación de informes', sub: 'Red Ventures (edX)', desc: 'Comparé los informes de GA4 con los datos de sesiones en Databricks.' },
         { metric: '110+', title: 'Sistemas Interactivos Creados', sub: 'Link Puerto Rico y Ecosistema Cívico', desc: 'Lideró equipos multidisciplinarios para lanzar más de 110 plataformas web, puentes físico-digitales NFC y herramientas accesibles para 4,000+ vidas.' },
-        { metric: '40M+', title: 'Trayectorias Humanas Sintetizadas', sub: 'Síntesis Conductual en Databricks y Python', desc: 'Tradujo más de 40M de sesiones de aprendizaje en hallazgos de diseño centrado en las personas con 100% de fidelidad.' }
+        { metric: '40M+', title: 'Sesiones incluidas', sub: 'Red Ventures (edX)', desc: 'Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.' },
       ]
     },
 
@@ -209,8 +209,8 @@ export const PROFILE_ES = {
           role: 'Ingeniero de Descubrimiento Generativo y Síntesis Conductual (edX) — Tiempo Completo',
           period: 'Agosto 2024 – Enero 2026',
           bullets: [
-            'Personalización Generativa de UI: Desplegó síntesis con IA de frontera en más de 1,250 portales educativos en edX, logrando un aumento del +200% en exploración estudiantil.',
-            'Síntesis Conductual a Gran Escala: Escribió flujos de síntesis en Python y SQL en Databricks sobre más de 40 millones de sesiones de aprendizaje.',
+            'Personalización Generativa de UI: Desplegó síntesis con IA de frontera en más de 1,250 portales educativos en edX.',
+            'Conciliación de informes: Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
           ],
         },
         {
@@ -241,7 +241,7 @@ export const PROFILE_ES = {
       proofPoints: [
         { metric: '20+', title: 'Habilidades de IA de Frontera', sub: 'Money Group (Orquestación Multi-Agente)', desc: 'Desarrolló más de 20 habilidades autónomas y flujos con tool-calling que comprimieron días de síntesis a menos de 4 horas.' },
         { metric: '<4 Horas', title: 'Ritmo de Concepto a Prototipo', sub: 'Prototipado Generativo Rápido', desc: 'Aceleró la ideación creativa y el despliegue de prototipos en 3x usando cadenas de modelos de frontera y esquemas JSON.' },
-        { metric: '3x Impulso', title: 'Descubrimiento Interactivo', sub: 'Red Ventures (Plataforma edX)', desc: 'Lanzó módulos de descubrimiento con IA generativa en más de 1,250 páginas educativas, triplicando la curiosidad estudiantil (+200%).' },
+        { metric: '40M+', title: 'Sesiones incluidas', sub: 'Red Ventures (edX)', desc: 'Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.' },
         { metric: '50+', title: 'Talleres Maker Impartidos', sub: 'Link PR (Colectivo de 2,000+ Miembros)', desc: 'Empoderó a más de 5,000 estudiantes y creadores en Puerto Rico con talleres prácticos de IA, nube y programación creativa.' }
       ]
     },
@@ -289,7 +289,7 @@ export const PROFILE_ES = {
           period: 'Agosto 2024 – Enero 2026',
           bullets: [
             'Lienzos Visuales de Curiosidad: Diseñó tableros interactivos en Looker y Tableau siguiendo cómo 100M+ de estudiantes exploran nuevos temas.',
-            'Síntesis de Contenido Generativo: Integró flujos de IA de frontera para humanizar más de 1,250 portales educativos (+200% en consultas).',
+            'Conciliación de informes: Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
           ],
         },
         {
@@ -357,7 +357,7 @@ export const PROFILE_ES = {
           role: 'Líder de Síntesis de Datos Conductuales (edX) — Tiempo Completo',
           period: 'Agosto 2024 – Enero 2026',
           bullets: [
-            'Síntesis de 40M+ de Sesiones: Consultó y normalizó más de 40 millones de trayectorias de aprendizaje humano en Databricks SQL y Python con 100% de precisión.',
+            'Conciliación de informes: Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
             'Continuidad de Trayectorias Humanas: Analizó registros de servidores para reconstruir caminos de exploración educativa en más de 1,250 páginas (+50% en descubrimiento).',
           ],
         },
@@ -397,7 +397,7 @@ export const PROFILE_ES = {
         },
       ],
       proofPoints: [
-        { metric: '40M+', title: 'Trayectorias Sintetizadas', sub: 'Red Ventures (edX Lakehouse)', desc: 'Modeló y reconcilió más de 40M de sesiones de aprendizaje humano con PySpark y SQL.' },
+        { metric: '40M+', title: 'Sesiones incluidas', sub: 'Red Ventures (edX)', desc: 'Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.' },
         { metric: '100%', title: 'Paridad de Evaluación', sub: 'Rúbricas de Modelos de Frontera', desc: 'Estableció protocolos automatizados de verificación sin pérdida de eventos críticos.' },
         { metric: '110+', title: 'Bases de Datos Arquitectadas', sub: 'Link Puerto Rico', desc: 'Construyó más de 110 esquemas relacionales y en tiempo real optimizados para comunidades.' },
         { metric: '+83%', title: 'Continuidad Colaborativa', sub: 'Síntesis Predictiva', desc: 'Fortaleció relaciones a largo plazo mediante modelado estadístico empático.' }
@@ -515,21 +515,21 @@ export const PROFILE_ES = {
       concept:
         'Elegir qué aprender a continuación en un catálogo de miles de cursos universitarios puede resultar abrumador. Nos propusimos hacer que el descubrimiento educativo en edX se sintiera cercano, alentador e intuitivo—ayudando a millones de mentes curiosas a encontrar el curso ideal.',
       technology:
-        'Sintetizó más de 40M de sesiones de aprendizaje en Databricks usando SQL y Python, y desplegó módulos de descubrimiento con IA generativa y personalización front-end en más de 1,250 portales educativos.',
+        'SQL y Python en Databricks para contrastar los informes de GA4 con los datos de sesiones.',
       impact:
-        'Inspiró un aumento de 3x (+200%) en consultas estudiantiles guiadas por IA, un +50% en descubrimiento base y un +38.1% en inscripciones verificadas en todo el mundo.',
+        'La comparación abarcó conjuntos de datos con más de 40 millones de sesiones.',
       summary:
-        'El Concepto: Transformar un catálogo abrumador de miles de cursos universitarios en un viaje de descubrimiento intuitivo y alentador. La Tecnología: Síntesis conductual con Databricks SQL y Python en 40M+ de sesiones junto con módulos de IA generativa en 1,250+ portales de edX. El Impacto: Impulsó un +200% en consultas de aprendizaje y +50% en descubrimiento.',
+        'Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
       challenge:
         'El Concepto: Millones de estudiantes potenciales enfrentaban fatiga de decisión al explorar miles de programas universitarios.',
       strategy:
-        'La Tecnología (Parte 1 — Síntesis Conductual): Escribió flujos en Databricks SQL y Python para normalizar 40M+ de sesiones y comprender las preguntas reales de los estudiantes.',
+        'Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
       execution:
         'La Tecnología (Parte 2 — Interfaces Generativas): Desplegó síntesis de IA generativa y guía adaptativa en más de 1,250 portales de cursos.',
       metrics: {
-        'Consultas con IA': '+200%',
-        'Descubrimiento': '+50% Base',
-        'Trayectorias': '40M+ Sesiones'
+        'Informes': 'GA4',
+        'Herramientas': 'SQL y Python en Databricks',
+        'Sesiones': '40M+'
       }
     },
     {
@@ -887,11 +887,11 @@ export const I18N_STRINGS = {
     intro_card_design_sub: '60 FPS Shaders, Tactile UI & Accessibility',
     intro_card_marketing_badge: 'NARRATIVE & SYNTHESIS',
     intro_card_marketing_title: 'Interactive Storytelling',
-    intro_card_marketing_sub: '40M+ Journeys, Curiosity & Cultural Resonance',
+    intro_card_marketing_sub: '40M+ sessions, SQL and Python in Databricks',
     intro_card_eng_badge: 'FRONTIER ORCHESTRATION',
     intro_card_eng_title: 'Computer Engineering',
     intro_card_eng_sub: '4.0 GPA, Stanford Fellow & Agentic AI',
-    btn_3d_atelier: '✨ 3D Secondary Screen',
+    btn_3d_atelier: '3D studio',
     btn_replay_intro: '🎬 Replay Intro & Sign-Off',
     sig_replay_btn: 'Replay Signature',
     sig_verified_stamp: 'VERIFIED CREATIVE SIGN-OFF',
@@ -938,7 +938,7 @@ export const I18N_STRINGS = {
     hero_kicker_companies: 'MONEY GROUP · RED VENTURES (edX)',
     hero_kicker_degree: 'COMPUTER ENGINEERING (4.0 GPA)',
     hero_kicker_fellow: 'STANFORD INNOVATION FELLOW',
-    hero_kicker_auth: '🇺🇸 US CITIZEN (NO SPONSORSHIP REQUIRED)',
+    hero_kicker_auth: 'US work authorization · No sponsorship required',
     hero_kicker_pr: 'SAN JUAN, PUERTO RICO',
 
     // The Hybrid Trifecta Banner
@@ -950,18 +950,22 @@ export const I18N_STRINGS = {
     pill_engineering: '⚡ Computer Engineering (4.0 GPA)',
 
     // Hero Title & Lead
-    hero_title: 'Interactive Experiences &amp; AI Systems.<br /><span class="editorial-serif">Engineered for Human Impact &amp; Scale.</span>',
-    hero_lead: 'Operating at the intersection of <strong>Product Strategy, Human-Centric Design, Decision Science, and Computer Engineering (4.0 GPA)</strong> to turn open-ended questions into <strong>working generative prototypes, interactive experiences, and high-scale growth platforms</strong>. Engineered <strong>20+ autonomous agentic tool-calling workflows</strong> at <strong>Money Group (Full-Time)</strong>, led Generative AI discovery across <strong>40M+ learning sessions (+200% inquiry surge)</strong> at <strong>Red Ventures (Full-Time, edX)</strong>, and delivered <strong>110+ full-stack, civic, and creative systems</strong> across <strong>150+ organizations</strong> through <strong>Viva Studio (Founder)</strong>, <strong>Link Puerto Rico (Co-Founder)</strong>, and <strong>Novu Works</strong>.',
+    hero_title: 'Creative Technologist<br /><span class="editorial-serif">AI products &amp; analytics</span>',
+    hero_resumes: 'Download a résumé (PDF)',
+    resume_ai: 'AI product',
+    resume_data: 'Decision science',
+    resume_pm: 'Technical product management',
+    hero_lead: '<strong>Money Group</strong> — Built 20+ AI workflows and partnered with engineers to develop a tool for creating interactive web experiences.<br /><strong>Red Ventures (edX)</strong> — Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
 
     // Hero Buttons
-    btn_recruiter: '60s Executive & Maker Brief',
-    btn_cases: 'Explore Case Studies',
-    btn_projects: 'Interactive Prototypes & Subdomains',
+    btn_recruiter: 'Recruiter overview',
+    btn_cases: 'Case studies',
+    btn_projects: 'Live prototypes',
     btn_ai_lab: 'Interactive Prototypes & Subdomains',
-    btn_resume_card: 'View Maker Resume Card',
-    btn_intel: 'Lab Notes & Open Source',
+    btn_resume_card: 'Full résumé',
+    btn_intel: 'Lab notes',
     btn_view_bg: 'View 3D Background',
-    btn_lets_chat: "Let's Co-Create",
+    btn_lets_chat: 'Contact me',
 
     // Shipped Systems & Subdomains Showcase
     projects_kicker: 'WORKING PROTOTYPES, ASSISTIVE VISION & PHYSICAL-DIGITAL EXPERIMENTS',
@@ -1005,16 +1009,16 @@ export const I18N_STRINGS = {
     chat_floating_sub: 'WhatsApp & Email',
 
     // Metrics Ribbon
-    metric_1_label: 'Generative Prototypes Shipped',
-    metric_1_detail: 'Money Group · Frontier Models',
-    metric_2_label: 'Learner Discovery Surge',
-    metric_2_detail: 'Red Ventures (edX Platform)',
+    metric_1_label: 'AI workflows',
+    metric_1_detail: 'Money Group',
+    metric_2_label: 'Reporting reconciliation',
+    metric_2_detail: 'Red Ventures (edX)',
     metric_3_label: 'Interactive Systems Built',
-    metric_3_detail: 'Link PR & Viva Creative Studio',
-    metric_4_label: 'Collaboration Continuity',
-    metric_4_detail: '95% Sustained via Empathy Synthesis',
-    metric_5_label: 'Learning Journeys Mapped',
-    metric_5_detail: 'Databricks & Python Synthesis (edX)',
+    metric_3_detail: 'Viva · Link PR · Novu Works',
+    metric_4_label: 'Real-time graphics',
+    metric_4_detail: 'WebGL and WebRTC',
+    metric_5_label: 'Sessions covered',
+    metric_5_detail: 'SQL and Python in Databricks',
 
     // Sculpture Dock
     dock_caption: '3D Art Direction:',
@@ -1035,11 +1039,11 @@ export const I18N_STRINGS = {
     dossier_heritage_text: 'Puerto Rico Heritage · San Juan · 18.4655° N, 66.1057° W',
     dossier_chime_hint: '(Chime Coquí)',
     role_lens_bar_label: 'TAILOR PORTFOLIO BY TARGET ROLE LENS:',
-    role_lens_master: '🚀 Executive & Maker Master',
-    role_lens_ai: '🤖 Creative Tech & Frontier AI',
-    role_lens_revops: '📈 Product Marketing & Growth',
-    role_lens_data: '📊 Decision Science & Analytics',
-    role_lens_tech: '⚙️ Technical PM & Systems',
+    role_lens_master: 'Overview',
+    role_lens_ai: 'Creative AI',
+    role_lens_revops: 'Product marketing',
+    role_lens_data: 'Analytics',
+    role_lens_tech: 'Technical PM',
     section_exp_heading: 'Professional Maker & Creative Technology Experience',
     section_proj_heading: 'Signature Interactive Prototypes & Civic Experiments',
     section_github_heading: 'Open-Source Creative Technology Experiments (Live GitHub API)',
@@ -1053,21 +1057,21 @@ export const I18N_STRINGS = {
     colophon_desc: 'Crafted in San Juan, Puerto Rico · Building human-centric frontier AI prototypes and interactive experiences from Puerto Rico for the world.',
 
     // Recruiter Modal
-    rec_kicker: 'CREATIVE EXPERIMENTS FAST-TRACK',
-    rec_heading: '60-Second Creative Technologist Brief',
-    rec_btn_download: 'Download PDF Resume',
-    rec_btn_copy: 'Copy Maker Notes',
+    rec_kicker: 'FABIÁN VÉLEZ VICENTE',
+    rec_heading: 'Recruiter overview',
+    rec_btn_download: 'Résumé (PDF)',
+    rec_btn_copy: 'Copy notes',
     rec_target_prefix: 'Focus:',
-    rec_workauth: '<strong>US Citizen (Born in Puerto Rico)</strong> · No Visa Sponsorship Required · Available Immediately for US Remote',
+    rec_workauth: 'Authorized to work in the US without sponsorship',
     rec_verdict: 'HYBRID MAKER',
     rec_grade: 'Concept → Prototype',
-    rec_checklist_title: 'OpenAI Creative, Experiments Alignment',
+    rec_checklist_title: 'Selected work and recognition',
     rec_check_1: '<strong>Frontier Model Prototyping:</strong> Shipped 20+ autonomous Claude, OpenAI, and Gemini tool-calling workflows and interactive web builders.',
     rec_check_2: '<strong>Expressive Interactive Canvas:</strong> Custom Three.js WebGL shaders, 60 FPS procedural particle physics, WebRTC computer vision, and Web NFC hardware bridges.',
-    rec_check_3: '<strong>Behavioral & Data Synthesis:</strong> Normalized 40M+ human learning sessions in Databricks SQL & Python to power empathetic discovery on edX (+200% lift).',
+    rec_check_3: '<strong>Red Ventures (edX)</strong> — Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
     rec_check_4: '<strong>Physical-to-Digital Execution:</strong> Sourced 150+ devices and satellite WAN in &lt;30 days to build 3 community digital libraries in Loíza for 1,000+ residents.',
     rec_check_5: '<strong>Humor, Optimism & Storytelling:</strong> Red Ventures "Most Likely to say Awesome" winner, Stanford University Innovation Fellow, and 1st Place Microsoft Include-a-thon winner.',
-    rec_btn_view_full: 'View Full Maker Resume & Composite Card',
+    rec_btn_view_full: 'View full résumé',
     rec_btn_email: 'Email Fabián Directly',
     rec_btn_call: 'Call +1 (347) 815-8054',
 
@@ -1096,13 +1100,13 @@ export const I18N_STRINGS = {
     survey_desc: 'Select a target lens to dynamically highlight the prototypes, metrics, and case studies most relevant to your team:',
     survey_opt_1_title: 'Product Marketing, Growth & Storytelling',
     survey_opt_1_badge: 'Growth & Storytelling',
-    survey_opt_1_desc: 'Go-To-Market strategy, interactive brand storytelling, +200% discovery lift on edX, and 1B+ audience views across 150+ organizations.',
+    survey_opt_1_desc: 'Go-To-Market strategy, interactive brand storytelling, and 1B+ audience views across 150+ organizations.',
     survey_opt_2_title: 'Creative Technologist & Frontier AI',
     survey_opt_2_badge: 'Creative Tech & AI',
     survey_opt_2_desc: '20+ autonomous Claude & OpenAI tool-calling skills, 100-point structured JSON rubrics, and interactive generative prototypes.',
     survey_opt_3_title: 'Decision Science & Behavioral Analytics',
     survey_opt_3_badge: 'Decision Science',
-    survey_opt_3_desc: '40M+ Databricks learning sessions synthesized, Python/SQL telemetry parity, Power BI/Looker dashboards, and predictive retention (+83%).',
+    survey_opt_3_desc: 'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
     survey_opt_4_title: 'Technical PM, Cloud & Full-Stack Systems',
     survey_opt_4_badge: 'TPM & Full-Stack',
     survey_opt_4_desc: '30+ cross-functional engineering sprints, 110+ full-stack & cloud platforms, 60 FPS WebRTC/WebGL, and Web NFC hardware bridges.',
@@ -1121,7 +1125,7 @@ export const I18N_STRINGS = {
     arcade_title: 'CYBER GROWTH RACER: 88 MPH DELOREAN',
     arcade_stage_label: 'Cyber Growth Racer 3D highway canvas',
     arcade_tc_dest_label: 'DESTINATION',
-    arcade_tc_dest_val: '+200% LIFT',
+    arcade_tc_dest_val: 'edX',
     arcade_tc_present_label: 'PRESENT',
     arcade_tc_era_fmt: 'ERA {era} · {mult}X',
     arcade_tc_status_label: 'TIME CIRCUITS',
@@ -1412,11 +1416,11 @@ export const I18N_STRINGS = {
     intro_card_design_sub: 'Shaders 60 FPS, UI Táctil y Accesibilidad',
     intro_card_marketing_badge: 'NARRATIVA Y SÍNTESIS',
     intro_card_marketing_title: 'Narrativa Interactiva',
-    intro_card_marketing_sub: '40M+ Trayectorias, Curiosidad y Cultura',
+    intro_card_marketing_sub: 'Más de 40 millones de sesiones, SQL y Python en Databricks',
     intro_card_eng_badge: 'ORQUESTACIÓN DE FRONTERA',
     intro_card_eng_title: 'Ingeniería de Computadoras',
     intro_card_eng_sub: '4.0 GPA, Becario Stanford e IA Agéntica',
-    btn_3d_atelier: '✨ Pantalla Secundaria 3D',
+    btn_3d_atelier: 'Estudio 3D',
     btn_replay_intro: '🎬 Repetir Introducción y Firma',
     sig_replay_btn: 'Repetir Firma',
     sig_verified_stamp: 'FIRMA CREATIVA VERIFICADA',
@@ -1463,7 +1467,7 @@ export const I18N_STRINGS = {
     hero_kicker_companies: 'MONEY GROUP · RED VENTURES (edX)',
     hero_kicker_degree: 'INGENIERÍA EN COMPUTADORAS (4.0 GPA)',
     hero_kicker_fellow: 'BECARIO STANFORD INNOVATION',
-    hero_kicker_auth: '🇺🇸 CIUDADANO EE.UU. (NO REQUIERE PATROCINIO)',
+    hero_kicker_auth: 'Autorizado para trabajar en EE. UU. sin patrocinio',
     hero_kicker_pr: 'SAN JUAN, PUERTO RICO',
 
     // The Hybrid Trifecta Banner
@@ -1475,18 +1479,22 @@ export const I18N_STRINGS = {
     pill_engineering: '⚡ Ingeniería de Computadoras (4.0 GPA)',
 
     // Hero Title & Lead
-    hero_title: 'Prototipos de Frontera.<br /><span class="editorial-serif">Forjados con Empatía, Humor y Código.</span>',
-    hero_lead: 'Operando en la intersección de <strong>Diseño Centrado en las Personas, Narrativa Interactiva e Ingeniería de Computadoras (4.0 GPA)</strong> para transformar preguntas abiertas en prototipos generativos funcionales y experiencias físico-digitales. Desplegó <strong>más de 20 flujos con modelos de frontera y constructores web interactivos</strong> en <strong>Money Group (Tiempo Completo)</strong>, lideró el descubrimiento con IA generativa y la <strong>síntesis de más de 40M de trayectorias de aprendizaje</strong> en <strong>Red Ventures (Tiempo Completo, edX)</strong>, y creó plataformas expresivas y bibliotecas digitales comunitarias en <strong>más de 150 colaboraciones</strong> a través de <strong>Viva Creative Studio (Fundador)</strong>, <strong>Link Puerto Rico (Co-Fundador)</strong> y <strong>Novu Works</strong>.',
+    hero_title: 'Tecnólogo creativo<br /><span class="editorial-serif">Productos de IA y analítica</span>',
+    hero_resumes: 'Descarga un résumé (PDF en inglés)',
+    resume_ai: 'Producto de IA',
+    resume_data: 'Ciencia de decisiones',
+    resume_pm: 'Gestión técnica de producto',
+    hero_lead: '<strong>Money Group</strong> — Creé más de 20 flujos de trabajo con IA y colaboré con ingeniería en una herramienta para crear experiencias web interactivas.<br /><strong>Red Ventures (edX)</strong> — Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
 
     // Hero Buttons
-    btn_recruiter: 'Resumen Creativo (60s)',
-    btn_cases: 'Explorar Casos de Estudio',
-    btn_projects: 'Prototipos Interactivos y Subdominios',
+    btn_recruiter: 'Resumen para reclutadores',
+    btn_cases: 'Casos de estudio',
+    btn_projects: 'Prototipos interactivos',
     btn_ai_lab: 'Prototipos Interactivos y Subdominios',
-    btn_resume_card: 'Ver Hoja de Vida Maker',
-    btn_intel: 'Notas de Lab y Código Abierto',
+    btn_resume_card: 'Résumé completo',
+    btn_intel: 'Notas del laboratorio',
     btn_view_bg: 'Ver Fondo 3D',
-    btn_lets_chat: 'Co-Creemos',
+    btn_lets_chat: 'Contáctame',
 
     // Shipped Systems & Subdomains Showcase
     projects_kicker: 'PROTOTIPOS FUNCIONALES, VISIÓN ASISTIVA Y EXPERIMENTOS FÍSICO-DIGITALES',
@@ -1530,16 +1538,16 @@ export const I18N_STRINGS = {
     chat_floating_sub: 'WhatsApp y Correo',
 
     // Metrics Ribbon
-    metric_1_label: 'Prototipos Generativos',
-    metric_1_detail: 'Money Group · Modelos de Frontera',
-    metric_2_label: 'Impulso en Descubrimiento',
-    metric_2_detail: 'Red Ventures (Plataforma edX)',
+    metric_1_label: 'Flujos de trabajo con IA',
+    metric_1_detail: 'Money Group',
+    metric_2_label: 'Conciliación de informes',
+    metric_2_detail: 'Red Ventures (edX)',
     metric_3_label: 'Sistemas Interactivos',
-    metric_3_detail: 'Link PR y Viva Creative Studio',
-    metric_4_label: 'Continuidad Colaborativa',
-    metric_4_detail: '95% Sostenido con Síntesis Empática',
-    metric_5_label: 'Trayectorias Sintetizadas',
-    metric_5_detail: 'Databricks y Python (edX)',
+    metric_3_detail: 'Viva · Link PR · Novu Works',
+    metric_4_label: 'Gráficos en tiempo real',
+    metric_4_detail: 'WebGL y WebRTC',
+    metric_5_label: 'Sesiones incluidas',
+    metric_5_detail: 'SQL y Python en Databricks',
 
     // Sculpture Dock
     dock_caption: 'Dirección de Arte 3D:',
@@ -1560,11 +1568,11 @@ export const I18N_STRINGS = {
     dossier_heritage_text: 'Herencia Puertorriqueña · San Juan · 18.4655° N, 66.1057° W',
     dossier_chime_hint: '(Cantar Coquí)',
     role_lens_bar_label: 'PERSONALIZAR PORTAFOLIO POR ROL OBJETIVO:',
-    role_lens_master: '🚀 Ejecutivo y Creador Master',
-    role_lens_ai: '🤖 Tecnología Creativa e IA',
-    role_lens_revops: '📈 Marketing de Producto y Crecimiento',
-    role_lens_data: '📊 Ciencia de Decisiones y Analítica',
-    role_lens_tech: '⚙️ TPM Técnico y Sistemas',
+    role_lens_master: 'Perfil general',
+    role_lens_ai: 'IA creativa',
+    role_lens_revops: 'Marketing de producto',
+    role_lens_data: 'Analítica',
+    role_lens_tech: 'Gestión técnica de producto',
     section_exp_heading: 'Experiencia Profesional en Tecnología Creativa y Sistemas',
     section_proj_heading: 'Prototipos Interactivos Emblemáticos y Experimentos Cívicos',
     section_github_heading: 'Experimentos de Código Abierto en Vivo (API de GitHub)',
@@ -1578,21 +1586,21 @@ export const I18N_STRINGS = {
     colophon_desc: 'Creado en San Juan, Puerto Rico · Construyendo prototipos de IA de frontera y experiencias interactivas centradas en el ser humano desde Puerto Rico para el mundo.',
 
     // Recruiter Modal
-    rec_kicker: 'RESUMEN RÁPIDO · CREATIVE EXPERIMENTS',
-    rec_heading: 'Resumen de Tecnólogo Creativo en 60 Segundos',
-    rec_btn_download: 'Descargar Hoja de Vida en PDF',
-    rec_btn_copy: 'Copiar Notas',
+    rec_kicker: 'FABIÁN VÉLEZ VICENTE',
+    rec_heading: 'Resumen para reclutadores',
+    rec_btn_download: 'Résumé (PDF)',
+    rec_btn_copy: 'Copiar notas',
     rec_target_prefix: 'Enfoque:',
-    rec_workauth: '<strong>Ciudadano Estadounidense (Nacido en Puerto Rico)</strong> · No Requiere Patrocinio de Visa · Disponible Inmediatamente para Remoto en EE.UU.',
+    rec_workauth: 'Autorizado para trabajar en EE. UU. sin patrocinio',
     rec_verdict: 'CREADOR HÍBRIDO',
     rec_grade: 'Concepto → Prototipo',
-    rec_checklist_title: 'Alineación con Creative, Experiments (OpenAI)',
+    rec_checklist_title: 'Proyectos y reconocimientos',
     rec_check_1: '<strong>Prototipado con Modelos de Frontera:</strong> Más de 20 flujos autónomos con Claude, OpenAI y Gemini usando tool-calling y constructores web interactivos.',
     rec_check_2: '<strong>Lienzo Interactivo Expresivo:</strong> Shaders Three.js WebGL, física de partículas a 60 FPS, visión computarizada WebRTC y puentes de hardware Web NFC.',
-    rec_check_3: '<strong>Síntesis Conductual y de Datos:</strong> Normalizó más de 40M de sesiones de aprendizaje humano en Databricks SQL y Python para impulsar el descubrimiento en edX (+200%).',
+    rec_check_3: '<strong>Red Ventures (edX)</strong> — Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
     rec_check_4: '<strong>Ejecución Físico-Digital:</strong> Adquirió 150+ equipos e internet satelital en &lt;30 días para construir 3 bibliotecas digitales comunitarias en Loíza para 1,000+ residentes.',
     rec_check_5: '<strong>Humor, Optimismo y Narrativa:</strong> Ganador del premio "Most Likely to say Awesome" en Red Ventures, Stanford University Innovation Fellow y 1er Lugar en Microsoft Include-a-thon.',
-    rec_btn_view_full: 'Ver Hoja de Vida Completa',
+    rec_btn_view_full: 'Ver résumé completo',
     rec_btn_email: 'Enviar Correo a Fabián',
     rec_btn_call: 'Llamar al +1 (347) 815-8054',
 
@@ -1621,13 +1629,13 @@ export const I18N_STRINGS = {
     survey_desc: 'Selecciona un lente creativo para destacar los prototipos, la ingeniería y las historias más relevantes para tu equipo:',
     survey_opt_1_title: 'Narrativa Interactiva y Síntesis',
     survey_opt_1_badge: 'Narrativa y Empatía',
-    survey_opt_1_desc: 'Más de 1B de vistas de historias, descubrimiento generativo en edX (+200%) y experiencias centradas en las personas.',
+    survey_opt_1_desc: 'Más de 1B de vistas de historias, análisis de datos en edX y experiencias centradas en las personas.',
     survey_opt_2_title: 'Modelos de Frontera y Orquestación',
     survey_opt_2_badge: 'IA de Frontera',
     survey_opt_2_desc: 'Más de 20 habilidades con Claude y OpenAI tool-calling, rúbricas JSON de 100 puntos y prototipado rápido.',
     survey_opt_3_title: 'Síntesis Conductual y Telemetría',
     survey_opt_3_badge: 'Datos y Conducta',
-    survey_opt_3_desc: 'Más de 40M de trayectorias humanas sintetizadas en Databricks SQL y Python, más modelos predictivos de colaboración.',
+    survey_opt_3_desc: 'Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
     survey_opt_4_title: 'Diseño Humano y Programación Creativa',
     survey_opt_4_badge: 'Diseño y WebGL',
     survey_opt_4_desc: 'Shaders Three.js WebGL, visión Daltonizada WebRTC a 60 FPS, objetos Web NFC y accesibilidad universal WCAG AAA.',
@@ -1646,7 +1654,7 @@ export const I18N_STRINGS = {
     arcade_title: 'CYBER GROWTH RACER: DELOREAN 88 MPH',
     arcade_stage_label: 'Lienzo 3D de autopista Cyber Growth Racer',
     arcade_tc_dest_label: 'DESTINO',
-    arcade_tc_dest_val: '+200% IMPULSO',
+    arcade_tc_dest_val: 'edX',
     arcade_tc_present_label: 'PRESENTE',
     arcade_tc_era_fmt: 'ERA {era} · {mult}X',
     arcade_tc_status_label: 'CIRCUITOS',

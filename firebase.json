@@ -45,7 +45,13 @@
           ]
         },
         {
-          "source": "/assets/**",
+          "source": "/assets/resumes/*.pdf",
+          "headers": [
+            { "key": "Cache-Control", "value": "public, no-cache, must-revalidate" }
+          ]
+        },
+        {
+          "source": "/assets/*.@(js|css)",
           "headers": [
             { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
           ]

@@ -162,13 +162,13 @@ export class RevOpsTerminal {
               scanned: '42.8M Sesiones Analizadas',
               duration: '142ms de Ejecución',
               accuracy: '100% Reconciliado',
-              impact: '+200% Impulso en Descubrimiento',
+              impact: 'Conciliación de informes de GA4',
             }
           : {
               scanned: '42.8M Sessions Scanned',
               duration: '142ms Execution',
               accuracy: '100% Reconciled',
-              impact: '+200% Discovery Engagement Lift',
+              impact: 'GA4 reporting reconciliation',
             },
         columns: isEs
           ? ['Ruta de Descubrimiento', 'Estudiantes Activos', 'Hitos Sintetizados', 'Profundidad de Exploración']

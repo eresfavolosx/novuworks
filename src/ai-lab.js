@@ -153,9 +153,9 @@ export class AIGrowthLab {
           ]
         },
         cost: {
-          hook: "How we increased learner curriculum discovery by +200% at Red Ventures (edX) by replacing generic menus with generative guidance.",
+          hook: "How I reconciled GA4 reporting with session data at Red Ventures (edX).",
           variants: [
-            { angle: "Respecting Human Attention", copy: "Don't make people dig through 4,000 courses. Synthesize their curiosity into a clear, encouraging 3-step learning roadmap.", ctr: "+200% Discovery Lift" }
+            { angle: "Checking the numbers", copy: "Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.", ctr: "40M+ sessions" }
           ]
         }
       },

@@ -48,10 +48,10 @@ export const DISCIPLINE_DATA = {
         icon: '📖',
         pillLabel: 'Interactive Storytelling & Synthesis',
         headline: 'Turning Complex Systems into Optimistic, Participatory Stories',
-        body: 'Synthesizing 40M+ longitudinal learning journeys in Databricks SQL at Red Ventures (edX) to power +200% generative discovery, and directing 150+ bilingual interactive storytelling experiences through Viva Studio with humor, emotional depth, and optimism.',
+        body: 'Red Ventures (edX) — Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions. At Viva Studio, I directed 150+ bilingual interactive storytelling experiences.',
         tags: [
-          '40M+ Journeys Synthesized',
-          '+200% Discovery Lift',
+          '40M+ sessions',
+          'GA4 reporting',
           'Narrative Synthesis',
           'Bilingual Cultural Craft',
           'Participatory Stories'
@@ -110,10 +110,10 @@ export const DISCIPLINE_DATA = {
         icon: '📖',
         pillLabel: 'Narrativa Interactiva y Síntesis',
         headline: 'Transformando Sistemas Complejos en Historias Participativas y Optimistas',
-        body: 'Sintetizando más de 40M de trayectorias de aprendizaje en Databricks SQL en Red Ventures (edX) para impulsar +200% en descubrimiento generativo, y dirigiendo más de 150 experiencias narrativas bilingües en Viva Studio con humor, profundidad emocional y optimismo.',
+        body: 'En Red Ventures (edX), usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones. En Viva Studio dirigí más de 150 experiencias narrativas bilingües.',
         tags: [
-          '40M+ Trayectorias Sintetizadas',
-          '+200% Descubrimiento Generativo',
+          'Más de 40 millones de sesiones',
+          'Informes de GA4',
           'Síntesis Narrativa',
           'Cultura Bilingüe',
           'Historias Participativas'

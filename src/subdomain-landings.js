@@ -789,8 +789,8 @@ export function bindSubdomainLandingEvents(projectId, modalEl) {
           synthesis_score: 98.0,
           telemetry_verification: '100% RECONCILED',
           key_alignments: [
-            '40M+ human learning journeys synthesized in Databricks SQL & Python',
-            'Generative AI discovery modules across 1,250+ learning portals (+200% lift)',
+            'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
+            'Generative AI discovery modules across 1,250+ learning portals',
             'Empathetic data storytelling & cross-functional maker leadership'
           ],
           recommended_action: 'IMMEDIATE_COLLABORATION'

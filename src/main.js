@@ -616,12 +616,15 @@ class FabianPortfolioApp {
     // Update active button state across all lens button groups
     document.querySelectorAll('#dossier-role-lens-pills .role-lens-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lens === lensId);
+      btn.setAttribute('aria-pressed', String(btn.dataset.lens === lensId));
     });
     document.querySelectorAll('#resume-modal-lens-pills .modal-lens-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lens === lensId);
+      btn.setAttribute('aria-pressed', String(btn.dataset.lens === lensId));
     });
     document.querySelectorAll('#recruiter-modal-lens-pills .modal-lens-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.lens === lensId);
+      btn.setAttribute('aria-pressed', String(btn.dataset.lens === lensId));
     });
 
     this.renderDossier(lensId);
@@ -630,7 +633,7 @@ class FabianPortfolioApp {
     this.updateHeaderPersonaPill(lensId);
 
     // Dynamically update downloadable PDF resume URLs tailored to active role lens
-    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf';
+    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409';
     const resumeFilename = `Fabian_Velez_Resume_${lensId}_2026.pdf`;
 
     const dlRec = document.getElementById('btn-download-recruiter-pdf');
@@ -1148,7 +1151,7 @@ class FabianPortfolioApp {
   updateRecruiterScorecard(lensId = this.activeRoleLens) {
     const variant = PROFILE.roleVariants[lensId] || PROFILE.roleVariants.master;
     if (this.dom.scorecardRolesMount) {
-      this.dom.scorecardRolesMount.innerHTML = `Active Lens: <strong>${variant.shortTitle}</strong> (Targeting Level ICS4 Lead / Senior IC / Manager)`;
+      this.dom.scorecardRolesMount.textContent = variant.shortTitle;
     }
 
     // Dynamic Quantitative Proof Cards (All 4 cards tailored per specialty)
@@ -1531,7 +1534,6 @@ class FabianPortfolioApp {
     const variant = PROFILE.roleVariants[this.activeRoleLens] || PROFILE.roleVariants.master;
     const text = `CANDIDATE: Fabián Vélez Vicente
 TARGET ROLE: ${variant.headline}
-ACTIVE SOURCING LENS: ${variant.label}
 LOCATION: San Juan, PR (US Remote / Worldwide)
 WORK AUTHORIZATION: US Citizen (Born in Puerto Rico · No Visa Sponsorship Required)
 PHONE: +1 (347) 815-8054
