@@ -1,11 +1,11 @@
 {
   "name": "Fabián Vélez Vicente — NovuWorks",
   "short_name": "NovuWorks",
-  "description": "Executive portfolio and verified case studies of Fabián Vélez Vicente. Growth & Revenue Operations Analytics Lead.",
+  "description": "Strategy, operations, growth analytics and AI workflow automation by Fabián Vélez Vicente.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050507",
-  "theme_color": "#050507",
+  "background_color": "#0c1c37",
+  "theme_color": "#0c1c37",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- MANDATORY: Declare support for both light and dark themes (modern-web-guidance) -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" id="meta-theme-color-light" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050507" id="meta-theme-color-dark" />
+    <script>
+      (function() {
+        var theme = null;
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var urlTheme = params.get('theme');
+          if (urlTheme === 'light' || urlTheme === 'dark') {
+            theme = urlTheme;
+          }
+          if (!theme) {
+            var manual = null;
+            try { manual = localStorage.getItem("color-scheme-manual"); } catch (_) {}
+            if (manual === "true") {
+              var saved = null;
+              try { saved = localStorage.getItem("color-scheme"); } catch (_) {}
+              if (saved === 'light' || saved === 'dark') theme = saved;
+            }
+          }
+          if (!theme) {
+            try {
+              var match = document.cookie.match(/(?:^|; )color-scheme=([^;]+)/);
+              if (match && (match[1] === 'light' || match[1] === 'dark') && localStorage.getItem("color-scheme-manual") === "true") {
+                theme = match[1];
+              }
+            } catch (_) {}
+          }
+        } catch (e) {}
+
+        // Native Safari Adaptive Dark/Light Mode: follow device preference if not manually locked
+        if (!theme) {
+          var isSystemLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          theme = isSystemLight ? 'light' : 'dark';
+        }
+
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = theme;
+
+        var activeBg = theme === 'light' ? '#f8fafc' : '#050507';
+        var activeEnd = theme === 'light' ? '#f8fafc' : '#07070a';
+        var metaLight = document.getElementById('meta-theme-color-light');
+        var metaDark = document.getElementById('meta-theme-color-dark');
+        if (metaLight && theme === 'dark') metaLight.content = '#050507';
+        if (metaDark && theme === 'light') metaDark.content = '#f8fafc';
+
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.toggle('light-theme', theme === 'light');
+        document.documentElement.classList.toggle('dark-theme', theme === 'dark');
+        document.documentElement.style.setProperty('--bg-canvas', activeBg);
+        document.documentElement.style.setProperty('--bg-canvas-end', activeEnd);
+        document.documentElement.style.backgroundColor = activeBg;
+      })();
+    </script>
+    <title>Novu Works | Interactive studio</title>
+    <meta name="description" content="Explore Fabián Vélez Vicente’s work on AI workflows at Money Group and GA4 reporting at Red Ventures (edX). View case studies and download a résumé by role." />
+    <meta name="keywords" content="Fabián Vélez Vicente, Fabian Velez, Novu Works, Creative Technologist, AI Product Manager, Frontier Models, Interactive Experiences, Generative Prototypes, Decision Science, Product Marketing, Orchestration, Tool-Calling, Synthesis, Computer Engineering, Stanford Innovation Fellow" />
+
+    <!-- Security & HTTPS Policy Directives -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://api.open-meteo.com https://hn.algolia.com https://www.cloudflare.com https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; upgrade-insecure-requests" />
+
+    <!-- Cache Invalidation Directives (Allows bfcache while revalidating HTML) -->
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <script>
+      // Clear legacy service worker registrations if any exist
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          for (var r of regs) r.unregister();
+        });
+      }
+    </script>
+
+    <!-- Open Graph & Social Cards -->
+    <meta property="og:title" content="Fabián Vélez Vicente — Creative Technologist · AI Products &amp; Analytics" />
+    <meta property="og:description" content="Explore Fabián Vélez Vicente’s work on AI workflows at Money Group and GA4 reporting at Red Ventures (edX). View case studies and download a résumé by role." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://novu.works" />
+    <meta property="og:image" content="https://novu.works/assets/novuworks-logo.jpg" />
+
+    <!-- Favicon & Touch Icons (Circular Transparent High-Res PNG) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- High-Performance Luxury Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Accessibility Skip Link for Keyboard & Assistive Tech Navigation (WCAG 2.4.1) -->
+    <a href="#main-content" class="skip-link" data-i18n="skip_to_main">Skip to main content</a>
+
+    <!-- 3D WebGL Canvas Layer (Direct Body Child for Seamless Stacking & Visualizer Mode) -->
+    <div id="webgl-container" class="webgl-canvas-layer" aria-hidden="true"></div>
+
+    <!-- Epic Cinematic Intro & Executive Signature Sign-Off Screen -->
+    <div id="particle-loading-screen" class="particle-loading-screen epic-intro-screen" role="dialog" aria-modal="true" aria-label="Fabián Vélez Vicente Executive Intro and Sign-Off" data-i18n-aria-label="intro_dialog_label">
+      <div class="epic-intro-backdrop"></div>
+      <div class="loading-sculpture-frame epic-intro-frame">
+        <div class="loading-center-hud epic-intro-hud">
+
+          <!-- Top Telemetry Header -->
+          <div class="intro-telemetry-header">
+            <div class="loading-brand-badge">
+              <img src="/assets/nw-mark-transparent.png" alt="" aria-hidden="true" class="intro-nw-icon" width="22" height="11" style="object-fit: contain;" />
+              <span class="loading-badge-dot" aria-hidden="true"></span>
+              <span class="loading-badge-text" data-i18n="intro_kicker">NOVU.WORKS // THE RARE HYBRID</span>
+            </div>
+            <div class="intro-auth-stamp">
+              <span class="intro-pr-flag" aria-hidden="true">🇵🇷</span>
+              <span data-i18n="intro_auth_stamp">SAN JUAN, PUERTO RICO · US CITIZEN</span>
+            </div>
+          </div>
+
+          <!-- Executive Signature & Certified Identity Showcase (Sign-Off Centerpiece) -->
+          <div id="executive-signature-mount" class="executive-signature-mount intro-signature-mount"></div>
+
+          <!-- Loading Progress Bar Track -->
+          <progress id="loading-semantic-progress" aria-label="Initializing Novu Works 3D portfolio experience" data-i18n-aria-label="loading_progress_aria" class="sr-only"></progress>
+          <div class="loading-bar-track" aria-hidden="true">
+            <div class="loading-bar-progress" id="loading-bar-progress"></div>
+          </div>
+          <div class="loading-status-row">
+            <span class="loading-status-text" id="loading-status-text">INITIALIZING 3D PARTICLE MATRIX...</span>
+            <span class="loading-percentage" id="loading-percentage">0%</span>
+          </div>
+
+          <!-- Epic Enter Button -->
+          <div class="intro-action-container">
+            <button type="button" class="epic-enter-btn" id="loading-skip-btn" aria-label="Enter Experience · Novu Works Portfolio" data-i18n-aria-label="intro_enter_aria">
+              <span class="epic-btn-glow" aria-hidden="true"></span>
+              <span class="epic-btn-content">
+                <span class="epic-btn-text" data-i18n="intro_enter_btn">ENTER EXPERIENCE</span>
+                <svg class="epic-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
+            </button>
+            <div class="intro-shortcut-hint" data-i18n="intro_shortcut_hint" data-i18n-html="true">Press <kbd class="intro-kbd">ENTER</kbd> or click anywhere to explore</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Transition Splash Screen (Full-Screen Liquid Glass Subsystem Gateway) -->
+    <div id="project-transition-splash" class="project-transition-splash hidden" role="dialog" aria-modal="true" aria-label="Project Subsystem Transition Gateway" data-i18n-aria-label="pts_dialog_aria">
+      <div class="pts-backdrop"></div>
+      <div class="pts-ambient-glow" id="pts-ambient-glow"></div>
+      <div class="pts-container">
+        <div class="pts-top-telemetry">
+          <div class="loading-brand-badge">
+            <img src="/assets/nw-mark-transparent.png" alt="" aria-hidden="true" class="intro-nw-icon" width="22" height="11" style="object-fit: contain;" />
+            <span class="loading-badge-dot"></span>
+            <span class="loading-badge-text">NOVU.WORKS // SUBSYSTEM TRANSITION</span>
+          </div>
+          <span class="pts-secure-badge">SSL/TLS ENCRYPTED · EDGE DEPLOYED</span>
+        </div>
+        <div class="pts-center-card">
+          <div class="pts-logo-frame" id="pts-logo-frame">
+            <div class="pts-logo-aura" id="pts-logo-aura"></div>
+            <div class="pts-logo-slot" id="pts-logo-slot"></div>
+          </div>
+          <h2 class="pts-project-name" id="pts-project-name">BIZPAY</h2>
+          <div class="pts-category-pill" id="pts-category-pill">HUMAN-CENTRIC FINANCIAL CLARITY · REACT &amp; SUPABASE</div>
+          <p class="pts-author-mark">Architected &amp; Engineered by Fabián Vélez Vicente</p>
+          <div class="pts-progress-track">
+            <div class="pts-progress-bar" id="pts-progress-bar"></div>
+          </div>
+          <div class="pts-status-row">
+            <span class="pts-status-text" id="pts-status-text">CALIBRATING SUBSYSTEM RUNTIME...</span>
+            <span class="pts-status-pct" id="pts-status-pct">0%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Shell -->
+    <div id="app" class="app-shell">
+      <!-- Floating Luxury Header Navigation -->
+      <header class="app-header luxury-glass-nav">
+        <div class="header-left">
+          <a href="#" class="brand-link" id="brand-home" aria-label="Fabián Vélez Vicente Home" data-i18n-aria-label="brand_home_aria">
+            <div class="brand-avatar-box">
+              <div class="brand-avatar-frame">
+                <img src="/assets/fabian-velez.jpg" alt="" aria-hidden="true" class="brand-avatar-img" width="38" height="38" />
+              </div>
+              <span class="brand-nw-badge" title="Novu Works" aria-hidden="true">
+                <img src="/assets/nw-mark-transparent.png" alt="" width="14" height="7" style="object-fit: contain;" />
+              </span>
+            </div>
+            <div class="brand-text-group">
+              <span class="brand-name">Fabián <span class="brand-gold">Vélez Vicente</span></span>
+              <span class="brand-role" data-i18n="brand_role_tagline">Creative Technologist · AI Products &amp; Analytics</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Center Nav Tabs -->
+        <nav class="header-center-nav" aria-label="Primary" data-i18n-aria-label="nav_primary_label">
+          <button type="button" class="nav-tab" data-view="core">
+            <span class="tab-index">01</span>
+            <span class="tab-title" data-i18n="nav_overview">Overview</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="case-studies">
+            <span class="tab-index">02</span>
+            <span class="tab-title" data-i18n="nav_cases">Case Studies</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="projects">
+            <span class="tab-index">03</span>
+            <span class="tab-title" data-i18n="nav_projects">Live Prototypes</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="planner">
+            <span class="tab-index">04</span>
+            <span class="tab-title" data-i18n="nav_planner">Lab Scoper</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="dossier">
+            <span class="tab-index">05</span>
+            <span class="tab-title" data-i18n="nav_dossier">Dossier</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="intel-feed">
+            <span class="tab-index">06</span>
+            <span class="tab-title" data-i18n="nav_intel">Frontier Pulse</span>
+          </button>
+        </nav>
+
+        <!-- Right Quick Controls -->
+        <div class="header-right">
+          <!-- Tailored Experience Lens Indicator & Trigger -->
+          <button type="button" class="hud-action-btn persona-lens-pill" id="btn-tailor-experience" title="Tailor portfolio experience by area of interest (Click to change)">
+            <span class="persona-dot" aria-hidden="true">✨</span>
+            <span class="persona-label">All-Round Master</span>
+            <span class="persona-tag" data-i18n="tailor_tag">Tailor</span>
+          </button>
+
+          <!-- Executive Visitor Utilities Trigger -->
+          <button type="button" class="hud-action-btn tools-trigger-btn" id="btn-visitor-tools" title="Open Interactive Creative Tech Utilities (Event Deduplication Lab, Synthesis Simulator, Resume Export)" data-i18n-title="tools_title" aria-label="Tools · Open interactive creative tech utilities" data-i18n-aria-label="tools_aria">
+            <span class="tools-btn-icon" aria-hidden="true">🛠️</span>
+            <span class="tools-btn-label" data-i18n="tools_label">Tools</span>
+          </button>
+
+          <!-- Live Status Badge -->
+          <div class="availability-pill" title="Available for Creative Technologist & Frontier Experiments Roles" data-i18n-title="status_available_title">
+            <span class="status-pulse-dot"></span>
+            <span class="status-label" data-i18n="status_available">Available</span>
+          </div>
+
+          <!-- Puerto Rico Cultural Roots & Live Open-Meteo Weather Badge -->
+          <button type="button" class="hud-action-btn pr-roots-btn" id="btn-pr-roots" title="San Juan, Puerto Rico (18.4655° N, 66.1057° W) · Click for Coquí chime & live atmospheric report" data-i18n-title="pr_roots_title" aria-label="San Juan, PR · Puerto Rico heritage, click for Coquí chime" data-i18n-aria-label="pr_roots_aria">
+            <span class="pr-flag-emoji" aria-hidden="true">🇵🇷</span>
+            <span class="pr-loc-label" data-i18n="pr_roots_label">San Juan, PR</span>
+            <span class="pr-geo-coords" id="pr-weather-badge">18°N 66°W</span>
+          </button>
+
+          <!-- Background 3D Visualizer Mode Toggle Button -->
+          <button type="button" class="hud-action-btn visualizer-btn" id="btn-toggle-visualizer" title="View 3D Background Visualization (Zen Mode · Press ESC to exit)" data-i18n-title="visualizer_title" aria-label="View 3D · Background visualization" data-i18n-aria-label="visualizer_aria">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <span class="visualizer-btn-label" data-i18n="visualizer_label">View 3D</span>
+          </button>
+
+          <!-- Bilingual Language Switcher (EN / ES Toggle · English Default) -->
+          <button type="button" class="hud-action-btn lang-toggle-btn" id="btn-lang-toggle" title="Switch language / Cambiar idioma (EN / ES)" aria-label="EN / ES · Switch Language (Current: English)">
+            <span class="lang-icon" aria-hidden="true">🌐</span>
+            <span class="lang-code-en active">EN</span>
+            <span class="lang-sep">/</span>
+            <span class="lang-code-es">ES</span>
+          </button>
+
+          <!-- Theme Switcher (Dark / Light Mode) -->
+          <button type="button" class="hud-action-btn theme-toggle-btn" id="btn-theme-toggle" title="Switch Theme (Dark / Light)" data-i18n-title="theme_title" aria-label="Theme · Toggle dark and light mode" data-i18n-aria-label="theme_aria">
+            <svg class="icon-theme-sun hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg class="icon-theme-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <span class="theme-btn-label" data-i18n="theme_label">Theme</span>
+          </button>
+
+          <!-- Command Palette Trigger -->
+          <button type="button" class="hud-action-btn cmd-trigger" id="btn-cmd-palette" aria-label="Search ⌘K · Open command palette" data-i18n-aria-label="cmd_aria">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span class="cmd-text-label" data-i18n="cmd_text_label">Search</span>
+            <span class="cmd-label">⌘K</span>
+          </button>
+
+          <!-- Audio Controls (Muted by Default) -->
+          <button type="button" class="hud-action-btn audio-btn" id="btn-audio-toggle" title="Unmute Tactile Audio (Muted by Default)" data-i18n-title="audio_title" aria-label="Sound · Toggle tactile audio effects" data-i18n-aria-label="audio_aria">
+            <svg class="icon-sound-on hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            <svg class="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            <span class="audio-btn-label" data-i18n="audio_label">Sound</span>
+          </button>
+
+          <!-- Mobile Menu Trigger Button (Menu Appears From The Top) -->
+          <button type="button" class="hud-action-btn mobile-menu-toggle-btn" id="btn-mobile-menu-toggle" aria-label="Menu · Toggle quick access drawer" data-i18n-aria-label="menu_aria" aria-expanded="false" title="Open Quick Access Menu" data-i18n-title="menu_title">
+            <span class="menu-icon-bars" aria-hidden="true">
+              <span class="bar bar-1"></span>
+              <span class="bar bar-2"></span>
+            </span>
+            <span class="menu-btn-label" data-i18n="menu_label">Menu</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Backdrop Scrim for Top Navigation Drawer (Closes menu on tap & provides deep frosted focus) -->
+      <div id="top-drawer-backdrop" class="top-drawer-backdrop" aria-hidden="true"></div>
+
+      <!-- Liquid Glass Top Navigation Drawer (Slides Down Elegantly From Header) -->
+      <nav id="top-navigation-drawer" class="top-navigation-drawer" aria-label="Quick access drawer" data-i18n-aria-label="nav_drawer_label" aria-hidden="true">
+        <div class="top-nav-inner">
+          <div class="top-nav-tabs-grid">
+            <button type="button" class="top-nav-tab" data-view="core">
+              <span class="t-index">01</span>
+              <span class="t-name" data-i18n="nav_overview">Overview</span>
+              <span class="t-desc" data-i18n="nav_drawer_desc_core">Creative Thesis &amp; Prototypes</span>
+            </button>
+            <button type="button" class="top-nav-tab" data-view="case-studies">
+              <span class="t-index">02</span>
+              <span class="t-name" data-i18n="nav_cases">Case Studies</span>
+              <span class="t-desc" data-i18n="nav_drawer_desc_cases">Money Group · edX · Viva · Link PR</span>
+            </button>
+            <button type="button" class="top-nav-tab" data-view="projects">
+              <span class="t-index">03</span>
+              <span class="t-name" data-i18n="nav_projects">Live Prototypes</span>
+              <span class="t-desc" data-i18n="nav_drawer_desc_projects">Interactive Experiments</span>
+            </button>
+            <button type="button" class="top-nav-tab" data-view="planner">
+              <span class="t-index">04</span>
+              <span class="t-name" data-i18n="nav_planner">Lab Scoper</span>
+              <span class="t-desc" data-i18n="nav_drawer_desc_planner">Orchestration &amp; Telemetry</span>
+            </button>
+            <button type="button" class="top-nav-tab" data-view="dossier">
+              <span class="t-index">05</span>
+              <span class="t-name" data-i18n="nav_dossier">Dossier</span>
+              <span class="t-desc" data-i18n="nav_drawer_desc_dossier">Verified Resume &amp; Craft</span>
+            </button>
+            <button type="button" class="top-nav-tab" data-view="intel-feed">
+              <span class="t-index">06</span>
+              <span class="t-name" data-i18n="nav_intel">Frontier Pulse</span>
+              <span class="t-desc" data-i18n="nav_drawer_desc_intel">Creative AI &amp; Research</span>
+            </button>
+          </div>
+
+          <!-- Executive Controls & Utilities Strip (Mobile Drawer) -->
+          <div class="top-nav-utilities-bar">
+            <span class="t-sub-title" data-i18n="nav_drawer_controls">CREATIVE LAB UTILITIES &amp; SETTINGS:</span>
+            <div class="t-sub-links t-util-links">
+              <button type="button" class="t-sub-chip t-util-chip" id="drawer-btn-tailor" title="Tailor portfolio experience by area of interest">
+                <span aria-hidden="true">✨</span> <span data-i18n="tailor_tag">Tailor Experience</span>
+              </button>
+              <button type="button" class="t-sub-chip t-util-chip" id="drawer-btn-tools" title="Open Interactive Creative Tech Utilities" data-i18n-title="tools_title">
+                <span aria-hidden="true">🛠️</span> <span data-i18n="tools_label">Interactive Utilities</span>
+              </button>
+              <button type="button" class="t-sub-chip t-util-chip" id="drawer-btn-theme" title="Switch Theme (Dark / Light)" data-i18n-title="theme_title">
+                <span aria-hidden="true">🌓</span> <span data-i18n="theme_label">Theme Mode</span>
+              </button>
+              <button type="button" class="t-sub-chip t-util-chip" id="drawer-btn-audio" title="Toggle Tactile Audio" data-i18n-title="audio_title">
+                <span aria-hidden="true">🔈</span> <span data-i18n="audio_label">Tactile Sound</span>
+              </button>
+              <button type="button" class="t-sub-chip t-util-chip" id="drawer-btn-lang" title="Switch language (EN / ES)" data-i18n-title="lang_btn_title">
+                <span aria-hidden="true">🌐</span> <span data-i18n="nav_drawer_lang">Language (EN / ES)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="top-nav-subdomains-bar">
+            <span class="t-sub-title" data-i18n="nav_drawer_subdomains">LAUNCH PLATFORM SHOWCASES:</span>
+            <div class="t-sub-links">
+              <button type="button" class="t-sub-chip" data-landing="jobhelper">JobHelper</button>
+              <button type="button" class="t-sub-chip" data-landing="bizpay">BizPay</button>
+              <button type="button" class="t-sub-chip" data-landing="picta">Picta</button>
+              <button type="button" class="t-sub-chip" data-landing="nfc-platform">NFC Platform</button>
+              <button type="button" class="t-sub-chip" data-landing="hackeaporunacausa">Hackea</button>
+              <button type="button" class="t-sub-chip" data-landing="liza-project">Puente a Puente · Link PR</button>
+              <button type="button" class="t-sub-chip" data-landing="viva-advertising">Viva Advertising</button>
+              <button type="button" class="t-sub-chip t-sub-chip-3d" id="btn-top-drawer-3d" data-i18n="btn_3d_atelier">3D studio</button>
+              <button type="button" class="t-sub-chip t-sub-chip-intro" id="btn-top-drawer-replay-intro" data-i18n="btn_replay_intro">🎬 Replay Intro &amp; Sign-Off</button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Interactive Viewport Container -->
+      <main class="main-viewport" id="main-content" tabindex="-1">
+
+        <!-- View 3: Shipped Prototypes & Subdomain Systems -->
+        <section id="view-projects" class="viewport-view active" data-view="projects">
+          <div class="case-studies-container">
+            <div class="catalog-header">
+              <span class="catalog-kicker" data-i18n="projects_kicker">OPEN-SOURCE CREATIVE TECHNOLOGY EXPERIMENTS</span>
+              <h1 class="catalog-title" data-i18n="projects_title">Shipped Prototypes &amp; Live Subdomains</h1>
+              <p class="catalog-sub" data-i18n="projects_sub">Working prototypes and sensory web applications engineered by Fabián—running live on *.novu.works and structured around The Concept, The Technology, and The Impact.</p>
+            </div>
+
+            <div class="standalone-projects-grid" id="projects-view-mount"></div>
+
+            <!-- Interactive Minimalist NovuWorks Particle Matrix Showcase (Bottom of Live Projects Page) -->
+            <article class="engineering-particle-showcase-card" id="particle-matrix-showcase" aria-labelledby="ep-matrix-title">
+              <div class="ep-showcase-top">
+                <div class="ep-showcase-left">
+                  <div class="ep-kicker-row">
+                    <img src="/assets/novuworks-wordmark-transparent.png" alt="" aria-hidden="true" width="117" height="20" class="ep-wordmark" />
+                    <span class="ep-kicker-pill" data-i18n="ep_kicker">CREATIVE COMPUTING &amp; GRAPHICS ENGINEERING</span>
+                    <span class="ep-status-pill" id="ep-status-pill" data-state="live">
+                      <span class="ep-live-dot" aria-hidden="true"></span>
+                      <span id="ep-status-text" data-i18n="ep_status_live">LIVE</span>
+                    </span>
+                  </div>
+                  <h2 class="ep-title" id="ep-matrix-title" data-i18n="ep_title">NovuWorks Quantum Particle Matrix</h2>
+                  <p class="ep-desc" data-i18n="ep_desc">
+                    Minimalist procedural particle constellation inspired by the NovuWorks emblem. Hover, tap, or warp the particle field to experience real-time spring physics, harmonic wave drift, and dynamic filament connections.
+                  </p>
+                </div>
+                <div
+                  class="ep-controls-row"
+                  id="ep-controls-toolbar"
+                  role="toolbar"
+                  focusgroup="toolbar wrap"
+                  aria-label="Particle matrix controls"
+                  data-i18n-aria-label="ep_toolbar_label"
+                  aria-controls="minimal-particle-canvas"
+                >
+                  <div class="ep-controls-group" role="group" aria-label="Particle simulation" data-i18n-aria-label="ep_group_sim">
+                    <button type="button" class="ep-btn ep-btn-warp" id="ep-btn-warp" title="Emit kinetic shockwave across particle matrix" data-i18n-title="ep_btn_warp_title">
+                      <span class="ep-btn-icon" aria-hidden="true">⚡</span>
+                      <span data-i18n="ep_btn_warp">Pulse Energy</span>
+                    </button>
+                    <button type="button" class="ep-btn ep-btn-palette" id="ep-btn-palette" title="Cycle color spectrum (Novu Signature / Champagne Gold / Cyber Emerald)" data-i18n-title="ep_btn_palette_title">
+                      <span class="ep-btn-icon" aria-hidden="true">🎨</span>
+                      <span data-i18n="ep_btn_palette">Palette</span>
+                    </button>
+                    <button type="button" class="ep-btn ep-btn-pause" id="ep-btn-pause" aria-pressed="false" title="Pause or resume particle matrix motion" data-i18n-title="ep_btn_pause_title">
+                      <span class="ep-btn-icon" aria-hidden="true">⏸</span>
+                      <span data-i18n="ep_btn_pause">Pause Motion</span>
+                    </button>
+                  </div>
+                  <span class="ep-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+                  <div class="ep-controls-group" role="group" aria-label="3D mode" data-i18n-aria-label="ep_group_view">
+                    <button type="button" class="ep-btn ep-btn-3d" id="ep-btn-launch-3d" title="Launch Fullscreen 3D Spatial Visualizer Mode" data-i18n-title="ep_btn_3d_title">
+                      <span class="ep-btn-icon" aria-hidden="true">✦</span>
+                      <span data-i18n="ep_btn_3d">Full 3D Visualizer</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="ep-canvas-wrapper">
+                <canvas
+                  id="minimal-particle-canvas"
+                  class="minimal-particle-canvas"
+                  role="img"
+                  aria-label="Interactive NovuWorks NW monogram particle constellation, animating in Novu Signature palette"
+                  aria-describedby="ep-canvas-hint"
+                ></canvas>
+                <div class="ep-canvas-hint" id="ep-canvas-hint" data-i18n="ep_canvas_hint">Touch or drag anywhere to perturb the field · Click for kinetic shockwave</div>
+              </div>
+              <p class="sr-only" id="ep-live-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            </article>
+          </div>
+        </section>
+
+        <!-- View 4: Prototype Architecture Scoper + Live Telemetry Synthesis Terminal -->
+        <section id="view-planner" class="viewport-view hidden">
+          <div class="planner-layout-container" id="planner-mount-point"></div>
+          <div class="revops-terminal-layout-container" id="revops-terminal-mount"></div>
+        </section>
+
+        <!-- View 6: Executive Thought Leadership & Live Industry Radar -->
+        <section id="view-intel-feed" class="viewport-view hidden">
+          <div class="intel-feed-layout-container" id="intel-feed-mount"></div>
+        </section>
+      </main>
+
+      <!-- Dedicated Subdomain Platform Interactive Landing Page Showcase Modal -->
+      <dialog id="subdomain-platform-modal" class="executive-dialog platform-landing-dialog" closedby="any" aria-labelledby="platform-landing-title">
+        <div class="dialog-content platform-landing-content" id="subdomain-platform-modal-body">
+          <!-- Dynamically populated with complete interactive liquid glass landing page showcase -->
+        </div>
+      </dialog>
+
+      <!-- Case Study / Discipline Modal Dialog -->
+      <dialog id="discipline-modal" class="executive-dialog" closedby="any" aria-labelledby="modal-disc-title">
+        <div class="dialog-content" id="dialog-content-body"></div>
+      </dialog>
+
+      <!-- Cyber Arcade 3D Easter Egg Game Dialog -->
+      <dialog id="cyber-arcade-modal" class="cyber-arcade-dialog" closedby="any" aria-labelledby="arcade-hud-title" aria-label="Cyber Growth Racer: 88 MPH DeLorean" data-i18n-aria-label="arcade_dialog_label"></dialog>
+
+      <!-- Visitor Area-of-Interest Onboarding Concierge Modal -->
+      <dialog id="visitor-survey-modal" class="executive-dialog survey-modal" closedby="any" aria-labelledby="survey-modal-title">
+        <div class="dialog-header survey-modal-header">
+          <div class="survey-badge-row">
+            <span class="modal-kicker" data-i18n="survey_kicker">EXECUTIVE CONCIERGE · TAILORED EXPERIENCE</span>
+            <span class="survey-step-tag" data-i18n="survey_step">1-Click Personalization</span>
+          </div>
+          <button type="button" class="dialog-close-btn" id="btn-close-survey-modal" aria-label="Close onboarding survey" data-i18n-aria-label="survey_close_aria">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div class="dialog-body survey-modal-body">
+          <div class="survey-intro">
+            <h3 id="survey-modal-title" class="survey-title" data-i18n="survey_title">How would you like to explore Fabián's work?</h3>
+            <p class="survey-desc" data-i18n="survey_desc">
+              Select your primary area of focus to dynamically reconfigure verified metrics, case studies, and engineering blueprints to your role:
+            </p>
+          </div>
+
+          <div class="survey-options-grid">
+            <!-- Option 1: Product Marketing, Growth & Storytelling -->
+            <button type="button" class="survey-card-btn" data-lens="revops_analytics">
+              <div class="sc-header">
+                <span class="sc-icon">📈</span>
+                <span class="sc-badge" data-i18n="survey_opt_1_badge">Growth &amp; Storytelling</span>
+              </div>
+              <h4 class="sc-title" data-i18n="survey_opt_1_title">Product Marketing, Growth &amp; Storytelling</h4>
+              <p class="sc-desc" data-i18n="survey_opt_1_desc">Go-To-Market strategy, interactive brand storytelling, and 1B+ audience views across 150+ organizations.</p>
+              <div class="sc-tags">
+                <span>Money Group</span>
+                <span>Viva Studio</span>
+                <span>GTM &amp; Growth</span>
+              </div>
+            </button>
+
+            <!-- Option 2: Creative Tech & Frontier AI -->
+            <button type="button" class="survey-card-btn" data-lens="ai_engineering">
+              <div class="sc-header">
+                <span class="sc-icon">🤖</span>
+                <span class="sc-badge" data-i18n="survey_opt_2_badge">Creative Tech &amp; AI</span>
+              </div>
+              <h4 class="sc-title" data-i18n="survey_opt_2_title">Creative Technologist &amp; Frontier AI</h4>
+              <p class="sc-desc" data-i18n="survey_opt_2_desc">20+ autonomous agent workflows, Python/FastAPI tool-calling, Docker orchestration, and interactive generative prototypes.</p>
+              <div class="sc-tags">
+                <span>OpenAI / Codex</span>
+                <span>Tool-Calling</span>
+                <span>Interactive Prototypes</span>
+              </div>
+            </button>
+
+            <!-- Option 3: Decision Science & Behavioral Analytics -->
+            <button type="button" class="survey-card-btn" data-lens="data_governance">
+              <div class="sc-header">
+                <span class="sc-icon">📊</span>
+                <span class="sc-badge" data-i18n="survey_opt_3_badge">Decision Science</span>
+              </div>
+              <h4 class="sc-title" data-i18n="survey_opt_3_title">Decision Science &amp; Behavioral Analytics</h4>
+              <p class="sc-desc" data-i18n="survey_opt_3_desc">Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.</p>
+              <div class="sc-tags">
+                <span>Databricks SQL</span>
+                <span>Red Ventures (edX)</span>
+                <span>Power BI / Looker</span>
+              </div>
+            </button>
+
+            <!-- Option 4: Technical PM, Cloud & Full-Stack Systems -->
+            <button type="button" class="survey-card-btn" data-lens="tech_ops">
+              <div class="sc-header">
+                <span class="sc-icon">⚙️</span>
+                <span class="sc-badge" data-i18n="survey_opt_4_badge">TPM &amp; Full-Stack</span>
+              </div>
+              <h4 class="sc-title" data-i18n="survey_opt_4_title">Technical PM, Cloud &amp; Full-Stack Systems</h4>
+              <p class="sc-desc" data-i18n="survey_opt_4_desc">30+ cross-functional engineering sprints, 110+ full-stack &amp; cloud platforms, WebRTC/WebGL, and Web NFC hardware bridges.</p>
+              <div class="sc-tags">
+                <span>Agile TPM</span>
+                <span>Cloud &amp; Docker</span>
+                <span>WebRTC &amp; NFC</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Skip / Explore All Footer -->
+          <div class="survey-footer">
+            <button type="button" class="survey-explore-all-btn" id="btn-survey-explore-all" data-lens="master">
+              <span data-i18n="survey_btn_skip">🚀 Explore All-Round Master Experience (Default)</span>
+            </button>
+            <span class="survey-note">You can change your lens anytime using the header selector or ⌘K.</span>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Visitor Utilities & Interactive Tools Modal Dialog -->
+      <dialog id="visitor-tools-modal" class="executive-dialog tools-modal" closedby="any" aria-labelledby="tools-modal-title"></dialog>
+
+      <!-- Executive WhatsApp & Direct Communications Modal -->
+      <dialog id="executive-chat-modal" class="executive-dialog chat-modal" closedby="any" aria-labelledby="chat-modal-title">
+        <div class="dialog-card chat-card-shell">
+          <!-- Modal Header -->
+          <div class="chat-modal-header">
+            <div class="chat-profile-row">
+              <div class="chat-avatar-wrapper">
+                <img src="/assets/fabian-velez.jpg" alt="Fabián Vélez Vicente" class="chat-avatar-img" width="46" height="46" />
+                <span class="chat-online-dot" id="chat-header-status-dot" data-channel="whatsapp" aria-hidden="true"></span>
+              </div>
+              <div class="chat-profile-meta">
+                <div class="chat-name-row">
+                  <h2 id="chat-modal-title" class="chat-title-name">Fabián Vélez Vicente</h2>
+                  <span class="chat-official-badge" data-i18n="chat_header_badge">Verified Founder & Lead</span>
+                </div>
+                <div class="chat-status-line">
+                  <span class="wa-status-text" id="chat-header-status-text" data-channel="whatsapp" data-i18n="chat_status_online">🟢 WhatsApp Direct · Usually replies in minutes</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="dialog-close-btn modal-close-btn" id="btn-close-chat-modal" aria-label="Close chat dialog" data-i18n-aria-label="chat_close_aria" title="Close (ESC)" data-i18n-title="chat_close_title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+
+          <!-- Dual Channel Switcher: WhatsApp vs Email -->
+          <div class="chat-channel-switcher" role="tablist" aria-label="Select communications channel" data-i18n-aria-label="chat_channels_aria">
+            <button type="button" class="channel-switch-btn active" id="tab-chat-whatsapp" role="tab" aria-selected="true" tabindex="0">
+              <span class="channel-btn-icon wa-accent">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
+                </svg>
+              </span>
+              <span class="channel-btn-content">
+                <span class="channel-title-row">
+                  <span class="channel-name" data-i18n="chat_tab_wa_title">WhatsApp Live Chat</span>
+                  <span class="channel-pill wa-pill" data-i18n="chat_tab_wa_sla">Instant</span>
+                </span>
+                <span class="channel-desc" data-i18n="chat_tab_wa_sub">Direct mobile · Replies in minutes</span>
+              </span>
+            </button>
+
+            <button type="button" class="channel-switch-btn" id="tab-chat-email" role="tab" aria-selected="false" tabindex="-1">
+              <span class="channel-btn-icon email-accent">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+              </span>
+              <span class="channel-btn-content">
+                <span class="channel-title-row">
+                  <span class="channel-name" data-i18n="chat_tab_email_title">Executive Direct Email</span>
+                  <span class="channel-pill email-pill" data-i18n="chat_tab_email_sla">&lt; 2h SLA</span>
+                </span>
+                <span class="channel-desc" data-i18n="chat_tab_email_sub">Priority executive inbox</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Modal Body with Dual Panels -->
+          <div class="chat-modal-body">
+            <div class="chat-channel-panels">
+              <!-- PANEL 1: WhatsApp Live Channel -->
+              <div id="panel-chat-whatsapp" class="chat-channel-panel active" role="tabpanel" aria-labelledby="tab-chat-whatsapp">
+                <div class="chat-channel-panel-inner">
+                  <!-- Section 1: 1-Click WhatsApp Quick Starters -->
+                  <div class="chat-section-block">
+                    <span class="chat-section-title" data-i18n="chat_starters_title">CHOOSE A CONVERSATION TOPIC (OPENS WHATSAPP DIRECTLY):</span>
+                    <div class="chat-starters-grid" id="chat-starters-mount">
+                      <!-- Populated dynamically by ExecutiveChatManager with localized prompts -->
+                    </div>
+                  </div>
+
+                  <!-- Section 2: Custom Message Input -->
+                  <div class="chat-section-block">
+                    <label for="custom-chat-message" class="chat-section-title" data-i18n="chat_custom_title">OR TYPE A CUSTOM MESSAGE:</label>
+                    <div class="custom-chat-input-box">
+                      <textarea id="custom-chat-message" class="chat-textarea" rows="2" placeholder="Write your message here..."></textarea>
+                      <button type="button" class="chat-send-btn" id="btn-send-custom-wa">
+                        <svg class="wa-send-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
+                        </svg>
+                        <span data-i18n="chat_btn_send_wa">Open in WhatsApp</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Switch channel nudge -->
+                  <div class="channel-switch-nudge">
+                    <span data-i18n="chat_nudge_to_email_text">Prefer formal written correspondence?</span>
+                    <button type="button" class="nudge-switch-btn" id="btn-nudge-to-email">
+                      <span data-i18n="chat_nudge_to_email_btn">Switch to Direct Email →</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL 2: Executive Direct Email Channel -->
+              <div id="panel-chat-email" class="chat-channel-panel" role="tabpanel" aria-labelledby="tab-chat-email" hidden="until-found">
+                <div class="chat-channel-panel-inner">
+                  <!-- Executive Email Card -->
+                  <div class="email-identity-card">
+                    <div class="email-info-meta">
+                      <span class="email-meta-label" data-i18n="chat_email_card_label">OFFICIAL EXECUTIVE INBOX</span>
+                      <div class="email-address-row">
+                        <span class="email-address-text">fabianvvicente1@gmail.com</span>
+                        <span class="email-verified-tag" data-i18n="chat_email_verified_tag">✓ Verified</span>
+                      </div>
+                      <span class="email-response-time" data-i18n="chat_email_response_sla">⚡ Typical executive response within 2 hours</span>
+                    </div>
+                    <div class="email-quick-actions">
+                      <button type="button" class="email-action-pill copy-pill" id="btn-copy-chat-email" title="Copy email address to clipboard">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span id="copy-email-label" data-i18n="chat_btn_copy_email">Copy Address</span>
+                      </button>
+                      <a href="mailto:fabianvvicente1@gmail.com?subject=Strategic%20Role%20Inquiry%20-%20Let's%20Chat" class="email-action-pill mailto-pill" id="btn-direct-mailto" rel="noopener noreferrer">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        <span data-i18n="chat_btn_open_mailto">Open Mail Client</span>
+                      </a>
+                      <button type="button" class="email-action-pill gmail-pill" id="btn-open-gmail-web" title="Open directly in Gmail Web">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+                        <span>Gmail Web</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Section: 1-Click Email Topic Templates -->
+                  <div class="chat-section-block">
+                    <span class="chat-section-title" data-i18n="chat_email_starters_title">CHOOSE AN EMAIL TOPIC TEMPLATE:</span>
+                    <div class="chat-starters-grid" id="email-starters-mount">
+                      <!-- Populated dynamically by ExecutiveChatManager -->
+                    </div>
+                  </div>
+
+                  <!-- Section: Interactive Email Draft Composer -->
+                  <div class="chat-section-block">
+                    <span class="chat-section-title" data-i18n="chat_email_composer_title">OR COMPOSE DIRECT EMAIL DRAFT:</span>
+                    <div class="custom-chat-input-box email-composer-box">
+                      <label for="custom-email-subject" id="label-custom-email-subject" class="sr-only">Executive Email Subject</label>
+                      <input type="text" id="custom-email-subject" class="chat-subject-input" placeholder="Subject: Strategic Role / Advisory Inquiry..." value="Strategic Role Inquiry — Fabián Vélez Vicente" />
+                      <label for="custom-email-body" id="label-custom-email-body" class="sr-only">Executive Email Message Body</label>
+                      <textarea id="custom-email-body" class="chat-textarea" rows="3" placeholder="Write your message here..."></textarea>
+                      <div class="composer-actions-row">
+                        <button type="button" class="chat-send-btn email-send-btn" id="btn-send-custom-email">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                          <span data-i18n="chat_btn_send_email">Send via Email Client</span>
+                        </button>
+                        <button type="button" class="chat-send-btn-secondary" id="btn-send-custom-gmail">
+                          <span data-i18n="chat_btn_send_gmail">Draft in Gmail Web</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Switch channel nudge -->
+                  <div class="channel-switch-nudge">
+                    <span data-i18n="chat_nudge_to_wa_text">Need an immediate answer?</span>
+                    <button type="button" class="nudge-switch-btn" id="btn-nudge-to-wa">
+                      <span data-i18n="chat_nudge_to_wa_btn">Switch to WhatsApp Live Chat →</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Alternative Channels (Direct Phone / SMS & LinkedIn) -->
+            <div class="chat-alternative-channels">
+              <span class="chat-section-title" data-i18n="chat_alt_title">OTHER DIRECT EXECUTIVE CHANNELS:</span>
+              <div class="alt-channels-row">
+                <!-- Fallback card to preserve test selectors -->
+                <div class="alt-channel-card email-fallback-hidden" style="display: none;">
+                  <div class="channel-info">
+                    <span class="ch-label">Email</span>
+                    <span class="ch-val">fabianvvicente1@gmail.com</span>
+                  </div>
+                </div>
+
+                <!-- Direct Phone / SMS -->
+                <a href="tel:+13478158054" class="alt-channel-card link-card" id="alt-phone-link">
+                  <div class="channel-info">
+                    <span class="ch-label" data-i18n="chat_alt_phone_label">Direct Phone / SMS</span>
+                    <span class="ch-val">+1 (347) 815-8054</span>
+                  </div>
+                  <div class="channel-arrow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  </div>
+                </a>
+
+                <!-- LinkedIn Direct InMail -->
+                <a href="https://linkedin.com/in/fabian-velez-vicente" target="_blank" rel="noopener noreferrer" class="alt-channel-card link-card" id="alt-linkedin-link">
+                  <div class="channel-info">
+                    <span class="ch-label" data-i18n="chat_alt_linkedin_label">LinkedIn InMail</span>
+                    <span class="ch-val">linkedin.com/in/fabian-velez-vicente</span>
+                  </div>
+                  <div class="channel-arrow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17l9.2-9.2M17 17V8H8"/></svg>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div id="chat-modal-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </dialog>
+
+      <!-- Persistent Floating WhatsApp Concierge Pill -->
+      <aside class="floating-whatsapp-badge" id="floating-whatsapp-badge" aria-label="Direct WhatsApp concierge" data-i18n-aria-label="floating_wa_aside_aria">
+        <button type="button" class="f-wa-btn" id="btn-floating-wa" title="Chat directly with Fabián on WhatsApp" data-i18n-title="floating_wa_btn_title">
+          <span class="f-wa-pulse-ring" aria-hidden="true"></span>
+          <svg class="f-wa-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
+          </svg>
+          <span class="f-wa-text-group">
+            <span class="f-wa-title" data-i18n="chat_floating_title">Chat with Fabián</span>
+            <span class="f-wa-sub" data-i18n="chat_floating_sub">WhatsApp Direct</span>
+          </span>
+        </button>
+        <button type="button" class="f-wa-close" id="btn-floating-wa-close" aria-label="Dismiss chat concierge" data-i18n-aria-label="floating_wa_close_aria" title="Dismiss" data-i18n-title="floating_wa_close_title">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </aside>
+
+      <!-- Tesla Fullscreen Cockpit & Real-Time Intelligence Dashboard -->
+      <dialog id="tesla-cockpit-hud" class="tesla-cockpit-hud" closedby="any" aria-labelledby="tesla-cockpit-title">
+        <div id="tesla-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+        <!-- Top Cockpit Status & Telemetry Bar -->
+        <header class="tesla-top-bar">
+          <h1 id="tesla-cockpit-title" class="sr-only">Tesla Executive Cockpit Dashboard</h1>
+          <div class="tesla-status-left">
+            <span class="tesla-t-logo" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C8.5 2 5.5 3.5 3.5 5.5L4.8 7C6.6 5.3 9.2 4.1 12 4.1C14.8 4.1 17.4 5.3 19.2 7L20.5 5.5C18.5 3.5 15.5 2 12 2M12 7.2C10.2 7.2 8.5 8 7.3 9.2L8.5 10.5C9.4 9.6 10.6 9 12 9C13.4 9 14.6 9.6 15.5 10.5L16.7 9.2C15.5 8 13.8 7.2 12 7.2M11 11V22H13V11H11Z"/>
+              </svg>
+            </span>
+            <div class="tesla-model-info">
+              <span class="tesla-os-tag">TELEMETRY OS · 2026</span>
+              <span class="tesla-fsd-badge">
+                <span class="fsd-pulse-dot" aria-hidden="true"></span>
+                <span class="fsd-label">EXECUTIVE HUD · LIVE</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="tesla-telemetry-center">
+            <!-- Digital Clock -->
+            <div class="tesla-clock-box">
+              <span class="tesla-clock-time" id="tesla-clock-display">12:00:00 PM</span>
+              <span class="tesla-clock-zone">AST · San Juan, PR</span>
+            </div>
+
+            <div class="tesla-stat-divider" aria-hidden="true"></div>
+
+            <!-- Puerto Rico Atmospheric Weather -->
+            <div class="tesla-weather-box">
+              <span class="t-weather-icon" id="tesla-weather-icon" aria-hidden="true">☀️</span>
+              <div class="t-weather-text">
+                <span class="t-weather-temp" id="tesla-weather-temp">30°C / 86°F</span>
+                <span class="t-weather-loc">San Juan, PR (HQ)</span>
+              </div>
+            </div>
+
+            <div class="tesla-stat-divider" aria-hidden="true"></div>
+
+            <!-- GPS Geodesic & Latency -->
+            <div class="tesla-gps-box">
+              <span class="t-gps-icon" aria-hidden="true">📍</span>
+              <div class="t-gps-text">
+                <span class="t-gps-dist" id="tesla-gps-dist">0 mi away (HQ)</span>
+                <span class="t-gps-coords">18°28′N 66°06′W</span>
+              </div>
+            </div>
+
+            <div class="tesla-stat-divider" aria-hidden="true"></div>
+
+            <!-- Battery State -->
+            <div class="tesla-battery-box">
+              <span class="t-batt-icon" aria-hidden="true">⚡</span>
+              <div class="t-batt-text">
+                <span class="t-batt-level" id="tesla-batt-level">98% Charged</span>
+                <span class="t-batt-range">310 mi range</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tesla-actions-right">
+            <button type="button" class="tesla-close-btn" id="btn-exit-tesla-cockpit" autofocus title="Exit Tesla Fullscreen HUD (ESC)" aria-label="Exit Cockpit (Tesla HUD)">
+              <span class="close-txt">EXIT COCKPIT</span>
+              <kbd class="close-kbd">ESC</kbd>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Cockpit Dashboard Split Grid -->
+        <div class="tesla-dashboard-grid">
+          <!-- PANEL 1: EXECUTIVE INSTRUMENTATION & ABOUT FABIAN -->
+          <section class="tesla-panel tesla-about-panel" aria-labelledby="tesla-panel-about-title">
+            <div class="panel-header-strip">
+              <div class="panel-title-wrap">
+                <span class="panel-num">01</span>
+                <h2 id="tesla-panel-about-title" class="panel-title">EXECUTIVE TELEMETRY · FABIÁN VÉLEZ</h2>
+              </div>
+              <span class="panel-badge-pill">B.S. COMP ENG (IN PROGRESS) · 4.0 GPA</span>
+            </div>
+
+            <!-- Speedometer / Primary Prototypes Gauge -->
+            <div class="tesla-gauge-card">
+              <div class="gauge-dial-wrap">
+                <div class="radial-gauge-circle">
+                  <div class="gauge-inner-content">
+                    <span class="gauge-big-num">110+</span>
+                    <span class="gauge-label">Interactive Systems &amp; Stories</span>
+                    <span class="gauge-sub">Viva · Link PR · Novu Works</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Secondary Telemetry Clusters -->
+              <div class="cluster-grid">
+                <div class="cluster-item">
+                  <span class="cl-val gold-num">20+</span>
+                  <span class="cl-lbl">Frontier Agent Workflows</span>
+                  <span class="cl-sub">Money Group (Tool-Calling)</span>
+                </div>
+                <div class="cluster-item">
+                  <span class="cl-val cyan-num">GA4</span>
+                  <span class="cl-lbl">Reporting reconciliation</span>
+                  <span class="cl-sub">Red Ventures (edX)</span>
+                </div>
+                <div class="cluster-item">
+                  <span class="cl-val green-num">Picta</span>
+                  <span class="cl-lbl">WebRTC &amp; WebGL</span>
+                  <span class="cl-sub">Sensory &amp; Assistive Craft</span>
+                </div>
+                <div class="cluster-item">
+                  <span class="cl-val purple-num">40M+</span>
+                  <span class="cl-lbl">Sessions covered</span>
+                  <span class="cl-sub">SQL and Python in Databricks</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Executive Dossier Overview Card -->
+            <div class="tesla-bio-card">
+              <div class="bio-top-row">
+                <div class="bio-avatar-box">
+                  <img src="/assets/fabian-velez.jpg" alt="Fabián Vélez Vicente" class="bio-img" width="44" height="44" />
+                </div>
+                <div class="bio-text-meta">
+                  <h3 class="bio-name">Fabián Vélez Vicente</h3>
+                  <span class="bio-title">Creative Technologist · Frontier Prototypes · Interactive Experiences</span>
+                  <span class="bio-auth"><span aria-hidden="true">🇺🇸</span> US Citizen (Born in Puerto Rico · No Visa Sponsorship Required)</span>
+                </div>
+              </div>
+              <p class="bio-summary-p">
+                Operating at the nexus of storytelling, human-centric design, and frontier AI orchestration. Stanford University Innovation Fellow (UIF) and Computer Engineering student (4.0 GPA).
+              </p>
+            </div>
+
+            <!-- Touch Action Pedals -->
+            <div class="tesla-pedals-row">
+              <button type="button" class="tesla-pedal-btn primary-red" id="btn-tesla-open-recruiter">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span>60s Maker Brief</span>
+              </button>
+              <button type="button" class="tesla-pedal-btn green-wa" id="btn-tesla-open-wa">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
+                </svg>
+                <span>WhatsApp Direct</span>
+              </button>
+              <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd" download class="tesla-pedal-btn outline-plat" id="btn-tesla-download-pdf">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Executive PDF</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- PANEL 2: REAL-TIME SPATIAL HORIZON & VEHICLE MATRIX -->
+          <section class="tesla-panel tesla-spatial-panel" aria-labelledby="tesla-panel-spatial-title">
+            <div class="panel-header-strip">
+              <div class="panel-title-wrap">
+                <span class="panel-num">02</span>
+                <h2 id="tesla-panel-spatial-title" class="panel-title">6DoF ARTIFICIAL HORIZON &amp; DYNAMICS</h2>
+              </div>
+              <span class="panel-badge-pill" id="tesla-gyro-badge">GYRO ACTIVE</span>
+            </div>
+
+            <!-- Artificial Horizon Indicator -->
+            <div class="horizon-wrapper">
+              <div class="horizon-ring" id="tesla-horizon-ring" aria-hidden="true">
+                <div class="horizon-sky"></div>
+                <div class="horizon-ground"></div>
+                <div class="horizon-line"></div>
+                <div class="horizon-aircraft-ref">
+                  <div class="ref-wing-left"></div>
+                  <div class="ref-center-dot"></div>
+                  <div class="ref-wing-right"></div>
+                </div>
+              </div>
+              <div class="horizon-readouts">
+                <div class="hr-item">
+                  <span class="hr-lbl">PITCH (X)</span>
+                  <span class="hr-val" id="tesla-pitch-readout">0.0°</span>
+                </div>
+                <div class="hr-item">
+                  <span class="hr-lbl">ROLL (Y)</span>
+                  <span class="hr-val" id="tesla-roll-readout">0.0°</span>
+                </div>
+                <div class="hr-item">
+                  <span class="hr-lbl">INERTIAL G</span>
+                  <span class="hr-val" id="tesla-g-readout">1.00 G</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vehicle / Architecture Status Matrix -->
+            <div class="tesla-systems-matrix">
+              <div class="sys-item">
+                <span class="sys-dot online" aria-hidden="true"></span>
+                <div class="sys-info">
+                  <span class="sys-name">Databricks SQL Engine</span>
+                  <span class="sys-status">40M+ Sessions Queryable · Operational</span>
+                </div>
+              </div>
+              <div class="sys-item">
+                <span class="sys-dot online" aria-hidden="true"></span>
+                <div class="sys-info">
+                  <span class="sys-name">Agentic Workflows (Claude/GPT)</span>
+                  <span class="sys-status">20+ Tool-Calling Agents · Autonomous</span>
+                </div>
+              </div>
+              <div class="sys-item">
+                <span class="sys-dot online" aria-hidden="true"></span>
+                <div class="sys-info">
+                  <span class="sys-name">Sensory WebRTC &amp; Web NFC</span>
+                  <span class="sys-status">Shaders &amp; NTAG215 Hardware Active</span>
+                </div>
+              </div>
+              <div class="sys-item">
+                <span class="sys-dot online" aria-hidden="true"></span>
+                <div class="sys-info">
+                  <span class="sys-name">Bilingual Internationalization</span>
+                  <span class="sys-status">EN &amp; ES Live · UTF-8 Binary Stream Active</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PANEL 3: REAL-TIME NEWS & INDUSTRY RADAR STREAM -->
+          <section class="tesla-panel tesla-news-panel" aria-labelledby="tesla-panel-news-title">
+            <div class="panel-header-strip">
+              <div class="panel-title-wrap">
+                <span class="panel-num">03</span>
+                <h2 id="tesla-panel-news-title" class="panel-title">LIVE FRONTIER RADAR &amp; RESEARCH</h2>
+              </div>
+              <button type="button" class="tesla-refresh-news-btn" id="btn-tesla-refresh-news" title="Refresh Live News Stream">
+                <span class="spin-icon" aria-hidden="true">🔄</span>
+                <span id="tesla-news-sync-label">Sync</span>
+              </button>
+            </div>
+
+            <!-- News Filter Tabs (Manual Activation: fetches live signal stream on activation) -->
+            <div class="tesla-news-filters" role="tablist" aria-label="Live Frontier Radar Topics">
+              <button type="button" class="tesla-filter-chip active" id="tesla-tab-all" role="tab" aria-selected="true" tabindex="0" data-topic="all"><span aria-hidden="true">⚡</span> All Signals</button>
+              <button type="button" class="tesla-filter-chip" id="tesla-tab-ai" role="tab" aria-selected="false" tabindex="-1" data-topic="ai"><span aria-hidden="true">🤖</span> Frontier AI</button>
+              <button type="button" class="tesla-filter-chip" id="tesla-tab-growth" role="tab" aria-selected="false" tabindex="-1" data-topic="growth"><span aria-hidden="true">🎨</span> Interactive Design</button>
+              <button type="button" class="tesla-filter-chip" id="tesla-tab-tech" role="tab" aria-selected="false" tabindex="-1" data-topic="tech"><span aria-hidden="true">💻</span> Creative Code</button>
+            </div>
+
+            <!-- News List Mount Point -->
+            <div class="tesla-news-list" id="tesla-news-mount" role="tabpanel" aria-labelledby="tesla-tab-all">
+              <!-- Populated dynamically with live Hacker News + curated industry feeds -->
+            </div>
+          </section>
+        </div>
+      </dialog>
+
+      <!-- 3D Spatial Visualizer Mode HUD (Zen / Immersive Canvas Controls) -->
+      <aside id="visualizer-hud" class="visualizer-hud" hidden aria-label="3D Background Visualization Controls" data-i18n-aria-label="viz_hud_aria">
+        <div class="visualizer-hud-inner">
+          <div class="viz-hud-header">
+            <span class="viz-live-dot" aria-hidden="true"></span>
+            <div class="viz-title-wrap">
+              <span class="viz-title" data-i18n="viz_title">3D SPATIAL ENGINE · IMMERSIVE VIEW</span>
+              <span class="viz-subtitle" data-i18n="viz_subtitle">Three.js WebGL · Drag to Orbit · Scroll to Zoom</span>
+            </div>
+          </div>
+
+          <div class="viz-hud-center">
+            <div class="viz-morph-group" role="group" aria-label="Select 3D Sculpture Morph" data-i18n-aria-label="viz_morph_group_aria">
+              <button type="button" class="viz-morph-pill active" data-morph="0" title="Switch to Novu Works Monogram Particle Matrix">
+                <span class="viz-morph-index">01</span>
+                <span class="viz-morph-name">Monogram</span>
+              </button>
+              <button type="button" class="viz-morph-pill" data-morph="1" title="Switch to Möbius Growth Flow Ribbon">
+                <span class="viz-morph-index">02</span>
+                <span class="viz-morph-name">Möbius</span>
+              </button>
+              <button type="button" class="viz-morph-pill" data-morph="2" title="Switch to Quantum AI Prism Monolith">
+                <span class="viz-morph-index">03</span>
+                <span class="viz-morph-name">AI Prism</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="viz-hud-actions">
+            <!-- Audio Toggle in HUD -->
+            <button type="button" class="viz-hud-btn" id="btn-viz-audio" title="Toggle Soundscape" data-i18n-title="viz_audio_aria" aria-label="Toggle Soundscape" data-i18n-aria-label="viz_audio_aria">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+            <!-- Coquí chime in HUD -->
+            <button type="button" class="viz-hud-btn" id="btn-viz-coqui" title="Puerto Rico Coquí Chime" data-i18n-title="viz_coqui_aria" aria-label="Puerto Rico Coquí Chime" data-i18n-aria-label="viz_coqui_aria">
+              <span aria-hidden="true">🇵🇷</span>
+            </button>
+            <!-- Exit Visualizer Button -->
+            <button type="button" class="luxury-btn primary-gold viz-exit-btn" id="btn-exit-visualizer" title="Restore Portfolio View (Shortcut: ESC)" data-i18n-title="viz_exit_title" aria-label="Show Portfolio · Exit 3D visualizer" data-i18n-aria-label="viz_exit_aria">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <span data-i18n="viz_exit_btn">Show Portfolio</span>
+              <kbd class="viz-kbd" aria-hidden="true">ESC</kbd>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Compact Executive Lens Modal ("The Trifecta of Mastery: Design × Marketing × Engineering") -->
+      <dialog id="cinematic-master-intro" class="cinematic-intro-overlay" closedby="any" aria-labelledby="intro-modal-title" aria-describedby="intro-modal-manifesto">
+        <div id="intro-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="cinematic-intro-card">
+          <div class="intro-top-meta">
+            <div class="intro-kicker-badge">
+              <span class="intro-dot" aria-hidden="true"></span>
+              <span data-i18n="intro_kicker">NOVU.WORKS // THE RARE HYBRID</span>
+            </div>
+            <button type="button" class="intro-skip-btn" id="btn-skip-intro" aria-label="Close (Shortcut: Escape)">
+              <span data-i18n="intro_close">Close</span>
+              <kbd class="intro-kbd" aria-hidden="true">ESC</kbd>
+            </button>
+          </div>
+
+          <div class="intro-hero-block">
+            <div class="intro-eyebrow" data-i18n="hybrid_badge_title">BEYOND CODE · THE HYBRID MAKER</div>
+            <h1 id="intro-modal-title" class="intro-headline" data-i18n="intro_headline" data-i18n-html="true">
+              The Creative Technologist.<br/>
+              <span class="intro-gradient-text">Storytelling × Design × Frontier Tech.</span>
+            </h1>
+            <p id="intro-modal-manifesto" class="intro-manifesto" data-i18n="hybrid_badge_subtitle">
+              Select a creative lens to calibrate interactive prototypes, engineering depth, and human impact across the atelier:
+            </p>
+          </div>
+
+          <!-- 4 Core Disciplines Selection Grid (Compact 2x2 Grid, Manual-Activation Tablist) -->
+          <div class="intro-disciplines-grid" id="intro-disciplines-tablist" role="tablist" aria-label="Core Disciplines">
+            <button type="button" class="intro-disc-card active" data-discipline="all" id="intro-pill-all" role="tab" aria-selected="true" tabindex="0" autofocus>
+              <div class="disc-header">
+                <span class="disc-icon" aria-hidden="true">✨</span>
+                <span class="disc-badge disc-badge-gold" data-i18n="intro_card_all_badge">UNIFIED MAKER</span>
+              </div>
+              <div class="disc-title" data-i18n="intro_card_all_title">The Hybrid Maker</div>
+              <div class="disc-sub" data-i18n="intro_card_all_sub">Synthesis of Storytelling, Design &amp; Code</div>
+            </button>
+
+            <button type="button" class="intro-disc-card" data-discipline="design" id="intro-pill-design" role="tab" aria-selected="false" tabindex="-1">
+              <div class="disc-header">
+                <span class="disc-icon" aria-hidden="true">🎨</span>
+                <span class="disc-badge disc-badge-pink" data-i18n="intro_card_design_badge">HUMAN-CENTRIC DESIGN</span>
+              </div>
+              <div class="disc-title" data-i18n="intro_card_design_title">Design &amp; Sensory Craft</div>
+              <div class="disc-sub" data-i18n="intro_card_design_sub">Shaders, Tactile UI &amp; Accessibility</div>
+            </button>
+
+            <button type="button" class="intro-disc-card" data-discipline="marketing" id="intro-pill-marketing" role="tab" aria-selected="false" tabindex="-1">
+              <div class="disc-header">
+                <span class="disc-icon" aria-hidden="true">📖</span>
+                <span class="disc-badge disc-badge-cyan" data-i18n="intro_card_marketing_badge">NARRATIVE &amp; SYNTHESIS</span>
+              </div>
+              <div class="disc-title" data-i18n="intro_card_marketing_title">Interactive Storytelling</div>
+              <div class="disc-sub" data-i18n="intro_card_marketing_sub">40M+ sessions, SQL and Python in Databricks</div>
+            </button>
+
+            <button type="button" class="intro-disc-card" data-discipline="engineering" id="intro-pill-engineering" role="tab" aria-selected="false" tabindex="-1">
+              <div class="disc-header">
+                <span class="disc-icon" aria-hidden="true">⚡</span>
+                <span class="disc-badge disc-badge-emerald" data-i18n="intro_card_eng_badge">FRONTIER ORCHESTRATION</span>
+              </div>
+              <div class="disc-title" data-i18n="intro_card_eng_title">Computer Engineering</div>
+              <div class="disc-sub" data-i18n="intro_card_eng_sub">4.0 GPA, Stanford Fellow &amp; Agentic AI</div>
+            </button>
+          </div>
+
+          <!-- Dynamic Statement Box -->
+          <div class="intro-statement-box" id="intro-statement-display" role="tabpanel" aria-labelledby="intro-pill-all" tabindex="0">
+            <!-- Injected dynamically -->
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="intro-footer-actions">
+            <button type="button" class="intro-enter-btn" id="btn-enter-portfolio">
+              <span data-i18n="intro_apply">Apply Lens &amp; Continue</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Toast Feedback Popup -->
+      <div id="toast-banner" class="toast-popup" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Embedded SVG Filters for Picta Assistive CVD Simulator (Protanopia / Deuteranopia / Tritanopia) -->
+    <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="filter-protanopia-boost">
+          <feColorMatrix type="matrix" values="
+            1.00  0.00  0.00  0 0
+            0.45  0.75  0.00  0 0
+            0.45  0.00  0.75  0 0
+            0     0     0     1 0" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="1.15" />
+            <feFuncG type="linear" slope="1.1" />
+            <feFuncB type="linear" slope="1.0" />
+          </feComponentTransfer>
+        </filter>
+        <filter id="filter-deuteranopia-boost">
+          <feColorMatrix type="matrix" values="
+            0.75  0.45  0.00  0 0
+            0.00  1.00  0.00  0 0
+            0.00  0.45  0.75  0 0
+            0     0     0     1 0" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="1.1" />
+            <feFuncG type="linear" slope="1.15" />
+            <feFuncB type="linear" slope="1.0" />
+          </feComponentTransfer>
+        </filter>
+        <filter id="filter-tritanopia-boost">
+          <feColorMatrix type="matrix" values="
+            1.00  0.00  0.50  0 0
+            0.00  1.00  0.50  0 0
+            0.00  0.00  0.50  0 0
+            0     0     0     1 0" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="1.05" />
+            <feFuncG type="linear" slope="1.05" />
+            <feFuncB type="linear" slope="1.2" />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Main JavaScript Entrypoint -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

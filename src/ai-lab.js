@@ -161,10 +161,10 @@ export class AIGrowthLab {
       },
       makers: {
         attribution: {
-          hook: "Creative technologists don't stop at slide decks—they build working code, physical hardware, and 60 FPS shaders you can feel.",
+          hook: "Creative technologists don't stop at slide decks—they build working code, physical hardware, and shaders you can feel.",
           variants: [
             { angle: "Resilient Edge Architecture", copy: "99.99% uptime across interactive installations—see the exact Docker, FastAPI, and Cloudflare edge topology.", ctr: "Sub-30ms Latency" },
-            { angle: "Hardware-to-Browser Bridge", copy: "Tap a physical NTAG215 token to launch a spatial WebGL experience in under 300ms with zero app install.", ctr: "60 FPS Tactile UI" }
+            { angle: "Hardware-to-Browser Bridge", copy: "Tap a physical NTAG215 token to launch a spatial WebGL experience in under 300ms with zero app install.", ctr: "Tactile UI" }
           ]
         },
         velocity: {
@@ -176,7 +176,7 @@ export class AIGrowthLab {
         cost: {
           hook: "Can a standard smartphone browser become a real-time assistive lens for 300M+ people with color-blindness?",
           variants: [
-            { angle: "Sensory Accessibility (Picta)", copy: "60 FPS WebRTC camera stream, LMS Daltonization matrices, and bilingual Web Speech synthesis running 100% on-device.", ctr: "Zero-Install Access" }
+            { angle: "Sensory Accessibility (Picta)", copy: "WebRTC camera stream, LMS Daltonization matrices, and bilingual Web Speech synthesis running 100% on-device.", ctr: "Zero-Install Access" }
           ]
         }
       },

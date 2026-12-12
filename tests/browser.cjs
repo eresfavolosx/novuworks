@@ -85,12 +85,19 @@ test('narrow camera fallback works without external styles or icon fonts', async
   await page.waitForSelector('#camera-status-overlay', { state: 'hidden' });
 });
 
-test('the mobile contact action leaves the portfolio links clear', async t => {
+test('the mobile introduction is readable and the contact links stay clear', async t => {
   const page = await localPage(t, 'dist');
-  await page.setViewportSize({ width: 375, height: 780 });
   await page.goto('https://demo.test/index.html');
-  assert.equal(await page.locator('#floating-whatsapp-badge').isVisible(), false);
-  await page.locator('#btn-hero-lets-chat').waitFor({ state: 'visible' });
+  for (const width of [320, 375, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(await page.locator('#floating-whatsapp-badge').count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const action of await page.locator('.actions a').all()) {
+      const box = await action.boundingBox();
+      assert.ok(box.height >= 44 && box.y + box.height <= 844);
+      await action.click({ trial: true });
+    }
+  }
 });
 
 test('the edX figure describes dataset scope in both languages and the initial HTML', async t => {
@@ -102,24 +109,25 @@ test('the edX figure describes dataset scope in both languages and the initial H
   const page = await localPage(t, 'dist');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('https://demo.test/index.html');
-  const lead = page.locator('[data-i18n="hero_lead"]');
+  const lead = page.locator('#experience article').nth(1);
+  await lead.locator('summary').click();
   for (const [lang, sentence] of [['en', english], ['es', spanish], ['en', english]]) {
     if (await page.locator('html').getAttribute('lang') !== lang) {
       await page.locator('#btn-lang-toggle').click();
     }
     await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
     assert.ok((await lead.textContent()).includes(sentence));
-    assert.ok((await page.locator('[data-i18n="rec_check_3"]').textContent()).includes(sentence));
-    assert.equal(await page.locator('.luxury-metrics-ribbon .cyan-num').textContent(), 'GA4');
+    assert.ok((await lead.innerText()).includes(sentence));
+    assert.equal(await page.locator('#experience h2').innerText(), lang === 'es' ? 'Experiencia' : 'Experience');
     assert.doesNotMatch(await lead.textContent(), /inquiry surge|\+200%/i);
   }
 });
 
-test('recruiters can download all three PDFs directly and switch roles in the overview', async t => {
+test('recruiters can download three matching PDFs without a role selector', async t => {
   const page = await localPage(t, 'dist');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('https://demo.test/index.html');
-  const links = page.locator('.hero-resumes a[download]');
+  const links = page.locator('.resume-links a[download]');
   assert.equal(await links.count(), 3);
   const files = ['Product_Marketing_AI', 'Decision_Science_Analytics', 'Web_Strategy_CRO_Lead'];
   for (const [index, role] of files.entries()) {
@@ -132,20 +140,26 @@ test('recruiters can download all three PDFs directly and switch roles in the ov
     const version = require('node:crypto').createHash('sha256').update(pdf).digest('hex').slice(0, 10);
     assert.equal(url.searchParams.get('v'), version);
   }
-  await page.locator('#btn-recruiter-brief').click();
-  const modal = page.locator('#recruiter-fasttrack-modal[open]');
-  await modal.waitFor();
-  for (const [index, lens] of ['master', 'data_governance', 'tech_ops'].entries()) {
-    const option = modal.locator('[data-lens="' + lens + '"]');
-    await option.click();
-    assert.equal(await option.getAttribute('aria-pressed'), 'true');
-    assert.equal(await modal.locator('#btn-download-recruiter-pdf').getAttribute('href'), await links.nth(index).getAttribute('href'));
+  assert.equal(await page.locator('.download').getAttribute('href'), await links.first().getAttribute('href'));
+});
+
+test('the portfolio separates work history, education and interactive demos', async t => {
+  const page = await localPage(t, 'dist');
+  await page.goto('https://demo.test/index.html?lang=es');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+  assert.equal(await page.locator('h1').innerText(), 'Fabián Vélez Vicente.');
+  assert.equal(await page.locator('#experience article').count(), 5);
+  const body = await page.locator('body').textContent();
+  assert.doesNotMatch(body, /60\s*FPS|200%|100% reporting|telemetry|Creative Technologist/i);
+  for (const text of ['Media Buyer', 'Growth Marketing Analyst', 'SEO Associate', 'Viva Advertising', 'Link Puerto Rico', '2028']) {
+    assert.ok(body.includes(text), text);
   }
-  await page.keyboard.press('Escape');
-  await modal.waitFor({ state: 'hidden' });
-  await page.locator('#btn-hero-lets-chat').click();
-  await page.locator('#executive-chat-modal[open]').waitFor();
-  await page.keyboard.press('Escape');
-  await page.locator('#btn-explore-case-studies').click();
-  await page.locator('#view-case-studies.active').waitFor();
+  assert.ok(await page.locator('.mark img').evaluateAll(images => images.every(img => img.naturalWidth > 0)));
+  await page.locator('nav a[href="#work"]').click();
+  await page.waitForURL(/#work$/);
+  await page.locator('nav a[href="#contact"]').click();
+  assert.equal(await page.locator('footer a[href^="mailto:"]').count(), 1);
+  assert.equal(await page.locator('footer a[href*="wa.me/"]').count(), 1);
+  await page.goto('https://demo.test/studio.html?view=projects');
+  await page.locator('#view-projects.active').waitFor({ state: 'visible' });
 });

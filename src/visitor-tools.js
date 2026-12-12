@@ -343,7 +343,7 @@ export class VisitorTools {
                     <select id="capi-input-event" class="tool-select-input">
                       <option value="PrototypeLaunched" selected>PrototypeLaunched (Interactive Session)</option>
                       <option value="ToolCallCompleted">ToolCallCompleted (Agent Synthesis)</option>
-                      <option value="ShaderCalibrated">ShaderCalibrated (60 FPS WebGL/WebRTC)</option>
+                      <option value="ShaderCalibrated">ShaderCalibrated (WebGL/WebRTC)</option>
                       <option value="NfcTagBridged">NfcTagBridged (Physical Hardware Tap)</option>
                       <option value="StoryShared">StoryShared (Community Participation)</option>
                     </select>
@@ -452,7 +452,7 @@ export class VisitorTools {
             </div>
 
             <div class="ats-actions-row">
-              <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409" download="Fabian_Velez_Resume_2026.pdf" class="luxury-btn primary-gold" id="btn-tools-download-pdf">
+              <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd" download="Fabian_Velez_Resume_2026.pdf" class="luxury-btn primary-gold" id="btn-tools-download-pdf">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 <span>Download Official PDF Resume</span>
               </a>
@@ -622,18 +622,16 @@ export class VisitorTools {
   }
 
   getAtsJsonResume(lensId = null) {
-    const activeLens = lensId || this.getActiveRoleLens();
-    const v = PROFILE.roleVariants[activeLens] || PROFILE.roleVariants.master;
     return {
       "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
       "basics": {
         "name": "Fabián Vélez Vicente",
-        "label": v.headline,
+        "label": "Strategy & Operations",
         "email": PROFILE.emails.primary,
         "phone": "+1 (347) 815-8054",
         "workAuthorization": "United States Citizen (No Visa Sponsorship Required)",
         "url": "https://novu.works",
-        "summary": v.summary,
+        "summary": "Campaign operations, growth analytics, experimentation and AI workflow automation.",
         "location": {
           "city": "San Juan",
           "countryCode": "US",
@@ -644,35 +642,26 @@ export class VisitorTools {
           { "network": "GitHub", "username": "eresfavolosx", "url": "https://github.com/eresfavolosx" }
         ]
       },
-      "work": v.experiences.map((e) => {
-        let orgUrl = e.url;
-        if (!orgUrl) {
-          if (e.company.includes('Viva Advertising')) orgUrl = 'https://viva-advertising.com/';
-          else if (e.company.includes('Link Puerto Rico')) orgUrl = 'https://linkpuertorico.org/';
-        }
-        return {
-          "name": e.company,
-          "position": e.role,
-          ...(orgUrl ? { "url": orgUrl } : {}),
-          "startDate": e.period.split(' — ')[0],
-          "endDate": e.period.split(' — ')[1] || "Present",
-          "highlights": e.bullets
-        };
-      }),
-      "education": PROFILE.education.map((ed) => ({
-        "institution": ed.institution,
-        "area": "Computer Engineering",
-        "studyType": ed.degree,
-        "score": "4.0 GPA"
-      })),
-      "certificates": PROFILE.certifications.map((c) => ({
-        "name": c.name,
-        "issuer": c.issuer
-      })),
-      "skills": v.skills.map((s) => ({
-        "name": s.title,
-        "keywords": s.items.split(', ')
-      }))
+      work: [
+        { name: 'Money Group', position: 'Media Buyer', startDate: '2026-03', endDate: '2026-10',
+          highlights: ['Built 20+ AI skills and workflows for campaign reporting, quality checks and execution.'] },
+        { name: 'Red Ventures Puerto Rico', position: 'Growth Marketing Analyst', startDate: '2025-02', endDate: '2026-01',
+          highlights: ['Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.'] },
+        { name: 'Red Ventures Puerto Rico', position: 'SEO Associate', startDate: '2024-08', endDate: '2025-02',
+          highlights: ['Supported SEO and organic content strategy during the edX migration.'] },
+        { name: 'Viva Advertising', position: 'Co-Founder', startDate: '2018-06',
+          highlights: ['Standardized project intake and handoffs across a 15-person agency team.'] },
+        { name: 'Link Puerto Rico', position: 'Co-Founder', startDate: '2017-11',
+          highlights: ['Coordinated technology programs with 80+ partner organizations.'] },
+        { name: 'Novu Works', position: 'Technical Consultant', startDate: '2017-08', endDate: '2025-12',
+          highlights: ['Advised 80+ startups and smaller businesses on software, infrastructure, SEO and marketing.'] }
+      ],
+      education: [{ institution: 'Universidad Politécnica de Puerto Rico', area: 'Computer Engineering',
+        studyType: 'B.S. in progress, expected 2028', score: '4.0 GPA' }],
+      certificates: [{ name: 'Lean Six Sigma White Belt', issuer: 'Management & Strategy Institute' },
+        { name: 'IT Fundamentals+', issuer: 'CompTIA' }],
+      skills: [{ name: 'Growth analytics', keywords: ['SQL', 'Python', 'Databricks', 'GA4', 'Tableau', 'Looker'] },
+        { name: 'Operations', keywords: ['HubSpot', 'Salesforce', 'Jira', 'Asana', 'Claude'] }]
     };
   }
 
@@ -688,7 +677,7 @@ export class VisitorTools {
     const resumePath =
       PROFILE.links?.resumes?.[activeLens] ||
       PROFILE.links?.resumes?.master ||
-      '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409';
+      '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd';
     const resumeFilename = `Fabian_Velez_Resume_${activeLens}_2026.pdf`;
 
     const dlTools = document.getElementById('btn-tools-download-pdf');
@@ -727,7 +716,7 @@ export class VisitorTools {
 
     const batteryLevel = spatial?.battery ? Math.round(spatial.battery.level * 100) : 100;
     const isCharging = spatial?.battery ? spatial.battery.charging : true;
-    const ecoMode = spatial?.isLowPowerMode ? 'Eco-Throttled (<18%)' : 'High Performance 60FPS';
+    const ecoMode = spatial?.isLowPowerMode ? 'Eco-Throttled (<18%)' : 'High Performance';
 
     const net = spatial?.networkInfo || {};
     const downlink = net.downlink ? `${net.downlink} Mbps` : 'High Speed';

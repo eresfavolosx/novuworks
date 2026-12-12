@@ -33,11 +33,11 @@ export const DISCIPLINE_DATA = {
         id: 'design',
         icon: '🎨',
         pillLabel: 'Human-Centric & Sensory Design',
-        headline: 'Tactile Craft, Assistive Accessibility & 60 FPS Sensory Interfaces',
-        body: 'Crafting warm, accessible interfaces where every shader, haptics pulse, and typographic detail invites human participation. From 60 FPS WebRTC Daltonization lenses for color-blindness (Picta) to Three.js particle physics and NTAG215 Web NFC physical tokens (Tocaito).',
+        headline: 'Tactile Craft, Assistive Accessibility & Sensory Interfaces',
+        body: 'Crafting warm, accessible interfaces where every shader, haptics pulse, and typographic detail invites human participation. From WebRTC Daltonization lenses for color-blindness (Picta) to Three.js particle physics and NTAG215 Web NFC physical tokens (Tocaito).',
         tags: [
           'Human-Centric Design',
-          '60 FPS WebGL / WebRTC',
+          'WebGL / WebRTC',
           'Assistive Accessibility',
           'Web NFC Physical Tech',
           'Editorial Typography'
@@ -95,11 +95,11 @@ export const DISCIPLINE_DATA = {
         id: 'design',
         icon: '🎨',
         pillLabel: 'Diseño Sensorial y Humano',
-        headline: 'Artesanía Táctil, Accesibilidad Asistiva e Interfaces Sensoriales a 60 FPS',
-        body: 'Diseñando interfaces cálidas y accesibles donde cada shader, pulso háptico y jerarquía tipográfica invita a participar. Desde lentes de Daltonización WebRTC a 60 FPS para daltonismo (Picta) hasta física de partículas en Three.js y hardware físico Web NFC (Tocaito).',
+        headline: 'Artesanía Táctil, Accesibilidad Asistiva e Interfaces Sensoriales',
+        body: 'Diseñando interfaces cálidas y accesibles donde cada shader, pulso háptico y jerarquía tipográfica invita a participar. Desde lentes de Daltonización WebRTC para daltonismo (Picta) hasta física de partículas en Three.js y hardware físico Web NFC (Tocaito).',
         tags: [
           'Diseño Humano',
-          '60 FPS WebGL / WebRTC',
+          'WebGL / WebRTC',
           'Accesibilidad Asistiva',
           'Hardware Físico Web NFC',
           'Tipografía Editorial'

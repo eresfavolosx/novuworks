@@ -26,7 +26,7 @@ export const CURATED_TESLA_NEWS = [
     source: 'Creative Applications',
     time: '42m ago',
     title: 'WebGPU, WebRTC & Three.js Shaders Bring Tactile Physics and Assistive Vision to the Browser',
-    summary: 'Real-time 60 FPS Daltonization shaders and procedural spring physics transform standard web browsers into expressive sensory instruments.',
+    summary: 'Real-time Daltonization shaders and procedural spring physics transform standard web browsers into expressive sensory instruments.',
     category: 'Interactive Experiences',
     url: 'https://news.ycombinator.com',
     isLive: false,

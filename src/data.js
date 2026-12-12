@@ -27,11 +27,11 @@ export const PROFILE = {
     vivaAdvertising: 'https://viva-advertising.com/',
     linkPR: 'https://linkpuertorico.org/',
     resumes: {
-      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409',
-      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409',
-      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409',
-      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=d6cde36373',
-      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf?v=0450a82847',
+      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd',
+      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd',
+      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd',
+      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=a9d2638aa6',
+      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf?v=c687fbb920',
     },
   },
   summary:
@@ -134,7 +134,7 @@ export const PROFILE = {
       resumeProjects: [
         {
           name: 'Procedural Physics Portfolio & NFC Physical-Digital Objects (novu.works & nfc.novu.works)',
-          description: 'Coded interactive procedural physics web experiences and prototyped a cross-platform mobile and physical NFC tap experience (**Capacitor, Firebase, Vite**) assisted by an **autonomous coding agent** to connect physical objects with digital play. **The Concept:** Turning static screens and physical tokens into tactile playgrounds of spatial motion and sub-0.4s contactless connection. **The Technology:** **Three.js WebGL shaders, 60 FPS spring-damped procedural particle physics, 6DoF gyroscope binding**, and a cross-platform **Capacitor 8, Firebase Firestore, and Vite Web NFC (`NDEFReader`)** architecture co-evolved with autonomous coding agents (`.Jules/bolt, palette, sentinel`) and Python Playwright verification. **The Impact:** Connects physical wristbands, rings, and studio artifacts with joyful, zero-install digital play.',
+          description: 'Coded interactive procedural physics web experiences and prototyped a cross-platform mobile and physical NFC tap experience (**Capacitor, Firebase, Vite**) assisted by an **autonomous coding agent** to connect physical objects with digital play. **The Concept:** Turning static screens and physical tokens into tactile playgrounds of spatial motion and sub-0.4s contactless connection. **The Technology:** **Three.js WebGL shaders, spring-damped procedural particle physics, 6DoF gyroscope binding**, and a cross-platform **Capacitor 8, Firebase Firestore, and Vite Web NFC (`NDEFReader`)** architecture co-evolved with autonomous coding agents (`.Jules/bolt, palette, sentinel`) and Python Playwright verification. **The Impact:** Connects physical wristbands, rings, and studio artifacts with joyful, zero-install digital play.',
         },
         {
           name: 'JobHelper & FavoBot (https://github.com/eresfavolosx/JobHelper)',
@@ -163,7 +163,7 @@ export const PROFILE = {
         },
         {
           title: 'Interactive Experiences & Sensory Canvas',
-          items: 'Three.js & WebGL Shaders | 60 FPS Particle Physics | WebRTC Computer Vision | Web NFC Physical Hardware | Web Speech & Audio Synthesis | WCAG AAA Accessible Design',
+          items: 'Three.js & WebGL Shaders | Particle Physics | WebRTC Computer Vision | Web NFC Physical Hardware | Web Speech & Audio Synthesis | WCAG AAA Accessible Design',
         },
         {
           title: 'Rapid Prototyping & Full-Stack Engineering',
@@ -229,7 +229,7 @@ export const PROFILE = {
         },
         {
           name: 'Procedural Physics Portfolio & NFC Physical-Digital Objects (novu.works & nfc.novu.works)',
-          description: 'Coded interactive **procedural physics web experiences** and prototyped a cross-platform mobile and physical **NFC tap experience (Capacitor, Firebase, Vite)** assisted by an **autonomous coding agent** to connect physical objects with digital play. **The Concept:** Blending 60 FPS kinetic particle physics in the browser with physical NTAG microchips you can tap in the real world. **The Technology:** **Three.js WebGL custom shaders, spring-damped procedural particle physics, Capacitor 8, Firebase Firestore, Vite, Web NFC (`NDEFReader`)**, and autonomous coding agent workflows (`.Jules/`). **The Impact:** Bridges physical objects and digital play in under 0.4 seconds with zero native install friction.',
+          description: 'Coded interactive **procedural physics web experiences** and prototyped a cross-platform mobile and physical **NFC tap experience (Capacitor, Firebase, Vite)** assisted by an **autonomous coding agent** to connect physical objects with digital play. **The Concept:** Blending kinetic particle physics in the browser with physical NTAG microchips you can tap in the real world. **The Technology:** **Three.js WebGL custom shaders, spring-damped procedural particle physics, Capacitor 8, Firebase Firestore, Vite, Web NFC (`NDEFReader`)**, and autonomous coding agent workflows (`.Jules/`). **The Impact:** Bridges physical objects and digital play in under 0.4 seconds with zero native install friction.',
         },
       ],
       proofPoints: [
@@ -406,7 +406,7 @@ export const PROFILE = {
       resumeProjects: [
         {
           name: 'NovuWorks Quantum Particle Matrix & Live Telemetry Atelier',
-          description: '**The Concept:** Data portfolios are often static walls of text; we asked what happens when a portfolio becomes a living, tactile physics and telemetry playground that invites visitors to touch, warp, and explore. **The Technology:** Engineered with **Three.js WebGL custom shaders, 60 FPS procedural spring physics, 6DoF hardware gyroscope binding, and live REST API streams** (GitHub, Open-Meteo, Hacker News Algolia). **The Impact:** Turns passive reading into an unforgettable, WCAG AAA accessible spatial experience.',
+          description: '**The Concept:** Data portfolios are often static walls of text; we asked what happens when a portfolio becomes a living, tactile physics and telemetry playground that invites visitors to touch, warp, and explore. **The Technology:** Engineered with **Three.js WebGL custom shaders, procedural spring physics, 6DoF hardware gyroscope binding, and live REST API streams** (GitHub, Open-Meteo, Hacker News Algolia). **The Impact:** Turns passive reading into an unforgettable, WCAG AAA accessible spatial experience.',
         },
         {
           name: 'BizPay (Human-Centric Local Payment & Settlement Experience)',
@@ -439,7 +439,7 @@ export const PROFILE = {
         },
         {
           title: 'Physical-to-Digital & Hardware Systems',
-          items: 'Web NFC Hardware Programming (NTAG213/215/216) | WebRTC 60 FPS Camera Streams | 6DoF Device Orientation & Haptics | Mobile Device Management (MDM) | Satellite WAN Provisioning',
+          items: 'Web NFC Hardware Programming (NTAG213/215/216) | WebRTC Camera Streams | 6DoF Device Orientation & Haptics | Mobile Device Management (MDM) | Satellite WAN Provisioning',
         },
         {
           title: 'Frontier AI Workflow Engineering',
@@ -546,7 +546,7 @@ export const PROFILE = {
       organization: 'Assistive Creative Technology / Open Source',
       role: 'Creator & Computer Vision Architect',
       period: '2024 – 2025',
-      metrics: '60 FPS Daltonization · 6 Perceptual Modes · Talking Pixel Eyedropper',
+      metrics: 'Daltonization · 6 Perceptual Modes · Talking Pixel Eyedropper',
       githubUrl: 'https://github.com/eresfavolosx/Picta',
       subdomainUrl: 'https://picta.novu.works?from=novuworks',
       mirrorUrl: 'https://picta-novuworks.web.app?from=novuworks',
@@ -554,12 +554,12 @@ export const PROFILE = {
       concept:
         'For 300 million people living with Color Vision Deficiency (Protanopia, Deuteranopia, Tritanopia), everyday moments—like picking ripe fruit, reading a subway map, or choosing a shirt—can carry quiet frustration. Picta was born from the curiosity: can we use browser-native computer vision to let people both hear and see lost color contrast, while letting their loved ones experience the world through their eyes?',
       technology:
-        'Ingests 60 FPS live video via WebRTC (getUserMedia) and applies real-time mathematical Daltonization matrix convolutions through hardware-accelerated SVG and HTML5 Canvas shaders, paired with weighted Euclidean Delta-E pixel classification and Web Speech API voice synthesis.',
+        'Ingests live video via WebRTC (getUserMedia) and applies real-time mathematical Daltonization matrix convolutions through hardware-accelerated SVG and HTML5 Canvas shaders, paired with weighted Euclidean Delta-E pixel classification and Web Speech API voice synthesis.',
       impact:
         'Turns any mobile phone or laptop camera into an instant, empathetic visual companion—speaking color names aloud with a tap and fostering shared human understanding between color-blind individuals and their families.',
       summary:
-        'The Concept: Invites people with Color Vision Deficiency—and their loved ones—to see, hear, and share the emotional warmth of color in real time. The Technology: 60 FPS WebRTC camera stream, mathematical Daltonization shader matrices, Euclidean Delta-E pixel sampling, and Web Speech synthesis. The Impact: Transforms any browser into an immediate, voice-guided assistive lens for 300M+ people worldwide.',
-      tags: ['Computer Vision', 'WebRTC 60FPS', 'Daltonization Shaders', 'Web Speech Synthesis', 'Human-Centric Accessibility'],
+        'The Concept: Invites people with Color Vision Deficiency—and their loved ones—to see, hear, and share the emotional warmth of color in real time. The Technology: WebRTC camera stream, mathematical Daltonization shader matrices, Euclidean Delta-E pixel sampling, and Web Speech synthesis. The Impact: Transforms any browser into an immediate, voice-guided assistive lens for 300M+ people worldwide.',
+      tags: ['Computer Vision', 'WebRTC', 'Daltonization Shaders', 'Web Speech Synthesis', 'Human-Centric Accessibility'],
     },
     {
       id: 'nfc-platform',
@@ -567,7 +567,7 @@ export const PROFILE = {
       organization: 'Link Puerto Rico & Novu Works · Physical-Digital Experiment',
       role: 'Creator & Full-Stack Hardware Maker',
       period: '2025 – 2026',
-      metrics: 'Capacitor · Firebase · Vite · Autonomous Coding Agent · 60 FPS Physics',
+      metrics: 'Capacitor · Firebase · Vite · Autonomous Coding Agent · Physics',
       githubUrl: 'https://github.com/eresfavolosx/NFC',
       subdomainUrl: 'https://nfc.novu.works?from=novuworks',
       mirrorUrl: 'https://nfc-novuworks.web.app?from=novuworks',
@@ -575,11 +575,11 @@ export const PROFILE = {
       concept:
         'Coded interactive procedural physics web experiences and prototyped a cross-platform mobile and physical NFC tap experience (Capacitor, Firebase, Vite) assisted by an autonomous coding agent to connect physical objects with digital play. Tocaito ("a gentle tap") turns physical wristbands, cards, and studio tokens into living digital portals.',
       technology:
-        'Combines Capacitor 8 native iOS/Android bridges, Firebase Firestore & Hosting, Vite, and the Web NFC API (NDEFReader) with 60 FPS procedural spring-physics and 6DoF spatial card shaders—iteratively built and verified alongside autonomous coding agents (.Jules/bolt, palette, sentinel) and a headless Python Playwright QA suite.',
+        'Combines Capacitor 8 native iOS/Android bridges, Firebase Firestore & Hosting, Vite, and the Web NFC API (NDEFReader) with procedural spring-physics and 6DoF spatial card shaders—iteratively built and verified alongside autonomous coding agents (.Jules/bolt, palette, sentinel) and a headless Python Playwright QA suite.',
       impact:
         'Connects physical objects with responsive digital play in under 0.4 seconds—allowing makers and event hosts to reprogram physical NFC tokens over the air in real time without reflashing silicon.',
       summary:
-        'The Concept: Connects physical objects (NFC wristbands, rings, tokens) with interactive 60 FPS procedural physics and digital play through a single tap. The Technology: Cross-platform mobile and web NFC architecture (Capacitor 8, Firebase, Vite, NDEFReader) and Three.js/Canvas procedural physics co-built with an autonomous coding agent (.Jules) and Python QA suite. The Impact: Eliminates check-in friction and brings tactile physical-to-digital play to any mobile browser or native device in under 0.4s.',
+        'The Concept: Connects physical objects (NFC wristbands, rings, tokens) with interactive procedural physics and digital play through a single tap. The Technology: Cross-platform mobile and web NFC architecture (Capacitor 8, Firebase, Vite, NDEFReader) and Three.js/Canvas procedural physics co-built with an autonomous coding agent (.Jules) and Python QA suite. The Impact: Eliminates check-in friction and brings tactile physical-to-digital play to any mobile browser or native device in under 0.4s.',
       tags: ['Capacitor, Firebase & Vite', 'NFC Physical-Digital Play', 'Procedural Physics', 'Autonomous Coding Agent', 'Web NFC API'],
     },
     {
@@ -685,7 +685,7 @@ export const PROFILE = {
     {
       title: 'Interactive Experiences & Creative Canvas',
       skills: [
-        'Three.js WebGL Shaders & 60 FPS Particle Physics',
+        'Three.js WebGL Shaders & Particle Physics',
         'WebRTC Computer Vision & Real-Time Daltonization',
         'Web NFC Hardware Programming & 6DoF Gyroscope',
         'Web Audio Synthesis & Multimodal Speech Interfaces',
@@ -886,7 +886,7 @@ export const PROFILE = {
     {
       category: 'Interactive Experiences & Canvas',
       skills: [
-        'Three.js WebGL Shaders & 60 FPS Particle Physics',
+        'Three.js WebGL Shaders & Particle Physics',
         'WebRTC Computer Vision & Daltonization Matrices',
         'Web NFC Hardware Bridges & 6DoF Gyroscope',
         'Web Speech Synthesis & Tactile Web Audio',
@@ -1110,7 +1110,7 @@ export const DISCIPLINES = [
     subtitle: 'Applying Computer Engineering rigor (4.0 GPA) to WebGL shaders, computer vision, and NFC hardware.',
     color: '#f43f5e',
     deliverables: [
-      'Three.js WebGL Shaders & 60 FPS Particle Physics',
+      'Three.js WebGL Shaders & Particle Physics',
       'WebRTC Real-Time Daltonization Computer Vision',
       'Web NFC Physical-to-Digital Hardware Bridges',
       '100+ Cloud & Relational Databases Built',
@@ -1308,14 +1308,14 @@ synthesis_df = project_df.join(interaction_df, on="project_id").withColumn(
     publishedAt: 'August 2026',
     readTime: '3 min read',
     tags: ['Interactive Experiences', 'Computer Vision', 'Human-Centric Accessibility'],
-    title: 'Seeing & Speaking Color at 60 FPS: Building Picta with WebRTC Daltonization Shaders',
+    title: 'Seeing & Speaking Color: Building Picta with WebRTC Daltonization Shaders',
     summary:
       'How we turned mathematical color-cone convolutions and Web Speech synthesis into an empathetic browser camera that lets 300M+ people with Color Vision Deficiency hear and see lost visual contrast.',
     content: `
 <p>What if your browser camera could translate wavelengths of light your eyes cannot easily distinguish into contrast you can see—and speak the exact name of any color you touch? That question inspired <strong>Picta</strong>, an open-source assistive computer vision experiment.</p>
 
 <h3>The 3-Stage Perceptual Synthesis Architecture</h3>
-<p>Rather than requiring heavy native downloads or specialized glasses, we built Picta to run instantaneously at 60 FPS inside any mobile or desktop browser:</p>
+<p>Rather than requiring heavy native downloads or specialized glasses, we built Picta to run instantaneously inside any mobile or desktop browser:</p>
 
 <ul>
   <li><strong>Stage 1 (Mathematical Daltonization):</strong> Computes missing L, M, or S retinal cone error vectors (Protanopia, Deuteranopia, Tritanopia) and shifts lost contrast into healthy spectral channels via hardware-accelerated SVG and Canvas matrices.</li>
@@ -1331,7 +1331,7 @@ synthesis_df = project_df.join(interaction_df, on="project_id").withColumn(
       scale: 160,
       bookmarked: 99,
     },
-    metricsBadge: '60 FPS Vision · WCAG AAA',
+    metricsBadge: 'Vision · WCAG AAA',
   },
   {
     id: 'post-05',
@@ -1372,7 +1372,7 @@ synthesis_df = project_df.join(interaction_df, on="project_id").withColumn(
 
 export const INDUSTRY_PULSE_METRICS = [
   { name: 'Frontier Model Tool-Calling Parity', value: '99.4%', status: 'Optimal', color: '#4ade80' },
-  { name: 'WebGL / WebRTC 60FPS Frame Stability', value: '60.0 fps', status: 'Locked', color: '#38bdf8' },
+  { name: 'WebGL / WebRTC Frame Stability', value: 'WebGL', status: 'Locked', color: '#38bdf8' },
   { name: 'Generative Prototyping Velocity Lift', value: '3.2x', status: 'High Tempo', color: '#d4af37' },
   { name: 'Databricks Behavioral Synthesis Latency', value: '142ms', status: 'Peak Speed', color: '#a855f7' },
 ];
@@ -1392,7 +1392,7 @@ export const CURATED_INDUSTRY_NEWS = [
     source: 'Creative Computing Digest',
     time: '5 hours ago',
     title: 'WebGPU & Three.js Shader Graphs Bring Cinema-Grade Particle Physics to the Browser',
-    summary: 'Hardware-accelerated compute shaders allow interactive storytelling experiences to simulate tens of thousands of reactive particles at 60 FPS on mobile.',
+    summary: 'Hardware-accelerated compute shaders allow interactive storytelling experiences to simulate tens of thousands of reactive particles on mobile.',
     category: 'Interactive Canvas',
     url: 'https://threejs.org',
   },

@@ -609,7 +609,7 @@ export class MinimalParticleMatrix {
     }
     if (this.dom.statusText) {
       const statusKey = paused ? 'ep_status_paused' : 'ep_status_live';
-      const fallback = paused ? 'PAUSED · STATIC' : '60 FPS PROCEDURAL';
+      const fallback = paused ? 'PAUSED · STATIC' : 'LIVE';
       this.dom.statusText.setAttribute('data-i18n', statusKey);
       this.dom.statusText.textContent = t(statusKey, fallback);
     }

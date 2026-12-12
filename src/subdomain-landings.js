@@ -78,24 +78,24 @@ export const PLATFORM_LANDINGS = {
     id: 'picta',
     badge: 'ASSISTIVE COMPUTER VISION & PERCEPTUAL SYNTHESIS',
     status: 'PROTOTYPE // LIVE DEPLOYED',
-    uptime: '60 FPS HARDWARE ACCELERATED',
+    uptime: 'HARDWARE ACCELERATED',
     title: 'Picta: Real-Time Perceptual Color Synthesis & Assistive Vision Camera',
-    lead: 'An assistive computer vision camera prototype that empowers people with Color Vision Deficiency—and their loved ones—to see, hear, and share the full emotional warmth of color at 60 FPS.',
+    lead: 'An assistive computer vision camera prototype that empowers people with Color Vision Deficiency—and their loved ones—to see, hear, and share the full emotional warmth of color.',
     metrics: [
       { num: '300M+', label: 'Global CVD Community Served' },
       { num: '6 Modes', label: 'Live Daltonization Shaders' },
-      { num: '60 FPS', label: 'Real-Time WebRTC Video Stream' },
+      { num: 'WebRTC', label: 'Live camera' },
       { num: 'Voice AI', label: 'Spoken Color Identification' }
     ],
     objectiveTitle: 'The Concept · The Technology · The Impact',
     objectiveBody: `
       <p><strong>The Concept:</strong> For 300 million people living with Protanopia, Deuteranopia, or Tritanopia, everyday moments—picking ripe fruit, reading a subway map, or admiring a sunset—can carry quiet frustration. Picta grew from a simple question: <em>can we use browser-native computer vision to let people both see and hear lost color contrast, while letting family members experience the world through their eyes?</em></p>
-      <p><strong>The Technology:</strong> Ingests 60 FPS live video via WebRTC (<code>getUserMedia</code>) and applies real-time mathematical Daltonization matrix convolutions through hardware-accelerated SVG and HTML5 Canvas shaders, paired with weighted Euclidean Delta-E pixel sampling and Web Speech API voice synthesis.</p>
+      <p><strong>The Technology:</strong> Ingests live video via WebRTC (<code>getUserMedia</code>) and applies real-time mathematical Daltonization matrix convolutions through hardware-accelerated SVG and HTML5 Canvas shaders, paired with weighted Euclidean Delta-E pixel sampling and Web Speech API voice synthesis.</p>
       <p><strong>The Impact:</strong> Turns any smartphone or laptop browser into an immediate, voice-guided visual companion—speaking color names aloud with a tap and building shared human empathy between color-blind individuals and their families.</p>
     `,
     architecture: [
       'Mathematical Daltonization Convolution Matrices (Protanopia, Deuteranopia, Tritanopia)',
-      '60 FPS HTML5 WebRTC MediaDevices Stream with Lens & Torch Control',
+      'HTML5 WebRTC MediaDevices Stream with Lens & Torch Control',
       'Canvas 2D Pixel Vector Sampling with Weighted Euclidean Delta-E Matching',
       'Web Speech Synthesis API for Hands-Free Spoken Color Classification',
       'Bi-Directional Empathy Simulation (Lets Caregivers Experience CVD Firsthand)'
@@ -103,7 +103,7 @@ export const PLATFORM_LANDINGS = {
     liveUrl: 'https://picta.novu.works?from=novuworks',
     mirrorUrl: 'https://picta-novuworks.web.app?from=novuworks',
     githubUrl: 'https://github.com/eresfavolosx/Picta',
-    tags: ['Computer Vision', 'WebRTC 60FPS', 'Daltonization Shaders', 'Web Speech Synthesis', 'Human-Centric Accessibility'],
+    tags: ['Computer Vision', 'WebRTC', 'Daltonization Shaders', 'Web Speech Synthesis', 'Human-Centric Accessibility'],
     testBenchType: 'picta'
   },
 
@@ -116,19 +116,19 @@ export const PLATFORM_LANDINGS = {
     lead: 'Coded interactive procedural physics web experiences and prototyped a cross-platform mobile and physical NFC tap experience (Capacitor, Firebase, Vite) assisted by an autonomous coding agent to connect physical objects with digital play.',
     metrics: [
       { num: '< 0.4s', label: 'Contactless Physical-Digital Tap' },
-      { num: '60 FPS', label: 'Procedural Particle & Tilt Physics' },
+      { num: 'Tilt', label: 'Motion controls' },
       { num: 'Capacitor 8', label: 'Cross-Platform Mobile + Vite + Firebase' },
       { num: '.Jules AI', label: 'Autonomous Coding Agent Assisted' }
     ],
     objectiveTitle: 'The Concept · The Technology · The Impact',
     objectiveBody: `
       <p><strong>The Concept:</strong> Digital play shouldn't be trapped behind flat glass. We coded interactive procedural physics web experiences on <code>novu.works</code> and prototyped <strong>Tocaito</strong>—a cross-platform mobile and physical NFC tap experience built to connect physical objects (wristbands, rings, badges, and studio tokens) with tactile digital play.</p>
-      <p><strong>The Technology:</strong> Built on a cross-platform <strong>Capacitor 8, Firebase (Firestore &amp; Hosting), and Vite</strong> architecture interfacing with physical NTAG213/215/216 microchips via the Web NFC API (<code>NDEFReader</code>) and native iOS bridges, paired with 60 FPS procedural spring-physics and 6DoF spatial shaders. Prototyped and iteratively hardened in collaboration with an <strong>autonomous coding agent (<code>.Jules/bolt, palette, sentinel</code>)</strong> and a headless Python Playwright verification suite (<code>verification.py</code>).</p>
+      <p><strong>The Technology:</strong> Built on a cross-platform <strong>Capacitor 8, Firebase (Firestore &amp; Hosting), and Vite</strong> architecture interfacing with physical NTAG213/215/216 microchips via the Web NFC API (<code>NDEFReader</code>) and native iOS bridges, paired with procedural spring-physics and 6DoF spatial shaders. Prototyped and iteratively hardened in collaboration with an <strong>autonomous coding agent (<code>.Jules/bolt, palette, sentinel</code>)</strong> and a headless Python Playwright verification suite (<code>verification.py</code>).</p>
       <p><strong>The Impact:</strong> Connects physical objects with instant digital play in under 0.4 seconds—allowing makers, players, and event hosts to dynamically reprogram what a physical token does over the air in real time.</p>
     `,
     architecture: [
       'Cross-Platform Mobile & Web NFC Stack (Capacitor 8, Firebase Firestore & Hosting, Vite)',
-      'Interactive 60 FPS Procedural Particle Physics, Spring Dynamics & 6DoF Spatial Card Shaders',
+      'Interactive Procedural Particle Physics, Spring Dynamics & 6DoF Spatial Card Shaders',
       'Co-Prototyped with an Autonomous Coding Agent (.Jules/bolt, palette, sentinel) & Python Playwright QA',
       'Direct Browser-to-Silicon Web NFC API (NDEFReader) & Dynamic Over-The-Air Object Routing',
       'Offline-First Service Worker Resilience & High-Contrast Vector QR Fallbacks'
@@ -771,7 +771,7 @@ export function bindSubdomainLandingEvents(projectId, modalEl) {
           telemetry_verification: '100% HUMAN_CENTRIC',
           key_alignments: [
             '20+ frontier model prototypes with tool-calling & structured synthesis',
-            'Interactive WebGL physics, 60fps WebRTC vision & Web NFC hardware',
+            'Interactive WebGL physics, WebRTC vision & Web NFC hardware',
             'Humor, optimism, Stanford d.school fellowship & meaningful civic impact'
           ],
           recommended_action: 'INVITE_TO_CO_CREATE'

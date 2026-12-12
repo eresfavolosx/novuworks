@@ -44,7 +44,7 @@ const CREATIVE_REPO_DESCRIPTIONS = {
   BizPay:
     'Human-centric local payment & instant settlement prototype for independent creators in Puerto Rico—pairing ATH Móvil API handshakes with real-time fee-split mathematics for 1.2s payouts.',
   Picta:
-    'Assistive 60 FPS WebRTC computer vision camera applying mathematical Daltonization shaders, Euclidean Delta-E pixel sampling, and Web Speech synthesis so 300M+ people with color blindness can see and hear color.',
+    'Assistive WebRTC computer vision camera applying mathematical Daltonization shaders, Euclidean Delta-E pixel sampling, and Web Speech synthesis so 300M+ people with color blindness can see and hear color.',
   NFC:
     'Tocaito (NFC Physical-Digital Objects): Cross-platform mobile and physical NFC tap experience (Capacitor, Firebase, Vite) with 0.4s contactless tap simulation and bilingual ES/EN parity.',
   hackeaporunacausa:
@@ -54,7 +54,7 @@ const CREATIVE_REPO_DESCRIPTIONS = {
   FavoBot:
     'Supra Bot Autonomous AI Agent: Constitutional AI guardrails, 100-point rubric self-critique engine, Unix IPC daemon, and Next.js Mission Control telemetry across Telegram & Discord.',
   novuworks:
-    'Procedural Physics Portfolio & Creative Tech Atelier (novu.works): Interactive 60 FPS procedural physics web experiences, Three.js WebGL shaders, 6DoF gyroscope, and live frontier AI & physical-digital prototypes.',
+    'Procedural Physics Portfolio & Creative Tech Atelier (novu.works): Interactive procedural physics web experiences, Three.js WebGL shaders, 6DoF gyroscope, and live frontier AI & physical-digital prototypes.',
   Helpr:
     'Community mentorship coordination prototype built for Hackea por una Causa: pairing curious island youth with volunteer creative technologists.',
   'taller-git':

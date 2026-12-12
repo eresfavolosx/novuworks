@@ -388,9 +388,9 @@ export class IntelFeed {
                 <div class="sla-row">
                   <div class="sla-name">
                     <span class="sla-dot green" aria-hidden="true"></span>
-                    <span>Picta 60 FPS WebRTC Shader Lens</span>
+                    <span>Picta WebRTC Shader Lens</span>
                   </div>
-                  <span class="sla-metric">60 FPS · On-Device</span>
+                  <span class="sla-metric">On-Device</span>
                 </div>
                 <div class="sla-row">
                   <div class="sla-name">

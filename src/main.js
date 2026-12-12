@@ -28,7 +28,7 @@ import { bindDialogLightDismissFallback, copyTextToClipboard } from './utils.js'
 
 class FabianPortfolioApp {
   constructor() {
-    this.currentView = 'core';
+    this.currentView = null;
     this.isTeslaMode = localStorage.getItem('fabian_tesla_mode') === 'true';
     this.canvas3d = null;
     this.minimalParticles = null;
@@ -111,7 +111,7 @@ class FabianPortfolioApp {
 
   init() {
     // 0. Ensure root view dataset is set on body for CSS contextual styling
-    document.body.dataset.view = 'core';
+    document.body.dataset.view = 'projects';
 
     // 0b. Resolve initial role lens & Internationalization before first DOM pass
     try {
@@ -633,7 +633,7 @@ class FabianPortfolioApp {
     this.updateHeaderPersonaPill(lensId);
 
     // Dynamically update downloadable PDF resume URLs tailored to active role lens
-    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=f90c579409';
+    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd';
     const resumeFilename = `Fabian_Velez_Resume_${lensId}_2026.pdf`;
 
     const dlRec = document.getElementById('btn-download-recruiter-pdf');
@@ -1475,12 +1475,7 @@ class FabianPortfolioApp {
   // Recruiter Fast-Track (60s Scorecard) Modal
   // ─────────────────────────────────────────────────────────────
   openRecruiterModal() {
-    if (!this.dom.recruiterModal) return;
-    this.dom.recruiterModal.showModal();
-    audio.confirm();
-    try {
-      logCandidateEvent('recruiter_modal_opened', { lens: this.activeRoleLens });
-    } catch (e) {}
+    window.location.assign('/#experience');
   }
 
   closeRecruiterModal() {
@@ -1677,12 +1672,7 @@ ${variant.proofPoints ? variant.proofPoints.map((p) => `• [${p.metric}] ${p.ti
   // Executive Resume Modal Handlers
   // ─────────────────────────────────────────────────────────────
   openResumeModal() {
-    if (!this.dom.resumeModal) return;
-    this.dom.resumeModal.showModal();
-    audio.confirm();
-    try {
-      logCandidateEvent('resume_modal_opened', { lens: this.activeRoleLens });
-    } catch (e) {}
+    window.location.assign('/#resume');
   }
 
   closeResumeModal() {
@@ -2161,6 +2151,12 @@ EDUCATION & CERTIFICATIONS
   // ─────────────────────────────────────────────────────────────
   switchView(viewName) {
     if (viewName === 'ai-lab') viewName = 'projects';
+    // Recruiter content lives on the lightweight public page.
+    const section = { core: 'top', dossier: 'experience', 'case-studies': 'work' }[viewName];
+    if (typeof section === 'string') {
+      window.location.assign('/#' + section);
+      return;
+    }
     if (this.currentView === viewName) return;
     this.currentView = viewName;
     document.body.dataset.view = viewName;
@@ -2599,6 +2595,7 @@ function bootPortfolioApp() {
 
   setTimeout(() => {
     const viewParam = params.get('view');
+    if (!viewParam && !hash) instance.switchView('projects');
     if (viewParam) {
       instance.switchView(viewParam);
     } else if (hash.startsWith('#view-') || hash.startsWith('#')) {

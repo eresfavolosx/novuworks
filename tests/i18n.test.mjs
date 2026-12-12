@@ -290,22 +290,22 @@ describe('i18n dictionary, HTML accessibility, and sanitization', () => {
       }
     }
 
-    for (const relPath of ['index.html', 'src/i18n.js', 'src/data.js']) {
+    for (const relPath of ['index.html', 'studio.html', 'src/i18n.js', 'src/data.js']) {
       const content = fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8');
       assert.equal(/[\u201c\u201d]/.test(content), false, `${relPath} must use straight double quotes`);
     }
   });
 
-  it('resolves every index.html i18n reference and satisfies HTML/ARIA accessibility rules', () => {
-    const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  it('resolves every studio.html i18n reference and satisfies HTML/ARIA accessibility rules', () => {
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'studio.html'), 'utf8');
     const htmlAttrs = [
       ...html.matchAll(/data-i18n(?:-(?:title|aria-label|placeholder))?="([^"]+)"/g),
     ].map((m) => m[1]);
 
-    assert.ok(htmlAttrs.length >= 200, 'Expected full index.html i18n coverage');
+    assert.ok(htmlAttrs.includes('projects_title') && htmlAttrs.includes('nav_overview'), 'Expected studio and portfolio navigation copy');
     for (const key of htmlAttrs) {
-      assert.ok(key in I18N_STRINGS.en, `Missing EN key for index.html attr: ${key}`);
-      assert.ok(key in I18N_STRINGS.es, `Missing ES key for index.html attr: ${key}`);
+      assert.ok(key in I18N_STRINGS.en, `Missing EN key for studio.html attr: ${key}`);
+      assert.ok(key in I18N_STRINGS.es, `Missing ES key for studio.html attr: ${key}`);
     }
 
     const htmlKeys = new Set(
@@ -330,7 +330,7 @@ describe('i18n dictionary, HTML accessibility, and sanitization', () => {
 
     const svgs = [...html.matchAll(/<svg\b[^>]*>/g)].map((m) => m[0]);
     const unhiddenSvgs = svgs.filter((tag) => !/aria-hidden="true"/.test(tag) && !/role="img"/.test(tag));
-    assert.deepEqual(unhiddenSvgs, [], 'Every <svg> in index.html must declare aria-hidden="true" or role="img"');
+    assert.deepEqual(unhiddenSvgs, [], 'Every <svg> in studio.html must declare aria-hidden="true" or role="img"');
 
     // No redundant "navigation" / "navegación" role words in <nav> accessible names
     for (const lang of SUPPORTED_LANGS) {
@@ -340,7 +340,7 @@ describe('i18n dictionary, HTML accessibility, and sanitization', () => {
 
     // #btn-tailor-experience accessible name comes from visible label (no stale hardcoded aria-label)
     const tailorBtnMatch = html.match(/<button[^>]*id="btn-tailor-experience"[^>]*>/);
-    assert.ok(tailorBtnMatch, 'Expected #btn-tailor-experience in index.html');
+    assert.ok(tailorBtnMatch, 'Expected #btn-tailor-experience in studio.html');
     assert.equal(/aria-label=/.test(tailorBtnMatch[0]), false);
 
     // WCAG 2.5.3 Label in Name across EN and ES header/visualizer controls

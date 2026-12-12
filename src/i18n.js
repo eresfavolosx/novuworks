@@ -619,7 +619,7 @@ export const PROFILE_ES = {
       role: 'Creador y Arquitecto de Visión Computarizada',
       organization: 'Tecnología Creativa Asistiva / Código Abierto',
       period: '2024 – 2025',
-      metrics: 'Daltonización a 60 FPS · 6 Modos Perceptuales · Cuentagotas con Voz',
+      metrics: 'Daltonización · 6 Modos Perceptuales · Cuentagotas con Voz',
       githubUrl: 'https://github.com/eresfavolosx/Picta',
       subdomainUrl: 'https://picta.novu.works?from=novuworks',
       mirrorUrl: 'https://picta-novuworks.web.app?from=novuworks',
@@ -627,12 +627,12 @@ export const PROFILE_ES = {
       concept:
         'Para 300 millones de personas con Deficiencia en la Percepción del Color (Protanopía, Deuteranopía, Tritanopía), momentos cotidianos—elegir fruta madura, leer un mapa o combinar ropa—pueden traer frustración silenciosa. Picta nació de la curiosidad: ¿podemos usar visión computarizada en el navegador para que las personas vean y escuchen el contraste perdido, y que sus seres queridos vean el mundo a través de sus ojos?',
       technology:
-        'Procesa video en vivo a 60 FPS vía WebRTC (getUserMedia) y aplica convoluciones matriciales de Daltonización en tiempo real mediante shaders acelerados por hardware en SVG y HTML5 Canvas, junto con clasificación perceptual Delta-E y síntesis de voz Web Speech API.',
+        'Procesa video en vivo vía WebRTC (getUserMedia) y aplica convoluciones matriciales de Daltonización en tiempo real mediante shaders acelerados por hardware en SVG y HTML5 Canvas, junto con clasificación perceptual Delta-E y síntesis de voz Web Speech API.',
       impact:
         'Convierte cualquier teléfono o computadora en un compañero visual empático e inmediato—pronunciando en voz alta el nombre exacto de cada color al tocar la pantalla y fomentando la empatía familiar.',
       summary:
-        'El Concepto: Invita a las personas con daltonismo—y a sus familias—a ver, escuchar y compartir la calidez emocional del color en tiempo real. La Tecnología: Flujo de cámara WebRTC a 60 FPS, matrices de Daltonización, muestreo Delta-E y síntesis de voz Web Speech. El Impacto: Transforma cualquier navegador en un lente asistivo guiado por voz para más de 300M de personas.',
-      tags: ['Visión Computarizada', 'WebRTC 60FPS', 'Shaders de Daltonización', 'Síntesis de Voz', 'Accesibilidad Humana']
+        'El Concepto: Invita a las personas con daltonismo—y a sus familias—a ver, escuchar y compartir la calidez emocional del color en tiempo real. La Tecnología: Flujo de cámara WebRTC, matrices de Daltonización, muestreo Delta-E y síntesis de voz Web Speech. El Impacto: Transforma cualquier navegador en un lente asistivo guiado por voz para más de 300M de personas.',
+      tags: ['Visión Computarizada', 'WebRTC', 'Shaders de Daltonización', 'Síntesis de Voz', 'Accesibilidad Humana']
     },
     {
       id: 'nfc-platform',
@@ -847,7 +847,7 @@ export const PROFILE_ES = {
     {
       category: 'Experiencias Interactivas y Lienzo',
       skills: [
-        'Shaders Three.js WebGL y Física a 60 FPS',
+        'Shaders Three.js WebGL y Física',
         'Visión Computarizada WebRTC y Daltonización',
         'Puentes de Hardware Web NFC y Giroscopio 6DoF',
         'Síntesis de Voz Web Speech y Audio Táctil',
@@ -884,7 +884,7 @@ export const I18N_STRINGS = {
     intro_card_all_sub: 'Synthesis of Storytelling, Design & Code',
     intro_card_design_badge: 'HUMAN-CENTRIC DESIGN',
     intro_card_design_title: 'Design & Sensory Craft',
-    intro_card_design_sub: '60 FPS Shaders, Tactile UI & Accessibility',
+    intro_card_design_sub: 'Shaders, Tactile UI & Accessibility',
     intro_card_marketing_badge: 'NARRATIVE & SYNTHESIS',
     intro_card_marketing_title: 'Interactive Storytelling',
     intro_card_marketing_sub: '40M+ sessions, SQL and Python in Databricks',
@@ -908,12 +908,12 @@ export const I18N_STRINGS = {
     sig_replay_title: 'Replay calligraphic signature animation',
     sig_status_replaying: 'Replaying handwritten signature of Fabián Vélez Vicente.',
     sig_status_verified: 'Verified executive signature of Fabián Vélez Vicente displayed.',
-    nav_overview: 'Overview',
-    nav_cases: 'Case Studies',
+    nav_overview: 'Portfolio',
+    nav_cases: 'Selected work',
     nav_projects: 'Live Prototypes',
     nav_ai_lab: 'Live Prototypes',
     nav_planner: 'System Scoper',
-    nav_dossier: 'Dossier',
+    nav_dossier: 'Experience',
     nav_intel: 'Lab Notes',
     dock_nav_projects: 'Prototypes',
     dock_nav_ai: 'Prototypes',
@@ -968,9 +968,9 @@ export const I18N_STRINGS = {
     btn_lets_chat: 'Contact me',
 
     // Shipped Systems & Subdomains Showcase
-    projects_kicker: 'WORKING PROTOTYPES, ASSISTIVE VISION & PHYSICAL-DIGITAL EXPERIMENTS',
-    projects_title: 'Interactive Prototypes & Live Subdomains',
-    projects_sub: 'Every experiment is built around a human question—combining frontier model orchestration, real-time computer vision, Web NFC hardware, and procedural physics on live *.novu.works subdomains.',
+    projects_kicker: 'NOVU WORKS',
+    projects_title: 'Interactive projects',
+    projects_sub: 'Explore tools I built for job seekers, small businesses and community groups.',
     featured_subdomains_kicker: 'CONCEPT · TECHNOLOGY · HUMAN IMPACT',
     featured_subdomains_title: 'Interactive Prototypes on Live Subdomains',
     featured_subdomains_sub: 'Working creative technology experiments engineered by Fabián—each structured around The Concept, The Technology, and The Impact.',
@@ -1067,7 +1067,7 @@ export const I18N_STRINGS = {
     rec_grade: 'Concept → Prototype',
     rec_checklist_title: 'Selected work and recognition',
     rec_check_1: '<strong>Frontier Model Prototyping:</strong> Shipped 20+ autonomous Claude, OpenAI, and Gemini tool-calling workflows and interactive web builders.',
-    rec_check_2: '<strong>Expressive Interactive Canvas:</strong> Custom Three.js WebGL shaders, 60 FPS procedural particle physics, WebRTC computer vision, and Web NFC hardware bridges.',
+    rec_check_2: '<strong>Expressive Interactive Canvas:</strong> Custom Three.js WebGL shaders, procedural particle physics, WebRTC computer vision, and Web NFC hardware bridges.',
     rec_check_3: '<strong>Red Ventures (edX)</strong> — Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
     rec_check_4: '<strong>Physical-to-Digital Execution:</strong> Sourced 150+ devices and satellite WAN in &lt;30 days to build 3 community digital libraries in Loíza for 1,000+ residents.',
     rec_check_5: '<strong>Humor, Optimism & Storytelling:</strong> Red Ventures "Most Likely to say Awesome" winner, Stanford University Innovation Fellow, and 1st Place Microsoft Include-a-thon winner.',
@@ -1109,7 +1109,7 @@ export const I18N_STRINGS = {
     survey_opt_3_desc: 'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
     survey_opt_4_title: 'Technical PM, Cloud & Full-Stack Systems',
     survey_opt_4_badge: 'TPM & Full-Stack',
-    survey_opt_4_desc: '30+ cross-functional engineering sprints, 110+ full-stack & cloud platforms, 60 FPS WebRTC/WebGL, and Web NFC hardware bridges.',
+    survey_opt_4_desc: '30+ cross-functional engineering sprints, 110+ full-stack & cloud platforms, WebRTC/WebGL, and Web NFC hardware bridges.',
     survey_btn_skip: '🚀 Explore All-Round Executive & Maker Portfolio (Default)',
 
     // Mobile Dock
@@ -1201,7 +1201,7 @@ export const I18N_STRINGS = {
 
     // NovuWorks Quantum Particle Matrix
     ep_kicker: 'CREATIVE COMPUTING & GRAPHICS ENGINEERING',
-    ep_status_live: '60 FPS PROCEDURAL',
+    ep_status_live: 'LIVE',
     ep_status_paused: 'PAUSED · STATIC',
     ep_title: 'NovuWorks Quantum Particle Matrix',
     ep_desc: 'Minimalist procedural particle constellation inspired by the NovuWorks emblem. Hover, tap, or warp the particle field to experience real-time spring physics, harmonic wave drift, and dynamic filament connections.',
@@ -1300,7 +1300,7 @@ export const I18N_STRINGS = {
     rec_copy_title: 'Copy ATS pre-formatted sourcing notes',
     coqui_kicker_title: 'Hecho en Puerto Rico (Click for Coquí chime)',
     colophon_title: 'Sol de Jayuya · Click for Coquí chime',
-    dossier_proj_sub: 'Agentic LLM orchestration, 60 FPS WebRTC Daltonization, human-centric financial clarity, and tactile Web NFC hardware.',
+    dossier_proj_sub: 'Agentic LLM orchestration, WebRTC Daltonization, human-centric financial clarity, and tactile Web NFC hardware.',
     dossier_particle_btn: '✦ NovuWorks Particle Matrix',
     dossier_particle_title: 'Inspect Interactive NovuWorks Particle Matrix & 3D Visualizer',
 
@@ -1413,7 +1413,7 @@ export const I18N_STRINGS = {
     intro_card_all_sub: 'Síntesis de Narrativa, Diseño y Código',
     intro_card_design_badge: 'DISEÑO HUMANO',
     intro_card_design_title: 'Diseño y Artesanía Sensorial',
-    intro_card_design_sub: 'Shaders 60 FPS, UI Táctil y Accesibilidad',
+    intro_card_design_sub: 'Shaders, UI Táctil y Accesibilidad',
     intro_card_marketing_badge: 'NARRATIVA Y SÍNTESIS',
     intro_card_marketing_title: 'Narrativa Interactiva',
     intro_card_marketing_sub: 'Más de 40 millones de sesiones, SQL y Python en Databricks',
@@ -1437,12 +1437,12 @@ export const I18N_STRINGS = {
     sig_replay_title: 'Repetir animación caligráfica de la firma',
     sig_status_replaying: 'Repitiendo la firma manuscrita de Fabián Vélez Vicente.',
     sig_status_verified: 'Firma ejecutiva verificada de Fabián Vélez Vicente mostrada.',
-    nav_overview: 'Resumen',
-    nav_cases: 'Casos de Estudio',
+    nav_overview: 'Portafolio',
+    nav_cases: 'Proyectos destacados',
     nav_projects: 'Prototipos en Vivo',
     nav_ai_lab: 'Prototipos en Vivo',
     nav_planner: 'Arquitectura',
-    nav_dossier: 'Expediente',
+    nav_dossier: 'Experiencia',
     nav_intel: 'Notas de Lab',
     dock_nav_projects: 'Prototipos',
     dock_nav_ai: 'Prototipos',
@@ -1497,9 +1497,9 @@ export const I18N_STRINGS = {
     btn_lets_chat: 'Contáctame',
 
     // Shipped Systems & Subdomains Showcase
-    projects_kicker: 'PROTOTIPOS FUNCIONALES, VISIÓN ASISTIVA Y EXPERIMENTOS FÍSICO-DIGITALES',
-    projects_title: 'Prototipos Interactivos y Subdominios en Vivo',
-    projects_sub: 'Cada experimento nace de una pregunta humana—combinando orquestación de modelos de frontera, visión computarizada en tiempo real, hardware Web NFC y física procedural en subdominios *.novu.works.',
+    projects_kicker: 'NOVU WORKS',
+    projects_title: 'Proyectos interactivos',
+    projects_sub: 'Explora herramientas que desarrollé para quienes buscan empleo, pequeños negocios y organizaciones comunitarias.',
     featured_subdomains_kicker: 'EL CONCEPTO · LA TECNOLOGÍA · EL IMPACTO HUMANO',
     featured_subdomains_title: 'Prototipos Interactivos en Subdominios en Vivo',
     featured_subdomains_sub: 'Experimentos de tecnología creativa desarrollados por Fabián—estructurados en torno a El Concepto, La Tecnología y El Impacto.',
@@ -1596,7 +1596,7 @@ export const I18N_STRINGS = {
     rec_grade: 'Concepto → Prototipo',
     rec_checklist_title: 'Proyectos y reconocimientos',
     rec_check_1: '<strong>Prototipado con Modelos de Frontera:</strong> Más de 20 flujos autónomos con Claude, OpenAI y Gemini usando tool-calling y constructores web interactivos.',
-    rec_check_2: '<strong>Lienzo Interactivo Expresivo:</strong> Shaders Three.js WebGL, física de partículas a 60 FPS, visión computarizada WebRTC y puentes de hardware Web NFC.',
+    rec_check_2: '<strong>Lienzo Interactivo Expresivo:</strong> Shaders Three.js WebGL, física de partículas, visión computarizada WebRTC y puentes de hardware Web NFC.',
     rec_check_3: '<strong>Red Ventures (edX)</strong> — Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
     rec_check_4: '<strong>Ejecución Físico-Digital:</strong> Adquirió 150+ equipos e internet satelital en &lt;30 días para construir 3 bibliotecas digitales comunitarias en Loíza para 1,000+ residentes.',
     rec_check_5: '<strong>Humor, Optimismo y Narrativa:</strong> Ganador del premio "Most Likely to say Awesome" en Red Ventures, Stanford University Innovation Fellow y 1er Lugar en Microsoft Include-a-thon.',
@@ -1638,7 +1638,7 @@ export const I18N_STRINGS = {
     survey_opt_3_desc: 'Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.',
     survey_opt_4_title: 'Diseño Humano y Programación Creativa',
     survey_opt_4_badge: 'Diseño y WebGL',
-    survey_opt_4_desc: 'Shaders Three.js WebGL, visión Daltonizada WebRTC a 60 FPS, objetos Web NFC y accesibilidad universal WCAG AAA.',
+    survey_opt_4_desc: 'Shaders Three.js WebGL, visión Daltonizada WebRTC, objetos Web NFC y accesibilidad universal WCAG AAA.',
     survey_btn_skip: 'Omitir · Explorar Perfil Completo de Tecnólogo Creativo',
 
     // Mobile Dock
@@ -1730,7 +1730,7 @@ export const I18N_STRINGS = {
 
     // NovuWorks Quantum Particle Matrix
     ep_kicker: 'CÓMPUTO CREATIVO E INGENIERÍA GRÁFICA',
-    ep_status_live: 'PROCEDURAL 60 FPS',
+    ep_status_live: 'EN VIVO',
     ep_status_paused: 'PAUSADO · ESTÁTICO',
     ep_title: 'Matriz Cuántica de Partículas NovuWorks',
     ep_desc: 'Constelación procedural minimalista inspirada en el emblema de NovuWorks. Desliza, toca o emite un pulso en el campo de partículas para explorar física de resortes en tiempo real, deriva armónica y filamentos dinámicos.',
@@ -1829,7 +1829,7 @@ export const I18N_STRINGS = {
     rec_copy_title: 'Copiar notas ATS formateadas',
     coqui_kicker_title: 'Hecho en Puerto Rico (Clic para escuchar el coquí)',
     colophon_title: 'Sol de Jayuya · Clic para escuchar el coquí',
-    dossier_proj_sub: 'Orquestación agéntica de LLMs, daltonización WebRTC a 60 FPS, claridad financiera centrada en las personas y hardware táctil Web NFC.',
+    dossier_proj_sub: 'Orquestación agéntica de LLMs, daltonización WebRTC, claridad financiera centrada en las personas y hardware táctil Web NFC.',
     dossier_particle_btn: '✦ Matriz de Partículas NovuWorks',
     dossier_particle_title: 'Explorar la matriz interactiva de partículas NovuWorks y el visualizador 3D',
 
