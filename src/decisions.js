@@ -65,14 +65,23 @@ function drawSignature() {
   const svg = byId('signature');
   svg.setAttribute('viewBox', '-96 0 632 390');
   const lines = [];
+  const pulses = [];
   for (let i = 0; i < 42; i++) {
     const x = i / 41;
     const d = `M-90 ${292 - x*174} C40 ${390 - x*380} 98 ${-112 + x*517} 222 188 S388 ${391 - x*490} 552 ${100 + x*218}`;
     const line = path(d, i % 6 === 0 ? '#ff6580' : '#93c7ff', i % 6 === 0 ? 1.9 : .85);
     line.setAttribute('opacity', i % 6 === 0 ? '.95' : '.58');
     lines.push(line);
+    // Reuse a few curves so the moving highlights stay on the threads at any size.
+    if (i % 12 === 0) {
+      const pulse = path(d, '#ffafbc', 3);
+      pulse.setAttribute('pathLength', '100');
+      pulse.setAttribute('class', 'pulse');
+      pulse.style.setProperty('--delay', (i / 12 * 90) + 'ms');
+      pulses.push(pulse);
+    }
   }
-  svg.replaceChildren(...lines);
+  svg.replaceChildren(...lines, ...pulses);
 }
 
 function update() {

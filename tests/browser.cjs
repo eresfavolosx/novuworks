@@ -337,3 +337,22 @@ test('optional résumé survey selects all 36 files, then reveals the matching c
   await page.goto(origin + '/index.html?resume=1');
   await page.locator('#chooser').waitFor();
 });
+
+test('header motion is finite, optional and keeps the résumé button in place', async t => {
+  const page = await localPage(t, 'dist');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('https://demo.test/index.html');
+  const header = page.locator('.intro');
+  const before = await page.locator('.download').boundingBox();
+  assert.equal(await page.locator('#name').innerText(), 'Fabián Vélez Vicente.');
+  assert.equal(await header.locator('.pulse').count(), 4);
+  assert.equal(await header.locator('#signature').evaluate(el => getComputedStyle(el).animationName), 'spread');
+  assert.ok(await header.evaluate(el => el.getAnimations({ subtree: true })
+    .every(a => a.effect.getComputedTiming().endTime < 2500)));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await header.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.deepEqual(await page.locator('.download').boundingBox(), before);
+  await page.locator('.download').press('Enter');
+  await page.locator('#chooser-title').waitFor();
+});
