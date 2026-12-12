@@ -52,9 +52,18 @@ html:has(#resume-dialog[open]) { overflow:hidden }
 #postcard svg { width:100%; height:auto; display:block; background:#ffe9d4 }
 #postcard .origin { font:650 .76rem ui-monospace,monospace; text-transform:uppercase; letter-spacing:.13em; color:#3e6184 }
 #thanks { font:italic 2rem/1.12 Georgia,serif; letter-spacing:-.03em; margin:.85rem 0 }
-#prompt { margin:1rem 0; padding-left:.85rem; border-left:3px solid #ee5470; line-height:1.35; font-weight:700; font-size:1.17rem; text-wrap:pretty }
+#prompt { margin:.85rem 0 0; padding-left:.85rem; border-left:3px solid #ee5470; line-height:1.35; font-weight:700; font-size:1.07rem; text-wrap:pretty }
 .signature { font:italic 1.72rem/1.2 Georgia,serif; color:#184777; margin:.85rem 0 }
-.options { border-top:1px dashed #93aac3; padding-top:.4rem }
+.signoff { display:flex; justify-content:space-between; align-items:center; gap:.4rem }
+.options { gap:.55rem; margin-bottom:.5rem }
+#resume-dialog #postcard .options a {
+  flex:1 0 auto; border-radius:.5rem; border:1px solid #174576; padding:.5rem;
+  justify-content:center; font-weight:650; text-decoration:none;
+}
+#resume-dialog #postcard #example { background:#123561; color:white }
+#resume-dialog #postcard .options a:hover { text-decoration:underline }
+#resume-dialog #postcard a:focus-visible { outline:3px solid #b51a48; outline-offset:2px }
+.retry { border-top:1px dashed #93aac3 }
 #resume-dialog #postcard a,#resume-dialog #choose-again { color:#154c8a }
 #resume-dialog .retry a,#resume-dialog #choose-again { font-weight:500; font-size:.85rem; min-height:44px; text-decoration:underline; text-underline-offset:.25em }
 @media (max-width:420px) {

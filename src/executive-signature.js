@@ -64,7 +64,7 @@ function announceSignatureStatus(card, message) {
 
 export function renderExecutiveSignatureBlock() {
   const kicker = escapeHtml(t('sig_kicker', 'EXECUTIVE VERIFIED SIGN-OFF'));
-  const geo = escapeHtml(t('sig_geo', 'SAN JUAN, PR'));
+  const geo = escapeHtml(t('sig_geo', 'TRUJILLO ALTO, PR'));
   const title = escapeHtml(t('sig_title', 'Creative Technologist · Computer Engineering (4.0 GPA)'));
   const credStanford = escapeHtml(t('sig_cred_stanford', 'Stanford Innovation Fellow'));
   const credAlum = escapeHtml(t('sig_cred_alum', 'Money Group & Red Ventures Alum'));

@@ -41,11 +41,16 @@ export function initChooser() {
   skip.href = general.href;
   skip.download = general.download;
 
+  function focusLabel(role, sector) {
+    const lang = Number(isSpanish());
+    return [role && roles[role][lang], sector && sectors[sector][lang]].filter(Boolean).join(' · ');
+  }
+
   function select() {
     const role = Number(form.elements.roles.value);
     const sector = Number(form.elements.sectors.value);
     const lang = Number(isSpanish());
-    const title = [role && roles[role][lang], sector && sectors[sector][lang]].filter(Boolean).join(' · ');
+    const title = focusLabel(role, sector);
     id('match').textContent = title || (lang ? 'Résumé general' : 'General résumé');
     save.href = title ? '/assets/resumes/tailored/' + role + '-' + sector + '.pdf' : general.href;
     save.download = title ? 'Fabian_Velez_Vicente_' + [role && roles[role][0], sector && sectors[sector][0]].filter(Boolean).join('_').replace(/[^A-Za-z]+/g, '_') + '.pdf' : general.download;
@@ -71,15 +76,10 @@ export function initChooser() {
   }
 
   function thank(link, role, sector) {
-    const es = isSpanish();
-    const lang = Number(es);
-    const { story, question } = postcard(role, sector, es);
-    id('personal').textContent = story;
-    id('prompt').textContent = question;
-    const subject = [es ? 'Coordinemos una llamada' : 'Scheduling a conversation', role && roles[role][lang], sector && sectors[sector][lang]].filter(Boolean).join(' · ');
-    const body = es ? 'Hola Fabián,\n\nVi tu portafolio y me gustaría coordinar una llamada. ¿Qué disponibilidad tienes esta semana?\n\n' :
-      'Hi Fabián,\n\nI saw your portfolio and would like to schedule a conversation. What times work for you this week?\n\n';
-    id('schedule').href = 'mailto:fabianvvicente1@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const note = postcard(role, sector, isSpanish(), focusLabel(role, sector));
+    id('personal').textContent = note.story;
+    id('example').href = note.example;
+    id('schedule').href = note.schedule;
     id('retry-pdf').href = link.href;
     id('retry-pdf').download = link.download;
     // The browser owns the transfer. The card acknowledges the visit, not a successful save.

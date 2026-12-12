@@ -358,7 +358,7 @@ export class ArchitecturePlanner {
             <span>Prototype This Architecture with Fabian</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <span class="guarantee-note">8+ years · 80+ founders mentored · San Juan, PR &amp; Remote</span>
+          <span class="guarantee-note">8+ years · 80+ founders mentored · Trujillo Alto, PR &amp; Remote</span>
         </div>
 
         <div class="sr-only" id="planner-live-status" role="status" aria-live="polite" aria-atomic="true"></div>

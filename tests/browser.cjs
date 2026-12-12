@@ -210,6 +210,7 @@ test('the portfolio and résumé match the reviewed LinkedIn roles and dates', a
   const { checkResume, validateHistory, validateClaims } = require('../scripts/check-profile.cjs');
   const page = await localPage(t, 'dist');
   await page.goto('https://demo.test/index.html?lang=en');
+  assert.match(await page.locator('.meta').first().innerText(), /Trujillo Alto, Puerto Rico/);
   const entries = await page.locator('#experience .role p').evaluateAll(roles => roles.map(role => [
     role.parentElement.querySelector('h3').textContent + ' · ' + role.textContent,
     role.nextElementSibling.textContent,
@@ -314,7 +315,11 @@ test('optional résumé survey selects all 36 files, then reveals the matching c
   await page.locator('label[for=sectors2]').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#save-pdf').click()]);
   assert.ok(fs.readFileSync(await download.path()).equals(fs.readFileSync('dist/assets/resumes/tailored/4-2.pdf')));
-  assert.match(await page.locator('#prompt').innerText(), /ten students/);
+  assert.match(await page.locator('#personal').innerText(), /edX Degree Hub.*Jira/);
+  assert.match(await page.locator('#prompt').innerText(), /quick call/);
+  const example = new URL(await page.locator('#example').getAttribute('href'));
+  assert.equal(example.searchParams.get('subject'), 'About your project · Product · Education');
+  assert.match(example.searchParams.get('body'), /edX Degree Hub/);
   assert.match(decodeURIComponent(await page.locator('#schedule').getAttribute('href')), /Product · Education/);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'thanks');
   await page.keyboard.press('Escape');
@@ -326,7 +331,8 @@ test('optional résumé survey selects all 36 files, then reveals the matching c
   await page.locator('label[for=roles5]').click();
   const [general] = await Promise.all([page.waitForEvent('download'), page.locator('#skip-survey').click()]);
   assert.equal(general.suggestedFilename(), 'Fabian_Velez_Vicente_Resume.pdf');
-  assert.match(await page.locator('#prompt').innerText(), /problema/);
+  assert.match(await page.locator('#prompt').innerText(), /proyecto.*llamada breve/);
+  assert.equal(new URL(await page.locator('#example').getAttribute('href')).searchParams.get('subject'), 'Sobre tu proyecto');
   await page.locator('#dismiss').click();
   await page.goto(origin + '/index.html?resume=1');
   await page.locator('#chooser').waitFor();

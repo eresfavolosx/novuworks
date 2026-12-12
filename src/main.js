@@ -633,7 +633,7 @@ class FabianPortfolioApp {
     this.updateHeaderPersonaPill(lensId);
 
     // Dynamically update downloadable PDF resume URLs tailored to active role lens
-    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952';
+    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=ea0ffbf4b6';
     const resumeFilename = `Fabian_Velez_Resume_${lensId}_2026.pdf`;
 
     const dlRec = document.getElementById('btn-download-recruiter-pdf');
@@ -1529,7 +1529,7 @@ class FabianPortfolioApp {
     const variant = PROFILE.roleVariants[this.activeRoleLens] || PROFILE.roleVariants.master;
     const text = `CANDIDATE: Fabián Vélez Vicente
 TARGET ROLE: ${variant.headline}
-LOCATION: San Juan, PR (US Remote / Worldwide)
+LOCATION: Trujillo Alto, PR (US Remote / Worldwide)
 WORK AUTHORIZATION: US Citizen (Born in Puerto Rico · No Visa Sponsorship Required)
 PHONE: +1 (347) 815-8054
 EMAIL: fabianvvicente1@gmail.com

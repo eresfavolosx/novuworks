@@ -58,7 +58,7 @@ export const PROFILE_ES = {
   role: 'Tecnólogo Creativo y Líder de Sistemas de IA de Frontera',
   level: 'Creador y Líder ICS4',
   tenure: '8+ Años (Modelos de Frontera, Experiencias Interactivas y Diseño Centrado en el Ser Humano)',
-  location: 'San Juan, PR (Remoto en EE.UU. / Global)',
+  location: 'Trujillo Alto, PR (Remoto en EE.UU. / Global)',
   workAuthorization: 'Ciudadano de EE.UU. (Nacido en Puerto Rico · No Requiere Patrocinio de Visa)',
   summary:
     'Tecnólogo creativo híbrido, diseñador narrativo y creador práctico de sistemas con más de 8 años de experiencia transformando preguntas humanas abiertas en prototipos generativos funcionales, experiencias interactivas y herramientas expresivas impulsadas por modelos de frontera. Combina un promedio de 4.0 GPA en Ingeniería de Computadoras y una beca Stanford University Innovation Fellowship con dominio profundo en orquestación multi-modelo, tool-calling, física WebGL en tiempo real y síntesis conductual a gran escala.',
@@ -895,11 +895,11 @@ export const I18N_STRINGS = {
     btn_replay_intro: '🎬 Replay Intro & Sign-Off',
     sig_replay_btn: 'Replay Signature',
     sig_verified_stamp: 'VERIFIED CREATIVE SIGN-OFF',
-    intro_auth_stamp: 'SAN JUAN, PUERTO RICO · US CITIZEN',
+    intro_auth_stamp: 'TRUJILLO ALTO, PUERTO RICO · US CITIZEN',
     intro_dialog_label: 'Fabián Vélez Vicente Executive Intro and Sign-Off',
     intro_enter_aria: 'Enter Experience · Novu Works Portfolio',
     sig_kicker: 'EXECUTIVE VERIFIED SIGN-OFF',
-    sig_geo: 'SAN JUAN, PR',
+    sig_geo: 'TRUJILLO ALTO, PR',
     sig_title: 'Creative Technologist · Computer Engineering (4.0 GPA)',
     sig_cred_stanford: 'Stanford Innovation Fellow',
     sig_cred_alum: 'Money Group & Red Ventures Alum',
@@ -939,7 +939,7 @@ export const I18N_STRINGS = {
     hero_kicker_degree: 'COMPUTER ENGINEERING (4.0 GPA)',
     hero_kicker_fellow: 'STANFORD INNOVATION FELLOW',
     hero_kicker_auth: 'US work authorization · No sponsorship required',
-    hero_kicker_pr: 'SAN JUAN, PUERTO RICO',
+    hero_kicker_pr: 'TRUJILLO ALTO, PUERTO RICO',
 
     // The Hybrid Trifecta Banner
     hybrid_badge_title: 'WHERE FRONTIER INTELLIGENCE, PRODUCT STRATEGY & HUMAN DESIGN CONVERGE',
@@ -1054,7 +1054,7 @@ export const I18N_STRINGS = {
     btn_export_resume: 'Export Maker Resume & Composite Card',
     btn_schedule_chat: 'Schedule a Creative Jam',
     colophon_tag: 'HECHO CON ORGULLO EN PUERTO RICO 🇵🇷',
-    colophon_desc: 'Crafted in San Juan, Puerto Rico · Building human-centric frontier AI prototypes and interactive experiences from Puerto Rico for the world.',
+    colophon_desc: 'Crafted in Trujillo Alto, Puerto Rico · Building human-centric frontier AI prototypes and interactive experiences from Puerto Rico for the world.',
 
     // Recruiter Modal
     rec_kicker: 'FABIÁN VÉLEZ VICENTE',
@@ -1231,11 +1231,11 @@ export const I18N_STRINGS = {
     // Spatial Immersion & Geodesic Telemetry HUD
     spatial_gyro_readout: 'Spatial {roll}° / {pitch}°',
     spatial_gyro_aria: 'Spatial orientation: roll {roll} degrees, pitch {pitch} degrees',
-    spatial_gps_local: 'San Juan Local HQ',
-    spatial_gps_local_aria: 'San Juan Local HQ, Puerto Rico',
-    spatial_gps_distance: '{miles} mi to San Juan HQ ({bearing}° {cardinal})',
+    spatial_gps_local: 'San Juan',
+    spatial_gps_local_aria: 'San Juan, Puerto Rico',
+    spatial_gps_distance: '{miles} mi to San Juan ({bearing}° {cardinal})',
     spatial_gps_tooltip: 'Great-Circle Distance: {miles} miles ({km} km) · Heading: {bearing}° {cardinal} · Theoretical Fiber Transit: ~{latency}ms. Click to recalculate via GPS.',
-    spatial_gps_aria: '{miles} miles ({km} kilometers) to San Juan HQ, heading {bearing} degrees {cardinal}, theoretical fiber transit {latency} milliseconds',
+    spatial_gps_aria: '{miles} miles ({km} kilometers) to San Juan, heading {bearing} degrees {cardinal}, theoretical fiber transit {latency} milliseconds',
 
     // Document, Landmarks, Header & Modal Accessibility
     page_title: 'Fabián Vélez Vicente — Creative Technologist, AI Product Leader & Systems Architect',
@@ -1424,11 +1424,11 @@ export const I18N_STRINGS = {
     btn_replay_intro: '🎬 Repetir Introducción y Firma',
     sig_replay_btn: 'Repetir Firma',
     sig_verified_stamp: 'FIRMA CREATIVA VERIFICADA',
-    intro_auth_stamp: 'SAN JUAN, PUERTO RICO · CIUDADANO DE EE. UU.',
+    intro_auth_stamp: 'TRUJILLO ALTO, PUERTO RICO · CIUDADANO DE EE. UU.',
     intro_dialog_label: 'Introducción Ejecutiva y Firma de Fabián Vélez Vicente',
     intro_enter_aria: 'Entrar a la Experiencia · Portafolio Novu Works',
     sig_kicker: 'FIRMA EJECUTIVA VERIFICADA',
-    sig_geo: 'SAN JUAN, PR',
+    sig_geo: 'TRUJILLO ALTO, PR',
     sig_title: 'Tecnólogo Creativo · Ingeniería de Computadoras (4.0 GPA)',
     sig_cred_stanford: 'Becario de Innovación Stanford',
     sig_cred_alum: 'Exalumno de Money Group y Red Ventures',
@@ -1468,7 +1468,7 @@ export const I18N_STRINGS = {
     hero_kicker_degree: 'INGENIERÍA EN COMPUTADORAS (4.0 GPA)',
     hero_kicker_fellow: 'BECARIO STANFORD INNOVATION',
     hero_kicker_auth: 'Autorizado para trabajar en EE. UU. sin patrocinio',
-    hero_kicker_pr: 'SAN JUAN, PUERTO RICO',
+    hero_kicker_pr: 'TRUJILLO ALTO, PUERTO RICO',
 
     // The Hybrid Trifecta Banner
     hybrid_badge_title: 'DONDE LA INTELIGENCIA DE FRONTERA SE ENCUENTRA CON EL MUNDO HUMANO',
@@ -1583,7 +1583,7 @@ export const I18N_STRINGS = {
     btn_export_resume: 'Exportar Hoja de Vida y Tarjeta Compuesta',
     btn_schedule_chat: 'Agendar Sesión de Co-Creación',
     colophon_tag: 'HECHO CON ORGULLO EN PUERTO RICO 🇵🇷',
-    colophon_desc: 'Creado en San Juan, Puerto Rico · Construyendo prototipos de IA de frontera y experiencias interactivas centradas en el ser humano desde Puerto Rico para el mundo.',
+    colophon_desc: 'Creado en Trujillo Alto, Puerto Rico · Construyendo prototipos de IA de frontera y experiencias interactivas centradas en el ser humano desde Puerto Rico para el mundo.',
 
     // Recruiter Modal
     rec_kicker: 'FABIÁN VÉLEZ VICENTE',
@@ -1760,11 +1760,11 @@ export const I18N_STRINGS = {
     // Spatial Immersion & Geodesic Telemetry HUD
     spatial_gyro_readout: 'Espacial {roll}° / {pitch}°',
     spatial_gyro_aria: 'Orientación espacial: alabeo {roll} grados, cabeceo {pitch} grados',
-    spatial_gps_local: 'Sede Local San Juan',
-    spatial_gps_local_aria: 'Sede Local San Juan, Puerto Rico',
-    spatial_gps_distance: '{miles} mi a San Juan HQ ({bearing}° {cardinal})',
+    spatial_gps_local: 'San Juan',
+    spatial_gps_local_aria: 'San Juan, Puerto Rico',
+    spatial_gps_distance: '{miles} mi a San Juan ({bearing}° {cardinal})',
     spatial_gps_tooltip: 'Distancia Ortodrómica: {miles} millas ({km} km) · Rumbo: {bearing}° {cardinal} · Tránsito Teórico en Fibra: ~{latency}ms. Clic para recalcular con GPS.',
-    spatial_gps_aria: '{miles} millas ({km} kilómetros) hasta San Juan HQ, rumbo {bearing} grados {cardinal}, tránsito teórico en fibra {latency} milisegundos',
+    spatial_gps_aria: '{miles} millas ({km} kilómetros) hasta San Juan, rumbo {bearing} grados {cardinal}, tránsito teórico en fibra {latency} milisegundos',
 
     // Document, Landmarks, Header & Modal Accessibility
     page_title: 'Fabián Vélez Vicente — Tecnólogo Creativo, Líder de Producto IA y Arquitecto de Sistemas',

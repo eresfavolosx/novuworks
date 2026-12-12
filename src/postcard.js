@@ -1,125 +1,96 @@
-const questions=[
-  'What’s the first problem you’d want me to take off your team’s plate?',
-  'If I sat in on your next project handoff, where would I see the team lose time?',
-  'Which number would you want me to double-check before your next big decision?',
-  'Which campaign looks good in the dashboard but leaves your sales team unconvinced?',
-  'At what step do people leave, and what do we still need to learn about why?',
-  'Which part of a report would you trust AI to draft, and which number would you always want to verify?'
-];
-const sectorQuestions=[
-  questions[0],
-  'Which campaign decision takes the longest to get through review?',
-  'Where do prospective students get stuck between exploring a program and applying?',
-  'What do new customers try to do first, and where do they need help?',
-  'What’s the hardest part of getting a client brief all the way to launch?',
-  'Who still has trouble accessing your program, even after signing up?'
-];
-const stories=[
-  'Here’s a question I’d bring to our first conversation.',
-  'At Money Group, I worked across five regulated business lines. That taught me to ask where a team needs an extra check.',
-  'Working on edX made me curious about what happens between finding a program and deciding to apply.',
-  'Advising founders at Novu Works taught me to start with the problem people are trying to solve.',
-  'At Viva, I worked with account, creative and web teams. A clear brief could change how all three worked together.',
-  'At Link Puerto Rico, we used participant feedback to improve how people joined our programs.'
-];
-// Indexed by industry, then by hiring focus.
-const prompts=[
-  [],
-  [null,
-   'Which approval slows a launch down most, and what could we prepare earlier?',
-   'When a campaign report and the application system disagree, which number does the team trust?',
-   'Which channel brings in applications that actually meet your criteria?',
-   'Where do applicants pause because they’re unsure what information you need?',
-   'If AI drafted a performance report today, which figures would a reviewer need to trace back to the source?'],
-  [null,
-   'When a prospective student asks for information, who owns the next step?',
-   'Can your team follow a student from a program search to a completed application?',
-   'Which programs attract plenty of interest but few applications?',
-   'If we could talk to ten students who started an application but never finished, what would we ask first?',
-   'Which questions could we help an admissions team answer faster while keeping a person in charge?'],
-  [null,
-   'When a customer reports a problem, how many people have to pass it along before it gets fixed?',
-   'Which early action tells you a new customer is likely to come back?',
-   'Which promise in your ads do customers have the hardest time finding in the product?',
-   'What’s the first thing a new user should be able to do without asking for help?',
-   'Which recurring task would you automate first if you could see exactly how the system reached its answer?'],
-  [null,
-   'What detail do you wish every client brief included before the creative team starts?',
-   'Which result is hardest to explain when a client asks what their budget bought?',
-   'If reach fell but qualified leads rose, which result would matter most to your client?',
-   'Where do users hesitate between clicking an ad and taking the next step?',
-   'Which line of a client report would you always double-check before sending it?'],
-  [null,
-   'When several partners run one program, who makes sure each participant hears back?',
-   'How do you know whether the people you hoped to reach actually used the service?',
-   'Who is missing from the audience you reach today, and where would you look for them?',
-   'If someone had only a phone and a weak signal, could they finish signing up?',
-   'Which paperwork takes the most time away from the people your team serves?']
-];
-const esQuestions = [
-  '¿Qué problema te gustaría que resolviera primero para tu equipo?',
-  'Si estuviera presente cuando un proyecto pasa de un equipo a otro, ¿dónde vería que se pierde tiempo?',
-  '¿Qué cifra te gustaría que verificara antes de tomar la próxima decisión importante?',
-  '¿Qué campaña se ve bien en los informes, pero no convence al equipo de ventas?',
-  '¿En qué paso se van los usuarios y qué nos falta entender sobre sus razones?',
-  '¿Qué parte de un informe le confiarías a la IA y qué cifra siempre verificarías?'
-];
-const esSectors = [
-  esQuestions[0],
-  '¿Qué decisión de campaña tarda más en aprobarse?',
-  '¿Dónde se estancan los futuros estudiantes entre explorar un programa y solicitar admisión?',
-  '¿Qué intentan hacer primero los clientes nuevos y dónde necesitan ayuda?',
-  '¿Qué es lo más difícil de llevar una idea del cliente hasta el lanzamiento?',
-  '¿A quién todavía se le hace difícil acceder al programa aun después de inscribirse?'
-];
-const esStories = [
-  'Esta es una pregunta que llevaría a nuestra primera conversación.',
-  'En Money Group trabajé con cinco líneas de negocio reguladas. Aprendí a identificar dónde hacía falta una revisión adicional.',
-  'Al trabajar en edX, me interesó entender qué ocurre entre descubrir un programa y solicitar admisión.',
-  'Asesorar a fundadores en Novu Works me enseñó a empezar por el problema que quieren resolver.',
-  'En Viva trabajé con los equipos de cuentas, diseño y desarrollo web. Unas instrucciones claras podían cambiar el trabajo de los tres.',
-  'En Link Puerto Rico usamos los comentarios de los participantes para facilitar la entrada a nuestros programas.'
-];
-const esPrompts = [
-  [],
-  [null,
-    '¿Qué aprobación retrasa más un lanzamiento y qué podríamos preparar con tiempo?',
-    'Cuando el informe de campaña y el sistema de solicitudes no coinciden, ¿en qué cifra confía el equipo?',
-    '¿Qué canal atrae solicitudes que cumplen con los criterios del equipo?',
-    '¿En qué paso se detienen los solicitantes porque no saben qué información necesitan?',
-    'Si la IA preparara un informe hoy, ¿qué cifras tendría que cotejar el equipo con la fuente original?'],
-  [null,
-    'Cuando alguien pide información sobre un programa, ¿quién se encarga de darle seguimiento?',
-    '¿Pueden seguir el recorrido de un estudiante desde que busca un programa hasta que completa su solicitud?',
-    '¿Qué programas generan mucho interés pero reciben pocas solicitudes?',
-    'Si pudiéramos hablar con diez estudiantes que empezaron una solicitud y no la terminaron, ¿qué les preguntaríamos primero?',
-    '¿Qué preguntas podríamos ayudar a contestar más rápido sin quitarle la decisión al personal de admisiones?'],
-  [null,
-    'Cuando un cliente reporta un problema, ¿por cuántas manos pasa antes de resolverse?',
-    '¿Qué hace un cliente nuevo que les indica que probablemente volverá?',
-    '¿Qué promesa de los anuncios les cuesta más encontrar a los clientes en el producto?',
-    '¿Qué debería poder hacer primero un usuario nuevo sin pedir ayuda?',
-    '¿Qué tarea repetitiva automatizarías primero si pudieras ver cómo el sistema llega a cada respuesta?'],
-  [null,
-    '¿Qué dato quisieras que te diera cada cliente antes de que el equipo creativo comenzara a trabajar?',
-    '¿Qué resultado cuesta más explicar cuando un cliente pregunta qué logró con su inversión?',
-    'Si baja el alcance pero aumentan los contactos calificados, ¿qué le importaría más a tu cliente?',
-    '¿Dónde surgen dudas entre hacer clic en un anuncio y dar el próximo paso?',
-    '¿Qué dato siempre verificarías antes de enviar un informe al cliente?'],
-  [null,
-    'Cuando varias organizaciones coordinan un programa, ¿quién se asegura de que cada participante reciba respuesta?',
-    '¿Cómo saben si las personas a quienes querían llegar realmente usaron el servicio?',
-    '¿A quién todavía no le llega el mensaje y dónde empezarías a buscar a esas personas?',
-    'Con solo un celular y una señal débil, ¿se podría completar la inscripción?',
-    '¿Qué trámite le quita más tiempo al equipo para atender a la comunidad?']
+// Keep each example tied to the named project, including when the skill
+// transfers to an industry where Fabián has no direct experience.
+const examples = {
+  handoffs: [
+    ['At Viva, I clarified who owned each handoff for a team of 15. We completed 40% more work, measured by projects delivered and tasks closed.', 'the handoffs at Viva'],
+    ['En Viva definí quién se encargaba de cada entrega en un equipo de 15 personas. Completamos un 40% más de trabajo, contando proyectos entregados y tareas cerradas.', 'la coordinación del equipo de Viva']
+  ],
+  pacing: [
+    ['At Money Group, I compared actual spending with campaign budgets across five regulated business lines.', 'campaign budgets at Money Group'],
+    ['En Money Group comparé el gasto de las campañas con el presupuesto de cinco líneas de negocio reguladas.', 'los presupuestos de campañas en Money Group']
+  ],
+  pages: [
+    ['At Money Group, I built 20+ landing pages. I used campaign results to revise the copy while meeting brand and compliance requirements.', 'the landing pages at Money Group'],
+    ['En Money Group creé más de 20 páginas de destino. Ajusté los textos según los resultados de las campañas y los requisitos de marca y cumplimiento.', 'las páginas de destino en Money Group']
+  ],
+  reports: [
+    ['At Money Group, I linked each figure in an AI report to its source field so teammates could check the numbers before adjusting a campaign.', 'the reporting checks at Money Group'],
+    ['En Money Group vinculé cada cifra de un informe de IA con su campo de origen para que el equipo pudiera verificarla antes de ajustar la campaña.', 'la verificación de informes en Money Group']
+  ],
+  workflows: [
+    ['At Money Group, I built 20+ AI skills and workflows with Claude and Python for campaign reporting and quality checks. I trained 15 teammates.', 'the AI workflows at Money Group'],
+    ['En Money Group creé más de 20 herramientas y flujos de trabajo con Claude y Python para preparar y revisar informes de campañas. Capacité a 15 compañeros.', 'los flujos de trabajo de IA en Money Group']
+  ],
+  degree: [
+    ['For the edX Degree Hub redesign, I helped prioritize changes with designers and engineers, wrote requirements in Jira and tested the updates before launch.', 'the edX Degree Hub redesign'],
+    ['Para rediseñar Degree Hub de edX, definí prioridades con Diseño e Ingeniería, documenté los requisitos en Jira y probé los cambios antes del lanzamiento.', 'el rediseño de Degree Hub de edX']
+  ],
+  student: [
+    ['At Red Ventures, I built Looker and Tableau dashboards to show where prospective students stopped on their way through edX.', 'the edX dashboards'],
+    ['En Red Ventures creé paneles en Looker y Tableau para identificar en qué paso los estudiantes se detenían en edX.', 'los paneles de edX']
+  ],
+  tracking: [
+    ['At Red Ventures, I used SQL and Python in Databricks to reconcile GA4 reports with data spanning 40M+ edX sessions.', 'the edX measurement work'],
+    ['En Red Ventures usé SQL y Python en Databricks para cotejar los informes de GA4 con datos de más de 40 millones de sesiones de edX.', 'la medición en edX']
+  ],
+  seo: [
+    ['During the edX migration, I helped engineers investigate why search engines couldn’t find certain pages. I also worked with editors on search strategy for degree programs.', 'the edX migration'],
+    ['Durante la migración de edX ayudé a investigar por qué los buscadores no encontraban ciertas páginas. También trabajé con el equipo editorial en la estrategia de búsqueda de los programas académicos.', 'la migración de edX']
+  ],
+  founders: [
+    ['At Novu Works, I helped founders decide which features to build first and what infrastructure they would need as their products grew.', 'product planning at Novu Works'],
+    ['En Novu Works ayudé a fundadores a decidir qué funciones desarrollar primero y qué infraestructura necesitarían a medida que creciera su producto.', 'la planificación de productos en Novu Works']
+  ],
+  automation: [
+    ['At Novu Works, I walked through everyday tasks with teams to identify what they could automate with software they already had or with AI.', 'the automation work at Novu Works'],
+    ['En Novu Works revisé las tareas diarias con distintos equipos para identificar cuáles podían automatizar con las herramientas que ya tenían o con IA.', 'la automatización en Novu Works']
+  ],
+  leads: [
+    ['At Viva, I connected lead capture and follow-up in HubSpot and Salesforce so account teams could see which prospects were waiting for a response.', 'lead follow-up at Viva'],
+    ['En Viva conecté el registro y seguimiento de prospectos en HubSpot y Salesforce para que el equipo de cuentas pudiera ver quién esperaba una respuesta.', 'el seguimiento de prospectos en Viva']
+  ],
+  audience: [
+    ['At Viva, I showed a client why narrowing their campaign audience reduced reach and what to measure before changing the targeting again.', 'campaign targeting at Viva'],
+    ['En Viva le expliqué a un cliente por qué reducir el público de su campaña limitó el alcance y qué medir antes de volver a ajustar la segmentación.', 'la segmentación de campañas en Viva']
+  ],
+  web: [
+    ['At Viva, I coordinated copy, design and quality checks for 100+ WordPress pages, from the client brief through launch.', 'web delivery at Viva'],
+    ['En Viva coordiné los textos, el diseño y la revisión de más de 100 páginas de WordPress, desde la solicitud del cliente hasta la publicación.', 'los proyectos web de Viva']
+  ],
+  loiza: [
+    ['In Loíza, I coordinated inventory records, training materials and feedback for Link Puerto Rico as our partners distributed laptops and mobile hotspots.', 'the broadband project in Loíza'],
+    ['En Loíza coordiné el registro de inventario, los materiales de capacitación y los comentarios de participantes para Link Puerto Rico mientras nuestros aliados distribuían computadoras y puntos de acceso móvil.', 'el proyecto de conectividad en Loíza']
+  ],
+  members: [
+    ['At Link Puerto Rico, I used participant feedback to improve how we welcomed new members to a community of 2,000+ developers and innovators.', 'member feedback at Link Puerto Rico'],
+    ['En Link Puerto Rico usé los comentarios de participantes para mejorar la bienvenida a una comunidad de más de 2,000 desarrolladores e innovadores.', 'los comentarios de participantes en Link Puerto Rico']
+  ]
+};
+
+// Rows follow the industry choices. Columns follow the role choices.
+const selection = [
+  ['handoffs', 'handoffs', 'tracking', 'audience', 'degree', 'workflows'],
+  ['pacing', 'pacing', 'reports', 'pages', 'pages', 'workflows'],
+  ['student', 'degree', 'student', 'seo', 'degree', 'tracking'],
+  ['founders', 'founders', 'tracking', 'seo', 'founders', 'automation'],
+  ['audience', 'handoffs', 'audience', 'leads', 'web', 'reports'],
+  ['loiza', 'loiza', 'members', 'members', 'members', 'automation']
 ];
 
-export function postcard(role, sector, es) {
-  const matrix = es ? esPrompts : prompts;
-  const byRole = es ? esQuestions : questions;
-  const bySector = es ? esSectors : sectorQuestions;
+export function postcard(role, sector, es, focus) {
+  const [story, topic] = examples[selection[sector][role]][Number(es)];
+  function email(subject, message) {
+    const title = [subject, focus].filter(Boolean).join(' · ');
+    const body = (es ? 'Hola Fabián,' : 'Hi Fabián,') + '\n\n' + message + '\n\n';
+    return 'mailto:fabianvvicente1@gmail.com?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+  }
   return {
-    story: (es ? esStories : stories)[sector],
-    question: matrix[sector][role] || (role ? byRole[role] : bySector[sector])
+    story,
+    example: es
+      ? email('Sobre tu proyecto', `Vi tu ejemplo sobre ${topic}. ¿Me podrías contar cómo lo hiciste y qué aprendiste?`)
+      : email('About your project', `I saw your example about ${topic}. Could you tell me more about how you approached it and what you learned?`),
+    schedule: es
+      ? email('Coordinemos una llamada', 'Me gustaría hablar contigo sobre una oportunidad en nuestro equipo. ¿Qué disponibilidad tienes esta semana?')
+      : email('Scheduling a conversation', 'I’d like to talk with you about an opening on our team. What times work for you this week?')
   };
 }

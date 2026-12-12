@@ -26,6 +26,7 @@ function validateClaims(text) {
     throw Error('Unsubstantiated claim or legacy job title. Review against LinkedIn.');
   }
   for (const required of [
+    'Trujillo Alto, PR',
     'Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.',
     'B.S. in Computer Engineering in progress, expected 2028',
     'Stanford d.school · University Innovation Fellows program, 2017',

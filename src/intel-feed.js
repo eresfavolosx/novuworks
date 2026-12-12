@@ -281,7 +281,7 @@ export class IntelFeed {
                   <span class="llm-dot" aria-hidden="true">·</span>
                   <span class="llm-stat">Money Group &amp; Red Ventures (edX)</span>
                   <span class="llm-dot" aria-hidden="true">·</span>
-                  <span class="llm-stat">San Juan, PR (US Remote)</span>
+                  <span class="llm-stat">Trujillo Alto, PR (US Remote)</span>
                 </div>
               </div>
             </div>

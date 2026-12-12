@@ -7,11 +7,11 @@
 import { logCandidateEvent } from './firebase.js';
 import { t, getLanguage } from './i18n.js';
 
-// San Juan, Puerto Rico Headquarters Benchmark
+// San Juan, Puerto Rico distance reference
 export const SAN_JUAN_COORDS = {
   lat: 18.4655,
   lon: -66.1057,
-  label: 'San Juan, Puerto Rico (HQ)',
+  label: 'San Juan, Puerto Rico',
   timezone: 'America/Puerto_Rico',
 };
 
@@ -536,7 +536,7 @@ export class SpatialImmersionEngine {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 2. Precision GPS & Geodesic Telemetry to San Juan HQ
+  // 2. Precision GPS & Geodesic Telemetry to San Juan
   // ─────────────────────────────────────────────────────────────
   async requestPrecisionGps() {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -677,16 +677,16 @@ export class SpatialImmersionEngine {
     if (distanceMiles < 10) {
       iconEl.className = 'geo-flag';
       iconEl.textContent = '🇵🇷';
-      textEl.textContent = t('spatial_gps_local', 'San Juan Local HQ');
+      textEl.textContent = t('spatial_gps_local', 'San Juan');
       this._setAccessibleLabelIfAllowed(
         badge,
-        t('spatial_gps_local_aria', 'San Juan Local HQ, Puerto Rico')
+        t('spatial_gps_local_aria', 'San Juan, Puerto Rico')
       );
     } else {
       iconEl.className = 'geo-icon';
       iconEl.textContent = '🧭';
       textEl.textContent = formatTemplate(
-        t('spatial_gps_distance', '{miles} mi to San Juan HQ ({bearing}° {cardinal})'),
+        t('spatial_gps_distance', '{miles} mi to San Juan ({bearing}° {cardinal})'),
         { miles: milesStr, bearing: bearingDeg, cardinal }
       );
       this._setAccessibleLabelIfAllowed(
@@ -694,7 +694,7 @@ export class SpatialImmersionEngine {
         formatTemplate(
           t(
             'spatial_gps_aria',
-            '{miles} miles ({km} kilometers) to San Juan HQ, heading {bearing} degrees {cardinal}, theoretical fiber transit {latency} milliseconds'
+            '{miles} miles ({km} kilometers) to San Juan, heading {bearing} degrees {cardinal}, theoretical fiber transit {latency} milliseconds'
           ),
           {
             miles: milesStr,

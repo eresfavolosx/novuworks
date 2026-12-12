@@ -13,7 +13,7 @@ export const PROFILE = {
   role: 'Creative Technologist, AI Product Leader & Systems Architect',
   level: 'Level ICS4 Lead & Maker',
   tenure: '8+ Years (Frontier AI, Product Strategy, Decision Science & Full-Stack Systems)',
-  location: 'San Juan, PR (US Remote / Worldwide)',
+  location: 'Trujillo Alto, PR (US Remote / Worldwide)',
   phone: '+1 (347) 815-8054',
   workAuthorization: 'US Citizen (Born in Puerto Rico · No Visa Sponsorship Required)',
   emails: {
@@ -27,11 +27,11 @@ export const PROFILE = {
     vivaAdvertising: 'https://viva-advertising.com/',
     linkPR: 'https://linkpuertorico.org/',
     resumes: {
-      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952',
-      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952',
-      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952',
-      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=f17babd5dd',
-      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf?v=32cdf7b576',
+      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=ea0ffbf4b6',
+      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=ea0ffbf4b6',
+      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=ea0ffbf4b6',
+      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=f295c86743',
+      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf?v=701d57e7f9',
     },
   },
   summary:

@@ -6,7 +6,7 @@
 export const CONFIG = {
   brand: 'Novu Works',
   tagline: 'Creative technology atelier for frontier AI prototypes, interactive experiences & stories',
-  location: 'San Juan, Puerto Rico · US Remote worldwide',
+  location: 'Trujillo Alto, Puerto Rico · US Remote worldwide',
   citizenship: 'United States Citizen (No Visa Sponsorship Required)',
   since: 2017,
   companies: '80+',

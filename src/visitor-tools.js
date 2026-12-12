@@ -452,7 +452,7 @@ export class VisitorTools {
             </div>
 
             <div class="ats-actions-row">
-              <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952" download="Fabian_Velez_Resume_2026.pdf" class="luxury-btn primary-gold" id="btn-tools-download-pdf">
+              <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=ea0ffbf4b6" download="Fabian_Velez_Resume_2026.pdf" class="luxury-btn primary-gold" id="btn-tools-download-pdf">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 <span>Download Official PDF Resume</span>
               </a>
@@ -475,7 +475,7 @@ export class VisitorTools {
           <div class="tool-tab-panel-inner">
             <div class="tool-intro">
               <h3>Live Visitor Edge, Firebase Suite &amp; Hardware Sensor Telemetry</h3>
-              <p>Real-time edge roundtrip latency, Firebase enterprise session traces, high-precision GPS Great-Circle distance to San Juan HQ, 6DoF gyroscope motion parallax, and device environmental diagnostics.</p>
+              <p>Real-time edge roundtrip latency, Firebase enterprise session traces, high-precision GPS Great-Circle distance to San Juan, 6DoF gyroscope motion parallax, and device environmental diagnostics.</p>
             </div>
 
             <div class="edge-telemetry-grid" id="edge-telemetry-mount">
@@ -633,7 +633,7 @@ export class VisitorTools {
         "url": "https://novu.works",
         "summary": "Campaign operations, growth analytics, experimentation and AI workflow automation.",
         "location": {
-          "city": "San Juan",
+          "city": "Trujillo Alto",
           "countryCode": "US",
           "region": "Puerto Rico"
         },
@@ -677,7 +677,7 @@ export class VisitorTools {
     const resumePath =
       PROFILE.links?.resumes?.[activeLens] ||
       PROFILE.links?.resumes?.master ||
-      '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952';
+      '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=ea0ffbf4b6';
     const resumeFilename = `Fabian_Velez_Resume_${activeLens}_2026.pdf`;
 
     const dlTools = document.getElementById('btn-tools-download-pdf');
@@ -704,7 +704,7 @@ export class VisitorTools {
       bearingDeg: 136,
       cardinal: 'SE',
       fiberLatencyMs: 26,
-      target: SAN_JUAN_COORDS?.label || 'San Juan, Puerto Rico (HQ)'
+      target: SAN_JUAN_COORDS?.label || 'San Juan, Puerto Rico'
     };
 
     const roll = spatial ? Math.round(spatial.rawRoll) : 0;
@@ -772,13 +772,13 @@ export class VisitorTools {
         </div>
       </div>
 
-      <!-- Card 2: GPS Geodesic Telemetry to San Juan HQ -->
+      <!-- Card 2: GPS Geodesic Telemetry to San Juan -->
       <div class="telemetry-card highlight-card">
         <div class="tc-header">
           <div class="tc-title-wrap">
             <span class="tc-icon" aria-hidden="true">🇵🇷</span>
             <div>
-              <h4 class="tc-title">GPS Geodesic Telemetry · San Juan, PR HQ</h4>
+              <h4 class="tc-title">GPS Geodesic Telemetry · San Juan, PR</h4>
               <span class="tc-subtitle">Great-Circle Haversine &amp; Forward Azimuth Vector</span>
             </div>
           </div>
@@ -902,7 +902,7 @@ export class VisitorTools {
       audio.click();
       const spatial = this.options.spatial;
       if (!spatial) {
-        this.announceStatus('Geodesic coordinates synchronized with San Juan HQ', 'info');
+        this.announceStatus('Geodesic coordinates synchronized with San Juan', 'info');
         return;
       }
 
@@ -916,7 +916,7 @@ export class VisitorTools {
       try {
         const geo = await spatial.requestPrecisionGps();
         this.announceStatus(
-          `GPS Verified: ${Number(geo.distanceMiles).toLocaleString()} miles to San Juan HQ (${geo.bearingDeg}° ${geo.cardinal})`,
+          `GPS Verified: ${Number(geo.distanceMiles).toLocaleString()} miles to San Juan (${geo.bearingDeg}° ${geo.cardinal})`,
           'success'
         );
       } catch {
