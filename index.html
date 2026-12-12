@@ -33,7 +33,7 @@
       <div class="wrap lead">
         <div class="portrait">
           <img src="/assets/fabian-velez.jpg" width="1024" height="1010" fetchpriority="high" alt="Fabián Vélez Vicente">
-          <svg aria-hidden="true" viewBox="0 0 440 390" fill="none">
+          <svg id="signature" aria-hidden="true" viewBox="0 0 440 390" fill="none">
             <path d="M4 131H49L106 74H220M250 310H340L389 261H435" stroke="#93bdfd" stroke-width="2"/>
             <path d="M7 280H42L88 326H180M266 51H340L379 90H427" stroke="#ff5174" stroke-width="3"/>
             <g fill="#a6caff"><circle cx="6" cy="131" r="5"/><circle cx="434" cy="261" r="5"/></g>
@@ -53,6 +53,43 @@
             </a>
             <a href="mailto:fabianvvicente1@gmail.com" data-es="Escríbeme">Email me</a>
             <a href="https://www.linkedin.com/in/fabian-velez-vicente/">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="decisions" aria-labelledby="work-title" hidden>
+      <div class="wrap">
+        <div class="demo-head">
+          <h2 id="work-title" data-es="Cómo trabajo">How I work</h2>
+          <fieldset>
+            <legend class="sr" data-es="Elige un ejemplo">Choose an example</legend>
+            <label><input type="radio" name="demo" value="0" checked><span data-es="Marketing">Marketing</span></label>
+            <label><input type="radio" name="demo" value="1"><span data-es="Producto">Product</span></label>
+            <label><input type="radio" name="demo" value="2"><span data-es="Operaciones">Operations</span></label>
+          </fieldset>
+        </div>
+        <div class="scenario">
+          <div class="brief">
+            <div class="demo-label"><span id="sequence"></span><span data-es="Ejemplo con datos ficticios">Example with fictional data</span></div>
+            <h3 id="question"></h3>
+            <p id="situation"></p>
+          </div>
+          <div class="instrument">
+            <div class="diagram" aria-hidden="true">
+              <div><b id="total"></b><span id="unit"></span></div>
+              <svg id="streams" viewBox="0 0 230 124" fill="none" preserveAspectRatio="none"></svg>
+              <div class="branches">
+                <div><b id="pass"></b><span id="positive"></span></div>
+                <div><b id="rest"></b><span id="negative"></span></div>
+              </div>
+            </div>
+            <label id="adjust" for="amount"></label>
+            <input type="range" min="0" step="1" id="amount" aria-describedby="answer">
+          </div>
+          <div class="conclusion">
+            <output id="answer" for="amount" aria-live="polite" aria-atomic="true"></output>
+            <a id="related"></a>
           </div>
         </div>
       </div>

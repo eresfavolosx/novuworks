@@ -1,3 +1,4 @@
+import { showExamples } from './decisions.js';
 import { initFirebase, logCandidateEvent } from './firebase.js';
 
 const url = new URL(location.href);
@@ -9,6 +10,7 @@ function localize(lang) {
   const spanish = lang === 'es';
   document.documentElement.lang = spanish ? 'es' : 'en';
   for (const [node, english] of translations) node.textContent = spanish ? node.dataset.es : english;
+  showExamples(spanish);
   language.lang = spanish ? 'en' : 'es';
   language.textContent = spanish ? 'EN' : 'ES';
   language.setAttribute('aria-label', spanish ? 'View in English' : 'Ver en español');

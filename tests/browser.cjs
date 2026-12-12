@@ -227,3 +227,38 @@ test('the portfolio and résumé match the reviewed LinkedIn roles and dates', a
   }
   assert.throws(() => validateHistory(entries.filter((_, i) => i !== 2)), /number of roles/);
 });
+
+test('decision examples recalculate at boundaries and preserve choices when translated', async t => {
+  const page = await localPage(t, 'dist');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('https://demo.test/index.html#decisions');
+  const slider = page.locator('#amount');
+  const answer = page.locator('#answer');
+  const topics = page.locator('input[name="demo"]');
+  const result = async pattern => assert.match(await answer.innerText(), pattern);
+  await result(/\$25 per qualified lead/);
+  assert.equal(await page.locator('#signature').evaluate(svg => svg.getAnimations().length), 0);
+  await slider.press('Home');
+  await result(/undefined/);
+  await slider.press('End');
+  await result(/\$20 per qualified lead/);
+  await topics.first().press('ArrowRight');
+  await result(/38 left midway/);
+  for (let i = 0; i < 8; i++) await slider.press('ArrowRight');
+  await result(/Both steps lost 30/);
+  await slider.press('ArrowRight');
+  await result(/before signup/);
+  await topics.nth(1).press('ArrowRight');
+  await result(/room for 4/);
+  await slider.press('End');
+  await result(/6 over capacity/);
+  await page.locator('#btn-lang-toggle').click();
+  await result(/Hay 6 de más/);
+  await page.locator('.demo-head label').nth(1).click();
+  assert.equal(await slider.inputValue(), '41');
+  assert.equal(await page.locator('#rest').innerText(), '29');
+  await page.locator('#related').click();
+  await page.locator('#red-ventures details[open]').waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
