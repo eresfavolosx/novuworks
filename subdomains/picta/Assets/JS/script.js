@@ -313,8 +313,10 @@
   }
 
   // --- Camera Management ---
+  let cameraGeneration = 0;
   async function startCamera() {
     stopCamera();
+    const generation = cameraGeneration;
     try {
       const constraints = {
         video: {
@@ -326,6 +328,10 @@
       };
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (generation !== cameraGeneration) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       state.cameraStream = stream;
       state.activeSource = 'camera';
 
@@ -338,9 +344,10 @@
         video.play();
         showToast('Camera live: ' + (state.facingMode === 'environment' ? 'Rear Lens' : 'Front Lens'));
         // Initial sample center
-        setTimeout(() => samplePixelAt(0.5, 0.5, false), 300);
+        setTimeout(() => { if (generation === cameraGeneration) samplePixelAt(0.5, 0.5, false); }, 300);
       };
     } catch (err) {
+      if (generation !== cameraGeneration) return;
       console.warn('Camera stream could not be started:', err);
       state.activeSource = 'canvas';
       video.style.display = 'none';
@@ -355,6 +362,9 @@
   }
 
   function stopCamera() {
+    cameraGeneration++;
+    video.onloadedmetadata = null;
+    video.srcObject = null;
     if (state.cameraStream) {
       state.cameraStream.getTracks().forEach(track => track.stop());
       state.cameraStream = null;
@@ -745,6 +755,10 @@
   // --- Bootstrap Application ---
   function init() {
     initEvents();
+    window.addEventListener('pagehide', stopCamera);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && state.activeSource === 'camera') startCamera();
+    });
     updateHistoryBadge();
     startCamera();
   }

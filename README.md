@@ -99,3 +99,9 @@ npm run build
 - **GitHub:** [@eresfavolosx](https://github.com/eresfavolosx)
 - **LinkedIn:** [linkedin.com/in/fabian-velez-vicente](https://linkedin.com/in/fabian-velez-vicente)
 - **Email:** [fabianvvicente1@gmail.com](mailto:fabianvvicente1@gmail.com)
+
+## Release checks
+
+Use Node 22.15 or newer. Run `npm ci`, `npm test`, `npm run build` and `node scripts/verify-hosting.mjs`. The script checks all six Firebase entry points and writes the source revision and entry hashes to the CI summary. The portfolio snapshots are separate releases from the standalone projects. BizPay includes history and invoicing, Picta includes the introduction and NFC uses its own service worker.
+
+The browser workflow runs `node --test tests/browser.cjs` with Playwright and Chromium. It intercepts external requests and uses local files.

@@ -19,5 +19,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
-      - run: test -d dist/subdomains/nfc && test -d dist/subdomains/picta
+      - run: node scripts/verify-hosting.mjs
+      - name: Exercise browser flows with local fixtures
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/smoke" playwright@1.65.1
+          "$RUNNER_TEMP/smoke/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/smoke/node_modules" node --test tests/browser.cjs
