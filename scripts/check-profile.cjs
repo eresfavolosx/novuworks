@@ -1,5 +1,5 @@
 // Reviewed against Fabián's LinkedIn on 2026-12-12. Update after a confirmed profile change.
-// Only the emphasis, tools, and bullet order should vary across the three editions.
+// Only the emphasis, tools, and bullet order should vary across editions.
 const history = [
   ['Money Group', 'Media Buyer', 'Mar 2026', 'Oct 2026'],
   ['Red Ventures Puerto Rico', 'Growth Marketing Analyst', 'Feb 2025', 'Jan 2026'],
@@ -14,7 +14,7 @@ const normalize = text => text.replace(/\s+/g, ' ').trim().replace(/present$/i, 
 function validateHistory(entries) {
   if (entries.length !== expected.length) throw Error('Check the number of roles against LinkedIn');
   for (const [i, [title, dates]] of entries.entries()) {
-    if (normalize(title) !== expected[i][0] || normalize(dates) !== expected[i][1]) {
+    if (normalize(title).replace(' | ', ' · ') !== expected[i][0] || normalize(dates) !== expected[i][1]) {
       throw Error('LinkedIn mismatch. Expected ' + expected[i].join(' | '));
     }
   }
@@ -53,6 +53,8 @@ async function checkResume(page) {
     return [copy.textContent, date.textContent];
   }));
   validateHistory(entries);
+  const tools = await page.locator('#tools').innerText();
+  if (!tools.trim()) throw Error('Missing résumé tools list');
   validateClaims(await page.locator('body').innerText());
 }
 

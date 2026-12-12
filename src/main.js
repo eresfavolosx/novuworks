@@ -633,7 +633,7 @@ class FabianPortfolioApp {
     this.updateHeaderPersonaPill(lensId);
 
     // Dynamically update downloadable PDF resume URLs tailored to active role lens
-    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd';
+    const resumePath = PROFILE.links?.resumes?.[lensId] || PROFILE.links?.resumes?.master || '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952';
     const resumeFilename = `Fabian_Velez_Resume_${lensId}_2026.pdf`;
 
     const dlRec = document.getElementById('btn-download-recruiter-pdf');

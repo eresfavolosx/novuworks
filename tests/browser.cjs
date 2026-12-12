@@ -217,6 +217,15 @@ test('the portfolio and résumé match the reviewed LinkedIn roles and dates', a
   validateHistory(entries);
   await page.goto('https://demo.test/resume-print.html');
   await checkResume(page);
+  assert.deepEqual(await page.locator('h2').allTextContents(), [
+    'CAREER HIGHLIGHTS', 'PROFESSIONAL EXPERIENCE', 'SKILLS',
+    'EDUCATION & CERTIFICATIONS', 'AWARDS & LEADERSHIP',
+  ]);
+  assert.equal(await page.locator('#highlights li').count(), 3);
+  assert.equal(await page.locator('header a').count(), 5);
+  await page.locator('#tools').evaluate(el => { el.textContent = ''; });
+  await assert.rejects(checkResume(page), /Missing résumé tools/);
+  await page.reload();
   const text = await page.locator('body').innerText();
   assert.throws(() => validateClaims(text + ' +200% inquiry surge'), /Unsubstantiated/);
   assert.throws(() => validateClaims(text.replace('in progress', 'completed')), /LinkedIn/);

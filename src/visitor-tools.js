@@ -452,7 +452,7 @@ export class VisitorTools {
             </div>
 
             <div class="ats-actions-row">
-              <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd" download="Fabian_Velez_Resume_2026.pdf" class="luxury-btn primary-gold" id="btn-tools-download-pdf">
+              <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952" download="Fabian_Velez_Resume_2026.pdf" class="luxury-btn primary-gold" id="btn-tools-download-pdf">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 <span>Download Official PDF Resume</span>
               </a>
@@ -677,7 +677,7 @@ export class VisitorTools {
     const resumePath =
       PROFILE.links?.resumes?.[activeLens] ||
       PROFILE.links?.resumes?.master ||
-      '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd';
+      '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952';
     const resumeFilename = `Fabian_Velez_Resume_${activeLens}_2026.pdf`;
 
     const dlTools = document.getElementById('btn-tools-download-pdf');

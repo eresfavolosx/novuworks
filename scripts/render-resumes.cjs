@@ -9,18 +9,8 @@ const { createHash } = require('node:crypto');
 const { tailor, tracks, sectors } = require('./resume-options.cjs');
 const editions = {
   Product_Marketing_AI: null,
-  Decision_Science_Analytics: {
-    focus: 'Growth analytics & experimentation',
-    summary: 'I investigate reporting discrepancies, build dashboards and help product and marketing teams decide which experiments to run. At Red Ventures, I worked on edX search, measurement and release validation.',
-    tools: 'SQL, Python, Databricks, GA4, Tableau, Looker, Power BI, A/B testing, campaign reporting, SEO, data validation, Jira, Asana, Salesforce and HubSpot.',
-    first: ['money', 1],
-  },
-  Web_Strategy_CRO_Lead: {
-    focus: 'Digital marketing & web strategy',
-    summary: 'I work across paid media, organic search and web delivery. I have built landing pages for regulated businesses, supported experiments for edX and connected campaign reporting to lead follow-up for agency clients.',
-    tools: 'Media buying, campaign analysis, SEO, A/B testing, landing pages, WordPress, lead management, HubSpot, Salesforce, GA4, Looker, Tableau, SQL, Python and Claude.',
-    first: ['viva', 2],
-  },
+  Decision_Science_Analytics: { r: 2, s: 0 },
+  Web_Strategy_CRO_Lead: { r: 3, s: 0 },
 };
 
 async function run() {
@@ -36,13 +26,8 @@ async function run() {
     }
     for (const [key, variant] of jobs) {
       await page.goto(pathToFileURL(path.resolve('public/resume-print.html')).href);
-      if (variant?.r !== undefined) await tailor(page, variant.r, variant.s);
-      else if (variant) await page.evaluate(({ focus, summary, tools, first }) => {
-        for (const [id, text] of Object.entries({ focus, summary, tools })) document.getElementById(id).textContent = text;
-        const list = document.getElementById(first[0]);
-        list.prepend(list.children[first[1]]);
-        document.title = 'Fabián Vélez Vicente | ' + focus;
-      }, variant);
+      if (variant) await tailor(page, variant.r, variant.s);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
       await checkResume(page);
       const file = '/assets/resumes/' + (key.startsWith('tailored/') ? key : 'Fabian_Velez_Resume_' + key) + '.pdf';
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true });

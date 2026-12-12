@@ -27,11 +27,11 @@ export const PROFILE = {
     vivaAdvertising: 'https://viva-advertising.com/',
     linkPR: 'https://linkpuertorico.org/',
     resumes: {
-      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd',
-      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd',
-      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd',
-      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=a9d2638aa6',
-      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf?v=c687fbb920',
+      master: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952',
+      ai_engineering: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952',
+      revops_analytics: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=e89ccd8952',
+      data_governance: '/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=f17babd5dd',
+      tech_ops: '/assets/resumes/Fabian_Velez_Resume_Web_Strategy_CRO_Lead.pdf?v=32cdf7b576',
     },
   },
   summary:

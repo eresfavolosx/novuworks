@@ -1,11 +1,11 @@
 // Approved experience is shared with the standard PDF. Tailor only emphasis and ordering.
 const tracks = [
-  ['Strategy & operations', 'I help teams run campaigns, check results and coordinate work across marketing, product and engineering.', null],
-  ['Strategy & operations', 'I define project ownership and use reporting to spot stalled work before it delays a launch.', 'Process improvement, project management, reporting, HubSpot, Salesforce, Jira, Asana, Power BI, Looker and SQL.'],
-  ['Growth analytics & experimentation', 'I reconcile reporting differences and help product teams decide where to experiment.', 'SQL, Python, Databricks, GA4, Looker, Tableau, Power BI, A/B testing, data validation, campaign reporting and SEO.'],
-  ['Digital marketing & web strategy', 'I connect paid media, SEO and landing pages with lead tracking and follow-up.', 'Paid media, campaign strategy, organic search, WordPress, GA4, A/B testing, HubSpot, Salesforce, Looker and Tableau.'],
-  ['Product & experimentation', 'I use funnel data to prioritize experiments and work with engineers to validate releases.', 'Product analytics, experiment prioritization, release validation, Jira, A/B testing, SQL, Python, Databricks, GA4, Looker and Tableau.'],
-  ['AI workflows & automation', 'I build AI workflows that help teams check reports and automate recurring tasks.', 'Claude, Python, workflow automation, reporting, data validation, training, SQL, Databricks, GA4, HubSpot and Salesforce.']
+  ['Strategy & Operations | Growth Analytics & AI Automation', 'I help teams run campaigns, check results and coordinate work across marketing, product and engineering.'],
+  ['Strategy & Operations | Project Delivery & Reporting', 'I define project ownership and use reporting to spot stalled work before it delays a launch.'],
+  ['Growth Analytics | Measurement & Experimentation', 'I reconcile reporting differences and help product teams decide where to experiment.'],
+  ['Digital Marketing | Paid Media & Web Strategy', 'I connect paid media, SEO and landing pages with lead tracking and follow-up.'],
+  ['Product Analytics | Experimentation & Delivery', 'I use funnel data to prioritize experiments and work with engineers to validate releases.'],
+  ['AI Workflows | Automation & Reporting', 'I build AI workflows that help teams check reports and automate recurring tasks.']
 ];
 const sectors = [
   'My experience spans paid media, growth analytics, agency operations and AI workflow automation.',
@@ -23,17 +23,35 @@ const roleProof = [
   'At Money Group, I mapped metrics to source fields and trained 15 teammates on workflow setup, reporting and research.'
 ];
 
+const skills = [
+  null,
+  ['Operations', 'Workflow design, project intake, stakeholder reporting and team training.', 'Jira, Asana, Basecamp, HubSpot, Salesforce, Looker, Power BI, GA4, SQL, Python and Claude.'],
+  ['Measurement', 'Funnel analysis, A/B testing, attribution, data validation and reporting.', 'SQL, Python, Databricks, GA4, Tableau, Looker, Power BI, HubSpot, Salesforce and Claude.'],
+  ['Marketing', 'Media buying, SEO, audience targeting, landing pages, lead tracking and A/B testing.', 'GA4, HubSpot, Salesforce, WordPress, Looker, Tableau, Power BI, SQL, Python and Claude.'],
+  ['Product', 'Experiment prioritization, funnel analysis, requirements, release testing and user research.', 'Jira, Asana, GA4, SQL, Python, Databricks, Looker, Tableau, Power BI and Claude.'],
+  ['Automation', 'Workflow design, source verification, reporting, campaign operations and training.', 'Claude, Python, SQL, Databricks, GA4, Looker, HubSpot, Salesforce and Power BI.']
+];
+
 function tailor(page, r, s) {
-  const [focus, lead, tools] = tracks[r];
+  const [focus, lead] = tracks[r];
   const summary = lead + ' ' + (s ? sectors[s] : roleProof[r]);
-  const first=[r===5||r===2 ? 1 : r===1&&s!==1 ? 2 : 0, r===4 ? 1 : r===3 ? 2 : 0,0,r===3 ? 2 : r===4 ? 1 : 0,s===5 ? 1 : 0,0];
-  return page.evaluate(({ focus, summary, tools, first }) => {
-    document.getElementById('focus').textContent = focus;
-    document.getElementById('summary').textContent = summary;
-    if (tools) document.getElementById('tools').textContent = tools;
+  const priority = [null, 'ops', 'growth', 'ai', 'growth', 'ai'][r] ||
+    [null, 'ai', 'growth', 'ai', 'ops', 'ops'][s];
+  return page.evaluate(({ focus, summary, skill, priority, r, s }) => {
+    const get = id => document.getElementById(id);
+    get('focus').textContent = focus;
+    get('summary').textContent = summary;
+    if (skill) {
+      ['skill-area', 'skills-list', 'tools'].forEach((id, i) => get(id).textContent = skill[i]);
+    }
     document.title = 'Fabián Vélez Vicente | ' + focus;
-    document.querySelectorAll('ul').forEach((list, i) => list.prepend(list.children[first[i]]));
-  }, { focus, summary, tools, first });
+    get('highlights').prepend(get(priority));
+    const leadWithSecond = id => get(id).prepend(get(id).children[1]);
+    if (r === 5 || r === 2) leadWithSecond('money');
+    if (r === 4 || s === 2) leadWithSecond('edx');
+    if (r === 3 || r === 2) leadWithSecond('viva');
+    if (s === 5) leadWithSecond('link');
+  }, { focus, summary, skill: skills[r], priority, r, s });
 }
 
 module.exports = { tailor, tracks, sectors };
