@@ -114,7 +114,6 @@
   const btnShutter = document.getElementById('btn-shutter');
   const btnCameraFlip = document.getElementById('btn-camera-flip');
   const btnTtsToggle = document.getElementById('btn-tts-toggle');
-  const ttsIcon = document.getElementById('tts-icon');
   const btnSpeakColor = document.getElementById('btn-speak-color');
   const btnSampleImage = document.getElementById('btn-sample-image');
   const fileUploadInput = document.getElementById('file-upload-input');
@@ -357,7 +356,6 @@
       }
       // Load fallback test plate
       drawIshiharaTestPlate();
-      showToast('Camera unavailable — loaded Ishihara color test plate', 3500);
     }
   }
 
@@ -638,18 +636,14 @@
     }
 
     // Sync initial TTS icon state from localStorage preference
-    if (ttsIcon) {
-      ttsIcon.textContent = state.isSpeechEnabled ? 'volume_up' : 'volume_off';
-    }
+    btnTtsToggle?.setAttribute('aria-pressed', String(state.isSpeechEnabled));
 
     // TTS speech toggle
     if (btnTtsToggle) {
       btnTtsToggle.addEventListener('click', () => {
         state.isSpeechEnabled = !state.isSpeechEnabled;
         try { localStorage.setItem('picta_tts', String(state.isSpeechEnabled)); } catch (_) {}
-        if (ttsIcon) {
-          ttsIcon.textContent = state.isSpeechEnabled ? 'volume_up' : 'volume_off';
-        }
+        btnTtsToggle?.setAttribute('aria-pressed', String(state.isSpeechEnabled));
         showToast(state.isSpeechEnabled ? 'Voice announcement enabled' : 'Voice muted');
       });
     }
@@ -692,6 +686,12 @@
     }
 
     // File input change
+    document.querySelectorAll('[data-pick-photo]').forEach(button => {
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        fileUploadInput?.click();
+      });
+    });
     if (fileUploadInput) {
       fileUploadInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
@@ -743,7 +743,7 @@
         state.isSpeechEnabled = readPictaPref('picta_tts', true);
         state.isHapticEnabled = readPictaPref('picta_haptic', true);
         state.isHdEnabled = readPictaPref('picta_hd', true);
-        if (ttsIcon) ttsIcon.textContent = state.isSpeechEnabled ? 'volume_up' : 'volume_off';
+        btnTtsToggle?.setAttribute('aria-pressed', String(state.isSpeechEnabled));
         if (state.activeSource === 'camera' && !state.cameraStream) {
           startCamera();
         }

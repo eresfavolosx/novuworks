@@ -18769,3 +18769,13 @@ html.light-theme .nw-skeleton::after {
 }
 
 
+
+/* The mobile hero already has a chat action. Keep the fixed copy off the links. */
+@media (max-width: 768px) {
+  .floating-whatsapp-badge { display: none; }
+  .hero-action-row .luxury-btn { min-block-size: 46px; }
+  .hero-action-row .luxury-btn:focus-visible {
+    outline: 3px solid var(--text-primary, currentColor);
+    outline-offset: 3px;
+  }
+}
