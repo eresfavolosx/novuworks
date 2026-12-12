@@ -163,3 +163,67 @@ test('the portfolio separates work history, education and interactive demos', as
   await page.goto('https://demo.test/studio.html?view=projects');
   await page.locator('#view-projects.active').waitFor({ state: 'visible' });
 });
+
+test('role details support keyboard navigation, shared links and the old case study route', async t => {
+  const page = await localPage(t, 'dist');
+  const url = 'https://demo.test/index.html';
+  await page.goto(url + '#red-ventures');
+  const roles = page.locator('#experience details');
+  const all = page.locator('#toggle-roles');
+  const open = page.locator('#experience details[open]');
+  assert.equal(await open.count(), 1);
+  assert.match(await page.locator('#red-ventures').innerText(), /Degree Hub/);
+  await all.press('Enter');
+  assert.equal(await open.count(), await roles.count());
+  assert.equal(await all.getAttribute('aria-expanded'), 'true');
+  await page.locator('#earlier summary').press('Space');
+  await page.waitForSelector('#toggle-roles[aria-expanded="false"]');
+  await all.click();
+  await page.locator('#report-check summary').press('Enter');
+  for (const lang of ['en', 'es']) {
+    if (lang === 'es') await page.locator('#btn-lang-toggle').click();
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    assert.match(await page.locator('#report-check').innerText(), /48 = \$25/);
+    assert.equal(await page.locator('#earlier h3').count(), 9);
+    assert.equal(await open.count(), 6);
+  }
+  await all.click();
+  assert.equal(await open.count(), 0);
+  await page.goto(url + '?view=case-studies');
+  assert.equal(await open.count(), 6);
+  for (const link of await page.locator('.references a:last-child').all()) {
+    const id = await link.getAttribute('href');
+    await page.goto('about:blank'); // Simulate a recipient opening the shared URL.
+    await page.goto(url + '?lang=en' + id);
+    assert.ok(await page.locator(id + ' details[open]').count());
+    assert.equal(await open.count(), 1);
+  }
+  await page.goto(url + '?lang=es#report-check');
+  assert.match(await page.locator('#report-check').innerText(), /datos ficticios/);
+});
+
+test('the portfolio and résumé match the reviewed LinkedIn roles and dates', async t => {
+  const { checkResume, validateHistory, validateClaims } = require('../scripts/check-profile.cjs');
+  const page = await localPage(t, 'dist');
+  await page.goto('https://demo.test/index.html?lang=en');
+  const entries = await page.locator('#experience .role p').evaluateAll(roles => roles.map(role => [
+    role.parentElement.querySelector('h3').textContent + ' · ' + role.textContent,
+    role.nextElementSibling.textContent,
+  ]));
+  validateHistory(entries);
+  await page.goto('https://demo.test/resume-print.html');
+  await checkResume(page);
+  const text = await page.locator('body').innerText();
+  assert.throws(() => validateClaims(text + ' +200% inquiry surge'), /Unsubstantiated/);
+  assert.throws(() => validateClaims(text.replace('in progress', 'completed')), /LinkedIn/);
+  assert.throws(() => validateClaims(text.replace('15 teammates', '150 teammates')), /LinkedIn/);
+  for (const [i, part, replacement] of [[0, 1, 'Mar 2026 – Present'], [1, 0, 'Red Ventures · Growth / SEO Analyst'], [3, 0, 'Viva Advertising · Founder']]) {
+    const bad = structuredClone(entries);
+    bad[i][part] = replacement;
+    assert.throws(() => validateHistory(bad), /LinkedIn mismatch/);
+  }
+  assert.throws(() => validateHistory(entries.filter((_, i) => i !== 2)), /number of roles/);
+});

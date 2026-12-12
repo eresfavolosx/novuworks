@@ -138,3 +138,36 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .actions { gap:.15rem 1rem; justify-content:start }
   .actions .download { width:100%; justify-content:center }
 }
+
+.section-title {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:.4rem 1rem; margin-bottom:1.35rem;
+}
+.section-title h2 { margin:0 }
+#toggle-roles {
+  background:none; border:0; font:inherit; font-size:.94rem; font-weight:600;
+  padding:0; min-height:44px; text-decoration:underline; text-underline-offset:.25em;
+}
+#toggle-roles[aria-expanded="true"] span:first-child,
+#toggle-roles[aria-expanded="false"] span:last-child { display:none }
+.story ul { margin:.5rem 0 0; padding-inline-start:1.15em; color:var(--muted); text-wrap:pretty }
+.story li { padding-inline-start:.25em; margin-bottom:.72em }
+.story li::marker { color:var(--link) }
+.references { display:flex; align-items:center; gap:0 1.2rem; flex-wrap:wrap }
+.references a:last-child { color:var(--muted); font-size:.88rem }
+#earlier,#report-check { border-top:1px solid var(--rule); padding-top:1rem }
+#earlier > div { margin:1.2rem 0 1.6rem; max-width:75ch }
+#earlier h3 { font-size:1.1rem }
+#earlier small,.caption { font-size:.9rem; color:var(--muted) }
+#report-check { margin-top:1.5rem }
+#report-check p { max-width:72ch }
+#report-check .caption { margin-bottom:1rem; font-weight:600 }
+#report-check dl { display:flex; flex-wrap:wrap; gap:1.25rem 3rem; margin-block:1.3rem }
+#report-check dl div { border-inline-start:3px solid var(--sky); padding-inline-start:1rem }
+#report-check dl div:last-child { border-color:var(--coral) }
+#report-check dt { font-size:.93rem; color:var(--muted) }
+#report-check dd { margin:0; font-size:1.3rem; font-variant-numeric:tabular-nums }
+@media(max-width:620px) {
+  .section-title { margin-bottom:.75rem }
+  #toggle-roles { font-size:.88rem }
+}

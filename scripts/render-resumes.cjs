@@ -1,5 +1,6 @@
 // Run from the repository root with Playwright and Chromium installed.
 const { chromium } = require('playwright');
+const { checkResume } = require('./check-profile.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -25,6 +26,7 @@ async function run() {
   const browser = await chromium.launch({ channel: process.env.SMOKE_CHANNEL || undefined });
   try {
     const page = await browser.newPage();
+    const rendered = [];
     for (const [key, variant] of Object.entries(editions)) {
       await page.goto(pathToFileURL(path.resolve('public/resume-print.html')).href);
       if (variant) await page.evaluate(({ focus, summary, tools, first }) => {
@@ -33,9 +35,14 @@ async function run() {
         list.prepend(list.children[first[1]]);
         document.title = 'Fabián Vélez Vicente | ' + focus;
       }, variant);
+      await checkResume(page);
       const file = '/assets/resumes/Fabian_Velez_Resume_' + key + '.pdf';
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true });
       if ((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length !== 1) throw Error('Check page count for ' + key);
+      rendered.push({ file, pdf });
+    }
+    // Only replace public files once all variants have passed.
+    for (const { file, pdf } of rendered) {
       fs.writeFileSync('public' + file, pdf);
       const hash = createHash('sha256').update(pdf).digest('hex').slice(0, 10);
       for (const source of ['index.html', 'studio.html', 'src/data.js', 'src/visitor-tools.js', 'src/main.js']) {
