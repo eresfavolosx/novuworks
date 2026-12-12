@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs');
 
-async function localPage(t, folder) {
+async function localPage(t, folder, origin = null) {
   const root = path.resolve(folder);
   const browser = await chromium.launch({ channel: process.env.SMOKE_CHANNEL || undefined });
   t.after(() => browser.close());
@@ -12,6 +12,7 @@ async function localPage(t, folder) {
   page.setDefaultTimeout(5000);
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
+    if (origin && url.origin === origin) return route.continue();
     if (url.origin !== 'https://demo.test') return route.abort();
     const file = path.resolve(root, '.' + decodeURIComponent(url.pathname));
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return route.fulfill({ status: 404 });
@@ -261,4 +262,63 @@ test('decision examples recalculate at boundaries and preserve choices when tran
   await page.locator('#related').click();
   await page.locator('#red-ventures details[open]').waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('optional résumé survey selects all 36 files, then reveals the matching contact card', async t => {
+  // Chromium downloads bypass Playwright route fixtures. Serve this test on loopback.
+  const root = path.resolve('dist');
+  const server = require('node:http').createServer((request, response) => {
+    const url = new URL(request.url, 'http://localhost');
+    const file = path.resolve(root, '.' + url.pathname);
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      return response.writeHead(404).end();
+    }
+    const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.pdf': 'application/pdf' };
+    response.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
+    response.end(fs.readFileSync(file));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const page = await localPage(t, 'dist', origin);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + '/index.html');
+  const dialog = page.locator('#resume-dialog');
+  assert.equal(await dialog.isVisible(), false);
+  await page.locator('.download').press('Enter');
+  await page.locator('#chooser').waitFor();
+  const paths = new Set();
+  for (let role = 0; role <= 5; role++) {
+    for (let sector = 0; sector <= 5; sector++) {
+      await page.evaluate(([r,s]) => {
+        document.getElementById('roles' + r).click();
+        document.getElementById('sectors' + s).click();
+      }, [role, sector]);
+      const url = new URL(await page.locator('#save-pdf').getAttribute('href'), page.url());
+      paths.add(url.pathname);
+      assert.ok(fs.readFileSync('dist' + url.pathname).subarray(0, 5).equals(Buffer.from('%PDF-')));
+      assert.equal(await page.locator('#preview-pdf').getAttribute('href'), url.href);
+    }
+  }
+  assert.equal(paths.size, 36);
+  await page.locator('label[for=roles4]').click();
+  await page.locator('label[for=sectors2]').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#save-pdf').click()]);
+  assert.ok(fs.readFileSync(await download.path()).equals(fs.readFileSync('dist/assets/resumes/tailored/4-2.pdf')));
+  assert.match(await page.locator('#prompt').innerText(), /ten students/);
+  assert.match(decodeURIComponent(await page.locator('#schedule').getAttribute('href')), /Product · Education/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'thanks');
+  await page.keyboard.press('Escape');
+  assert.equal(await dialog.isVisible(), false);
+  assert.equal(await page.locator('.download').evaluate(a => document.activeElement === a), true);
+  await page.locator('#btn-lang-toggle').click();
+  await page.locator('#resume [data-chooser]').click();
+  assert.match(await page.locator('#chooser-title').innerText(), /puesto/);
+  await page.locator('label[for=roles5]').click();
+  const [general] = await Promise.all([page.waitForEvent('download'), page.locator('#skip-survey').click()]);
+  assert.equal(general.suggestedFilename(), 'Fabian_Velez_Vicente_Resume.pdf');
+  assert.match(await page.locator('#prompt').innerText(), /problema/);
+  await page.locator('#dismiss').click();
+  await page.goto(origin + '/index.html?resume=1');
+  await page.locator('#chooser').waitFor();
 });

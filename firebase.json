@@ -45,7 +45,7 @@
           ]
         },
         {
-          "source": "/assets/resumes/*.pdf",
+          "source": "/assets/resumes/**/*.pdf",
           "headers": [
             { "key": "Cache-Control", "value": "public, no-cache, must-revalidate" }
           ]

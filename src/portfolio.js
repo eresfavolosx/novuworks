@@ -1,5 +1,6 @@
 import { showExamples } from './decisions.js';
-import { initFirebase, logCandidateEvent } from './firebase.js';
+import { initChooser } from './resume-chooser.js';
+import { initFirebase } from './firebase.js';
 
 const url = new URL(location.href);
 const params = url.searchParams;
@@ -29,6 +30,8 @@ language.addEventListener('click', () => {
   current.searchParams.set('lang', lang);
   history.replaceState(null, '', current);
 });
+
+const openChooser = initChooser();
 
 const toggleRoles = document.querySelector('#toggle-roles');
 const roles = [...document.querySelectorAll('#experience details')];
@@ -69,10 +72,7 @@ if (params.get('view') === 'projects' || studio.includes(view) || view.startsWit
   if (view === 'case-studies' || view === 'dossier') showRoles(true);
   if (dest) document.getElementById(dest).scrollIntoView();
   revealCase();
+  if (params.get('resume') === '1') openChooser();
 }
 
 initFirebase().catch(() => {});
-document.addEventListener('click', event => {
-  const a = event.target.closest('a[download]');
-  if (a) logCandidateEvent('resume_download', { file: a.download, language: document.documentElement.lang });
-});

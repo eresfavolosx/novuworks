@@ -1,0 +1,70 @@
+#resume [data-chooser] {
+  border:0; border-radius:.55rem; color:white; background:#184888; font:inherit; font-weight:650;
+  min-height:46px; padding:.65rem 1.15rem; margin-bottom:.85rem;
+}
+#resume [data-chooser]:focus-visible { outline-color:var(--link) }
+html:has(#resume-dialog[open]) { overflow:hidden }
+#resume-dialog {
+  color-scheme:light; border:0; background:#102445; border-radius:1.15rem;
+  width:min(33rem,94vw); max-width:94vw; max-height:92vh; max-height:94dvh; padding:0;
+  color:white; overscroll-behavior:contain; overflow-x:hidden; box-shadow:0 1.2rem 5rem #03102759;
+  line-height:1.42;
+}
+#resume-dialog::backdrop { background:#030d20a8; backdrop-filter:blur(5px) }
+#resume-dialog button { font:inherit; background:none; color:inherit; padding:0; border:0 }
+#dismiss .sr { overflow:hidden }
+#resume-dialog #dismiss {
+  position:absolute; top:.65rem; right:.65rem; width:44px; height:44px; border-radius:50%;
+  background:#0b1c38; color:white; border:1px solid #ffffff5e;
+  display:grid; place-items:center; font-size:1.65rem; line-height:1;
+}
+#resume-dialog h2::before { display:none }
+#resume-dialog h2:focus { outline:none }
+#resume-dialog a { min-height:44px; display:inline-flex; align-items:center; color:#c7dfff; font-size:.92rem }
+#chooser,.paper { padding:clamp(1.15rem,5vw,2rem) }
+#chooser { background:linear-gradient(140deg,#102444 40%,#1d3965) }
+#chooser .kicker { font-size:.73rem; letter-spacing:.075em; margin:0 2.45rem 1rem 0; min-height:24px }
+#chooser .kicker::before { width:1.3rem }
+#chooser-title { font-size:clamp(1.45rem,5.6vw,2rem); margin:0 0 .4rem }
+#chooser .hint { color:#cbdaf0; font-size:.93rem }
+#preferences fieldset { border:0; padding:0; margin:1.25rem 0; min-inline-size:0 }
+#preferences legend { font-weight:650; padding:0; margin-bottom:.6rem }
+.choices { display:flex; flex-wrap:wrap; gap:.42rem }
+.choices input { position:absolute; clip-path:inset(50%); width:1px; height:1px; margin:0 }
+.choices label {
+  border-radius:.58rem; border:1px solid #6d88ae; font-size:.9rem; padding:.5rem .7rem;
+  min-height:44px; display:inline-flex; align-items:center; font-weight:550; cursor:pointer;
+}
+.choices label:hover { border-color:white }
+.choices :checked + label { color:#0c2041; background:#fff; border-color:#fff; box-shadow:inset 0 -4px var(--coral) }
+.choices :focus-visible + label { outline:3px solid #ff8eaa; outline-offset:2px }
+.selection,.options,.retry { display:flex; align-items:center; flex-wrap:wrap; gap:0 .75rem; justify-content:space-between }
+.selection { font-size:.9rem; padding:.42rem 0; border-top:1px solid #ffffff40; color:#dceaff }
+.selection output { flex:1 1 48%; text-wrap:pretty }
+#resume-dialog #save-pdf,#resume-dialog #skip-survey { display:flex; justify-content:center; text-align:center }
+#resume-dialog #save-pdf {
+  background:#ff819c; color:#091c39; border-radius:.55rem; font-weight:750;
+  font-size:1rem; text-decoration:none; min-height:50px; padding:.55rem;
+}
+#save-pdf:focus-visible { outline-color:white }
+#resume-dialog #skip-survey { margin:.45rem 0 -.6rem }
+#postcard { background:#fffaf0; color:#11284a }
+#postcard svg { width:100%; height:auto; display:block; background:#ffe9d4 }
+#postcard .origin { font:650 .76rem ui-monospace,monospace; text-transform:uppercase; letter-spacing:.13em; color:#3e6184 }
+#thanks { font:italic 2rem/1.12 Georgia,serif; letter-spacing:-.03em; margin:.85rem 0 }
+#prompt { margin:1rem 0; padding-left:.85rem; border-left:3px solid #ee5470; line-height:1.35; font-weight:700; font-size:1.17rem; text-wrap:pretty }
+.signature { font:italic 1.72rem/1.2 Georgia,serif; color:#184777; margin:.85rem 0 }
+.options { border-top:1px dashed #93aac3; padding-top:.4rem }
+#resume-dialog #postcard a,#resume-dialog #choose-again { color:#154c8a }
+#resume-dialog .retry a,#resume-dialog #choose-again { font-weight:500; font-size:.85rem; min-height:44px; text-decoration:underline; text-underline-offset:.25em }
+@media (max-width:420px) {
+  .choices label { font-size:.84rem; padding:.4rem .55rem }
+  #chooser .kicker { font-size:.65rem }
+  #preferences fieldset { margin:.9rem 0 }
+  #thanks { font-size:1.68rem }
+  #resume-dialog .options a { font-size:.86rem }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #resume-dialog[open],#postcard:not([hidden]) { animation:post-arrive .24s ease-out }
+  @keyframes post-arrive { from { opacity:0; transform:translateY(.5rem) } }
+}

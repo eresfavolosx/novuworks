@@ -48,7 +48,7 @@
           <p data-es="Ayudo a equipos de marketing y producto a interpretar datos de campañas, probar ideas y crear flujos de trabajo con IA que puedan verificar.">I help marketing and product teams make sense of campaign data, run experiments and build AI workflows they can verify.</p>
           <p class="meta" data-es="San Juan, Puerto Rico · Español e inglés">San Juan, Puerto Rico · English &amp; Spanish</p>
           <div class="actions">
-            <a class="download" href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd" download="Fabian_Velez_Vicente_Resume.pdf"><span data-es="Résumé en inglés">Résumé (PDF)</span>
+            <a class="download" data-chooser href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd" download="Fabian_Velez_Vicente_Resume.pdf"><span data-es="Résumé en inglés">Résumé (PDF)</span>
               <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>
             </a>
             <a href="mailto:fabianvvicente1@gmail.com" data-es="Escríbeme">Email me</a>
@@ -293,6 +293,7 @@
     </section>
     <section class="wrap block" id="resume">
       <h2 data-es="Résumés en inglés">Résumés</h2>
+      <button type="button" data-chooser hidden data-es="Personalizar mi résumé">Tailor my résumé</button>
       <div class="resume-links">
         <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=3c2ba428fd" download="Fabian_Velez_Vicente_Resume.pdf" data-es="Estrategia y operaciones (PDF)">Strategy &amp; operations (PDF)</a>
         <a href="/assets/resumes/Fabian_Velez_Resume_Decision_Science_Analytics.pdf?v=a9d2638aa6" download="Fabian_Velez_Vicente_Analytics.pdf" data-es="Analítica de crecimiento (PDF)">Growth analytics (PDF)</a>
@@ -309,5 +310,55 @@
       <a class="back" href="#top" data-es="Volver arriba ↑">Back to top ↑</a>
     </div>
   </footer>
+  <dialog id="resume-dialog" aria-labelledby="chooser-title" closedby="any">
+    <button type="button" id="dismiss"><span class="sr" data-es="Cerrar">Close</span><span aria-hidden="true">×</span></button>
+    <div id="chooser">
+      <p class="kicker">Fabián Vélez Vicente</p>
+      <h2 id="chooser-title" tabindex="-1" autofocus data-es="¿Qué puesto buscas cubrir?">What are you hiring for?</h2>
+      <p class="hint" data-es="Ambas preguntas son opcionales. El PDF está en inglés.">Both questions are optional. Choose either or both.</p>
+      <form id="preferences">
+        <fieldset>
+          <legend data-es="¿Cuál es el enfoque del puesto?">What does the role focus on?</legend>
+          <div class="choices" id="roles"></div>
+        </fieldset>
+        <fieldset>
+          <legend data-es="¿En qué industria?">Which industry is the role in?</legend>
+          <div class="choices" id="sectors"></div>
+        </fieldset>
+      </form>
+      <div class="selection">
+        <output id="match" aria-live="polite"></output>
+        <a id="preview-pdf" data-es="Vista previa ↗" target="_blank" rel="noopener">Preview PDF ↗</a>
+      </div>
+      <a id="save-pdf" download data-es="Descargar résumé (PDF)">Download résumé (PDF)</a>
+      <a id="skip-survey" download data-es="Omitir y descargar el résumé general">Skip and download general résumé</a>
+    </div>
+    <div id="postcard" hidden>
+      <svg aria-hidden="true" viewBox="0 0 360 90" width="360" height="90">
+    <circle cx="263" cy="45" r="30" fill="#ff786f"/>
+    <g fill="none" stroke="#1c4676" stroke-width="1.6" stroke-linecap="round"><path d="M40 32q7 -2 11 4q2 -6 10 -6M82 17q6 -1 10 5q3 -6 10 -5M190 33q7 -1 11 5q3 -6 11 -5"/></g>
+    <path fill="#b7d6ef" d="M0 58Q32 45 66 54T132 56T206 57T290 57L360 51V90H0Z"/>
+    <path fill="#3376a4" d="M0 63Q50 52 104 67T210 65T313 66L360 62V90H0Z"/>
+    <path fill="#0c2546" fill-rule="evenodd" d="M0 78Q57 67 120 78T230 77L246 70L266 68L278 60L286 60L282 50V30L279 26H282Q282 15 294 12V7H298V12Q310 15 310 26H313L310 30V50L306 61H326V55H360V90H0Z M294 34h4v10h-4z"/>
+    <path d="M284 26h23m-23 24h23M35 64h35m82 6h26m3 0h8" stroke="#fbf7e9" stroke-width="1.6"/>
+  </svg>
+      <div class="paper">
+        <p class="origin">San Juan &nbsp; / &nbsp; Puerto Rico</p>
+        <h2 id="thanks" tabindex="-1" data-es="Gracias por tu tiempo.">Gracias for taking a look.</h2>
+        <p id="personal"></p>
+        <p id="prompt"></p>
+        <p data-es="Si te resulta familiar, me encantaría saber qué han probado.">If that sounds familiar, I’d love to hear what you’ve tried.</p>
+        <p class="signature">Fabián</p>
+        <div class="options">
+          <a id="schedule" data-es="Coordinar una llamada por email ↗">Schedule by email ↗</a>
+          <a href="/Fabian-Velez-Vicente.vcf" download data-es="Guardar contacto ↓">Save contact ↓</a>
+        </div>
+        <div class="retry">
+          <a id="retry-pdf" download data-es="Descargar PDF de nuevo">Download PDF again</a>
+          <button type="button" id="choose-again" data-es="Cambiar selección">Change selection</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
