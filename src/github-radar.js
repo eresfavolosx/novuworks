@@ -50,9 +50,9 @@ const CREATIVE_REPO_DESCRIPTIONS = {
   hackeaporunacausa:
     'Civic hackathon winner: an inviting youth mentorship discovery and scheduling prototype connecting underserved students at Boys & Girls Clubs in Puerto Rico with engineers, scientists, and artists.',
   TokenFund:
-    'Puente a Puente & Civic Relief: Open-source community relief and real-time multi-currency blockchain telemetry infrastructure connecting 1,000+ citizens across Puerto Rico.',
-  FavoBot:
-    'Supra Bot Autonomous AI Agent: Constitutional AI guardrails, 100-point rubric self-critique engine, Unix IPC daemon, and Next.js Mission Control telemetry across Telegram & Discord.',
+    'Volunteer crowdfunding prototype for community recovery in Puerto Rico after Hurricane María.',
+  revsix:
+    'Tesla Gas simulates engine sounds from real recordings with Web Audio, six car profiles and manual or automatic gear changes.',
   novuworks:
     'Procedural Physics Portfolio & Creative Tech Atelier (novu.works): Interactive procedural physics web experiences, Three.js WebGL shaders, 6DoF gyroscope, and live frontier AI & physical-digital prototypes.',
   Helpr:
@@ -80,12 +80,17 @@ const FALLBACK_REPOS = [
     updated_at: null,
   },
   {
-    name: 'FavoBot',
-    html_url: 'https://github.com/eresfavolosx/FavoBot',
-    description: CREATIVE_REPO_DESCRIPTIONS.FavoBot,
-    language: 'Python',
-    stargazers_count: 5,
-    forks_count: 1,
+    name: 'revsix',
+    html_url: 'https://github.com/eresfavolosx/revsix',
+    description: CREATIVE_REPO_DESCRIPTIONS.revsix,
+    language: 'JavaScript',
+    updated_at: null,
+  },
+  {
+    name: 'TokenFund',
+    html_url: 'https://github.com/eresfavolosx/TokenFund',
+    description: CREATIVE_REPO_DESCRIPTIONS.TokenFund,
+    language: 'HTML',
     updated_at: null,
   },
   {

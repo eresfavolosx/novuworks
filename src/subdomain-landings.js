@@ -201,7 +201,7 @@ export const PLATFORM_LANDINGS = {
     ],
     liveUrl: 'https://linkpuertorico.org',
     mirrorUrl: 'https://linkpuertorico.org',
-    githubUrl: 'https://github.com/eresfavolosx/TokenFund',
+    githubUrl: null,
     tags: ['Physical Infrastructure', 'Loíza Municipality', 'Satellite WAN & MDM', 'Community Uplift', 'Rapid Execution'],
     testBenchType: 'liza'
   },

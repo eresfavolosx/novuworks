@@ -356,3 +356,41 @@ test('header motion is finite, optional and keeps the résumé button in place',
   await page.locator('.download').press('Enter');
   await page.locator('#chooser-title').waitFor();
 });
+
+test('projects pair each public demo with its source in both languages', async t => {
+  const page = await localPage(t, 'dist');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('https://demo.test/index.html?lang=en#work');
+  const projects = [
+    ['teslagas', 'teslagas.novu.works', 'revsix'],
+    ['jobhelper', 'jobhelper.novu.works', 'JobHelper'],
+    ['picta', 'picta.novu.works', 'Picta'],
+    ['nfc-platform', 'nfc.novu.works', 'NFC'],
+    ['bizpay', 'bizpay.novu.works', 'BizPay'],
+    ['tokenfund', 'tokenfund-b4986.web.app', 'TokenFund']
+  ];
+  for (const lang of ['en', 'es']) {
+    if (lang === 'es') await page.locator('#btn-lang-toggle').click();
+    for (const [id, domain, repo] of projects) {
+      const links = page.locator('#work #' + id + ' a');
+      assert.deepEqual(await links.evaluateAll(els => els.map(a => a.href)), [
+        'https://' + domain + '/', 'https://github.com/eresfavolosx/' + repo
+      ]);
+    }
+    assert.equal(await page.locator('#teslagas .drive').innerText(), lang === 'es' ? 'Probar el simulador' : 'Try the simulator');
+    assert.equal(await page.locator('#loiza a[href*="github.com"]').count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.goto('https://demo.test/studio.html?view=projects');
+  await page.locator('#view-projects.active').waitFor();
+  for (const id of ['teslagas', 'tokenfund']) {
+    const [, domain, repo] = projects.find(row => row[0] === id);
+    const card = page.locator('#projects-view-mount .standalone-project-card').filter({
+      has: page.locator('[data-project-id="' + id + '"]')
+    });
+    assert.deepEqual(await card.locator('a').evaluateAll(els => els.map(a => a.href)), [
+      'https://' + domain + '/', 'https://github.com/eresfavolosx/' + repo
+    ]);
+    assert.equal(await card.locator('.showcase-landing-btn').count(), 0);
+  }
+});

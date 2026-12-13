@@ -3938,13 +3938,13 @@ pre, code {
   white-space: nowrap;
 }
 
-.proj-action-btn.subdomain-btn {
+.proj-action-btn:is(.subdomain-btn,.direct-project) {
   background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.35);
   color: #38bdf8;
 }
 
-.proj-action-btn.subdomain-btn:hover {
+.proj-action-btn:is(.subdomain-btn,.direct-project):hover {
   background: rgba(56, 189, 248, 0.22);
   border-color: rgba(56, 189, 248, 0.6);
   color: #ffffff;
@@ -3987,13 +3987,13 @@ pre, code {
 }
 
 /* Light Mode Overrides for Project Action Buttons */
-:root[data-theme="light"] .proj-action-btn.subdomain-btn {
+:root[data-theme="light"] .proj-action-btn:is(.subdomain-btn,.direct-project) {
   background: rgba(2, 132, 199, 0.08);
   border-color: rgba(2, 132, 199, 0.35);
   color: #0284c7;
 }
 
-:root[data-theme="light"] .proj-action-btn.subdomain-btn:hover {
+:root[data-theme="light"] .proj-action-btn:is(.subdomain-btn,.direct-project):hover {
   background: rgba(2, 132, 199, 0.16);
   border-color: #0284c7;
   color: #0369a1;

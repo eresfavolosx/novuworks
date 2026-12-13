@@ -853,10 +853,10 @@ class FabianPortfolioApp {
       'viva-advertising': LOGOS.vivaAdvertising,
     };
     containerEl.innerHTML = projects.map((p) => {
-      const projLogo = projectLogoMap[p.id] || LOGOS.novuWorks;
+      const projLogo = p.direct ? null : projectLogoMap[p.id] || LOGOS.novuWorks;
 
       let subUrl = p.subdomainUrl;
-      if (subUrl) {
+      if (subUrl && !p.direct) {
         try {
           const u = new URL(subUrl, window.location.href);
           u.searchParams.set('theme', this.getCurrentResolvedTheme());
@@ -892,12 +892,14 @@ class FabianPortfolioApp {
           ${p.tags.map((t) => `<span class="proj-tag-pill">${t}</span>`).join('')}
         </div>
         <div class="proj-actions-row">
+          ${p.direct ? '' : `
           <button type="button" class="proj-action-btn showcase-landing-btn" data-landing-id="${p.id}" title="Open Interactive Liquid Glass Landing Page for ${p.name}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
             <span>Platform Landing</span>
           </button>
+          `}
           ${subUrl ? `
-            <a href="${subUrl}" target="_blank" rel="noopener noreferrer" class="proj-action-btn subdomain-btn" data-project-id="${p.id}" title="Open live production app at ${subUrl}">
+            <a href="${subUrl}" target="_blank" rel="noopener noreferrer" class="proj-action-btn ${p.direct ? 'direct-project' : 'subdomain-btn'}" data-project-id="${p.id}" title="Open live production app at ${subUrl}">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
               <span>${p.subdomainLabel || 'Live App'}</span>
             </a>
