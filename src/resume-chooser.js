@@ -1,5 +1,6 @@
 import { postcard } from './postcard.js';
 import { logCandidateEvent } from './firebase.js';
+import { bindDialogLightDismissFallback } from './utils.js';
 import './resume-chooser.css';
 
 // Array positions correspond to the role and sector IDs in scripts/resume-options.cjs.
@@ -33,7 +34,8 @@ function choices(group, options, selected) {
 
 export function initChooser() {
   const dialog = id('resume-dialog');
-  if (!dialog.showModal) return () => {};
+  if (!dialog?.showModal) return () => {};
+  bindDialogLightDismissFallback(dialog);
   const general = document.querySelector('.download');
   const form = id('preferences');
   const save = id('save-pdf');

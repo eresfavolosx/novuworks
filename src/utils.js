@@ -24,7 +24,7 @@ function isPointerOutsideElementRect(el, e) {
  * so padding/gap clicks or text-selection drags never accidentally dismiss.
  */
 export function bindDialogLightDismissFallback(dialogEl, onDismiss = null) {
-  if (!dialogEl || boundOutsideDismissDialogs.has(dialogEl)) return;
+  if (!dialogEl || typeof dialogEl.addEventListener !== 'function' || boundOutsideDismissDialogs.has(dialogEl)) return;
   boundOutsideDismissDialogs.add(dialogEl);
 
   if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
@@ -39,6 +39,10 @@ export function bindDialogLightDismissFallback(dialogEl, onDismiss = null) {
       return;
     }
     startedOutside = isPointerOutsideElementRect(dialogEl, e);
+  });
+
+  dialogEl.addEventListener('pointercancel', () => {
+    startedOutside = false;
   });
 
   dialogEl.addEventListener('pointerup', (e) => {

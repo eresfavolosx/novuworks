@@ -25,6 +25,7 @@ a:hover,summary:hover { text-decoration:underline 2px; text-underline-offset:.25
 :focus-visible { outline:3px solid currentColor; outline-offset:4px }
 .skip { position:absolute; left:1rem; top:-10rem; padding:1rem; background:var(--paper); z-index:3 }
 .skip:focus { top:1rem }
+main:focus:not(:focus-visible) { outline:none }
 .mast,.intro,.quote,footer { background:var(--navy); color:white }
 nav,.actions,footer .wrap,.resume-links { display:flex; align-items:center; flex-wrap:wrap; gap:0 1.65rem }
 nav { min-height:74px; border-bottom:1px solid #ffffff33; font-size:.96rem }
@@ -155,6 +156,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .story li { padding-inline-start:.25em; margin-bottom:.72em }
 .story li::marker { color:var(--link) }
 .references { display:flex; align-items:center; gap:0 1.2rem; flex-wrap:wrap }
+.references a { position:relative }
 .references a:last-child { color:var(--muted); font-size:.88rem }
 #earlier,#report-check { border-top:1px solid var(--rule); padding-top:1rem }
 #earlier > div { margin:1.2rem 0 1.6rem; max-width:75ch }
@@ -187,7 +189,10 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .demo-head { justify-content:space-between; gap:1.2rem; margin-bottom:1.65rem }
 .demo-head h2 { margin:0 }
 .demo-head fieldset { border:0; margin:0; padding:0; gap:1.6rem; min-inline-size:0 }
-.sr,.demo-head input { position:absolute; width:1px; height:1px; clip-path:inset(50%); margin:0 }
+.sr,.demo-head input {
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+  overflow:hidden; white-space:nowrap; clip-path:inset(50%);
+}
 .demo-head label { cursor:pointer; position:relative }
 .demo-head label span { display:flex; min-height:44px; align-items:center; font-weight:650; color:var(--muted); border-bottom:3px solid transparent }
 .demo-head label:hover :not(:checked) + span { border-color:var(--sky) }
@@ -303,4 +308,12 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .demo-head fieldset { font-size:.83rem }
   .diagram span { font-size:.72rem }
   .instrument { padding-inline:.8rem }
+}
+@media (forced-colors:active) {
+  .actions .download,.samples a { border:1px solid LinkText }
+  .instrument,.mark { border:1px solid CanvasText }
+  .demo-head :checked + span { border-bottom-color:Highlight }
+  .kicker::before,h2::before { background-color:CanvasText }
+  #answer,#report-check dl div:last-child { border-inline-start-color:Highlight }
+  #report-check dl div { border-inline-start-color:CanvasText }
 }

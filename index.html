@@ -25,10 +25,10 @@
       <a href="#experience" data-es="Experiencia">Experience</a>
       <a href="#work" data-es="Proyectos">Projects</a>
       <a href="#contact" data-es="Contacto">Contact</a>
-      <button id="btn-lang-toggle" hidden lang="es" aria-label="Ver en español">ES</button>
+      <button id="btn-lang-toggle" type="button" hidden lang="es" aria-label="Ver en español">ES</button>
     </nav>
   </header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="intro" aria-labelledby="name">
       <div class="wrap lead">
         <div class="portrait">
@@ -64,9 +64,9 @@
           <h2 id="work-title" data-es="Cómo trabajo">How I work</h2>
           <fieldset>
             <legend class="sr" data-es="Elige un ejemplo">Choose an example</legend>
-            <label><input type="radio" name="demo" value="0" checked><span data-es="Marketing">Marketing</span></label>
-            <label><input type="radio" name="demo" value="1"><span data-es="Producto">Product</span></label>
-            <label><input type="radio" name="demo" value="2"><span data-es="Operaciones">Operations</span></label>
+            <label for="demo-0"><input id="demo-0" type="radio" name="demo" value="0" checked><span data-es="Marketing">Marketing</span></label>
+            <label for="demo-1"><input id="demo-1" type="radio" name="demo" value="1"><span data-es="Producto">Product</span></label>
+            <label for="demo-2"><input id="demo-2" type="radio" name="demo" value="2"><span data-es="Operaciones">Operations</span></label>
           </fieldset>
         </div>
         <div class="scenario">
@@ -117,13 +117,13 @@
             </ul>
             <div class="references">
               <a href="#report-check" data-es="Ver un ejemplo de verificación">See a sample report check</a>
-              <a href="#money-group" data-es="Enlace a este puesto">Link to this role</a>
+              <a href="#money-group"><span data-es="Enlace a este puesto">Link to this role</span><span class="sr">: Money Group</span></a>
             </div>
           </details>
         </div>
       </article>
       <article id="red-ventures">
-        <div class="mark"><img src="/logos/rv-primary.webp" alt=""></div>
+        <div class="mark"><img src="/logos/rv-primary.webp" width="370" height="214" alt=""></div>
         <div class="role"><h3>Red Ventures Puerto Rico</h3><small data-es="Equipo de edX">edX team</small><p lang="en">Growth Marketing Analyst</p><small data-es="feb 2025 – ene 2026">Feb 2025 – Jan 2026</small><p lang="en">SEO Associate</p><small data-es="ago 2024 – feb 2025">Aug 2024 – Feb 2025</small></div>
         <div class="story">
           <p data-es="Usé SQL y Python en Databricks para conciliar los informes de GA4 con conjuntos de datos que abarcan más de 40 millones de sesiones.">Used SQL and Python in Databricks to reconcile GA4 reporting against datasets spanning 40M+ sessions.</p>
@@ -136,7 +136,7 @@
               <li data-es="Entre ambos puestos, colaboré en más de 50 pruebas A/B y monitoreé más de 1,250 páginas prioritarias.">Across both roles, I supported 50+ A/B tests and monitored 1,250+ priority pages.</li>
             </ul>
             <div class="references">
-              <a href="#red-ventures" data-es="Enlace a este puesto">Link to this role</a>
+              <a href="#red-ventures"><span data-es="Enlace a este puesto">Link to this role</span><span class="sr">: Red Ventures Puerto Rico</span></a>
             </div>
           </details>
         </div>
@@ -155,7 +155,7 @@
             </ul>
             <div class="references">
               <a href="https://viva-advertising.com/" data-es="Visita la agencia">Visit the agency</a>
-              <a href="#viva-advertising" data-es="Enlace a este puesto">Link to this role</a>
+              <a href="#viva-advertising"><span data-es="Enlace a este puesto">Link to this role</span><span class="sr">: Viva Advertising</span></a>
             </div>
           </details>
         </div>
@@ -174,13 +174,13 @@
             <div class="references">
               <a href="https://linkpuertorico.org/" data-es="Conoce la comunidad">Meet the community</a>
               <a href="#loiza" data-es="Proyecto de Loíza">Loíza project</a>
-              <a href="#link-puerto-rico" data-es="Enlace a este puesto">Link to this role</a>
+              <a href="#link-puerto-rico"><span data-es="Enlace a este puesto">Link to this role</span><span class="sr">: Link Puerto Rico</span></a>
             </div>
           </details>
         </div>
       </article>
       <article id="novu-works">
-        <div class="mark"><img src="/assets/nw-mark-transparent.png" alt=""></div>
+        <div class="mark"><img src="/assets/nw-mark-transparent.png" width="90" height="45" alt=""></div>
         <div class="role"><h3>Novu Works</h3><p lang="en">Technical Consultant</p><small data-es="ago 2017 – dic 2025">Aug 2017 – Dec 2025</small></div>
         <div class="story">
           <p data-es="Asesoré a más de 80 empresas emergentes y pymes en infraestructura, desarrollo de software, SEO y estrategia de marketing.">I advised more than 80 businesses, from startups to midsize companies, on infrastructure, software development, SEO and marketing strategy.</p>
@@ -191,7 +191,7 @@
               <li data-es="Colaboré en el diseño de interfaces y el desarrollo de software. También repasé los procesos diarios con los equipos para identificar tareas repetitivas que podían automatizar con sus herramientas o con IA.">I helped design interfaces and develop software. I also reviewed day-to-day processes with teams to identify repetitive tasks they could automate with existing tools or AI.</li>
             </ul>
             <div class="references">
-              <a href="#novu-works" data-es="Enlace a este puesto">Link to this role</a>
+              <a href="#novu-works"><span data-es="Enlace a este puesto">Link to this role</span><span class="sr">: Novu Works</span></a>
             </div>
           </details>
         </div>
@@ -327,7 +327,7 @@
         </fieldset>
       </form>
       <div class="selection">
-        <output id="match" aria-live="polite"></output>
+        <output id="match" form="preferences" aria-live="polite" aria-atomic="true"></output>
         <a id="preview-pdf" data-es="Vista previa ↗" target="_blank" rel="noopener">Preview PDF ↗</a>
       </div>
       <a id="save-pdf" download data-es="Descargar résumé (PDF)">Download résumé (PDF)</a>

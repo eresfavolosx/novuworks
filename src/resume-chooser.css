@@ -3,16 +3,18 @@
   min-height:46px; padding:.65rem 1.15rem; margin-bottom:.85rem;
 }
 #resume [data-chooser]:focus-visible { outline-color:var(--link) }
-html:has(#resume-dialog[open]) { overflow:hidden }
 #resume-dialog {
   color-scheme:light; border:0; background:#102445; border-radius:1.15rem;
   width:min(33rem,94vw); max-width:94vw; max-height:92vh; max-height:94dvh; padding:0;
-  color:white; overscroll-behavior:contain; overflow-x:hidden; box-shadow:0 1.2rem 5rem #03102759;
+  color:white; overflow-x:hidden; box-shadow:0 1.2rem 5rem #03102759;
   line-height:1.42;
 }
-#resume-dialog::backdrop { background:#030d20a8; backdrop-filter:blur(5px) }
+#resume-dialog:modal { overscroll-behavior:contain }
+#resume-dialog::backdrop {
+  background:#030d20a8; backdrop-filter:blur(5px);
+  overflow:hidden; overscroll-behavior:contain;
+}
 #resume-dialog button { font:inherit; background:none; color:inherit; padding:0; border:0 }
-#dismiss .sr { overflow:hidden }
 #resume-dialog #dismiss {
   position:absolute; top:.65rem; right:.65rem; width:44px; height:44px; border-radius:50%;
   background:#0b1c38; color:white; border:1px solid #ffffff5e;
@@ -76,4 +78,15 @@ html:has(#resume-dialog[open]) { overflow:hidden }
 @media(prefers-reduced-motion:no-preference) {
   #resume-dialog[open],#postcard:not([hidden]) { animation:post-arrive .24s ease-out }
   @keyframes post-arrive { from { opacity:0; transform:translateY(.5rem) } }
+}
+@media (forced-colors:active) {
+  #resume-dialog { border:2px solid CanvasText }
+  #resume [data-chooser],#resume-dialog #dismiss { border:1px solid ButtonText }
+  #resume-dialog #save-pdf,#resume-dialog #postcard .options a { border:1px solid LinkText }
+  .choices label { border:1px solid CanvasText }
+  .choices :checked + label {
+    border:2px solid Highlight; outline:2px solid Highlight; outline-offset:-3px;
+    text-decoration:underline 2px; text-underline-offset:.2em;
+  }
+  #prompt { border-left-color:Highlight }
 }
