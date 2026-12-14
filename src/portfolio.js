@@ -48,16 +48,25 @@ toggleRoles.hidden = false;
 syncRoles();
 
 // Each role link opens the same case on a fresh visit, including former case IDs.
-function revealCase() {
-  const hash = location.hash.slice(1);
+function revealCase(hashOverride = null) {
+  const hash = typeof hashOverride === 'string' ? hashOverride : location.hash.slice(1);
   const oldCases = new Map([['money-group-scale', 'money-group'], ['red-ventures-edx', 'red-ventures']]);
   const target = document.getElementById(oldCases.get(hash) || hash);
   if (!target?.matches('#experience article, #earlier, #report-check')) return;
   const panel = target.matches('details') ? target : target.querySelector('details');
+  if (!panel) return;
   panel.open = true;
   target.scrollIntoView();
 }
-window.addEventListener('hashchange', revealCase);
+window.addEventListener('hashchange', () => revealCase());
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+  const link = event.target?.closest?.('a[href^="#"]');
+  const hash = link?.getAttribute('href')?.slice(1);
+  if (hash && hash === location.hash.slice(1)) {
+    revealCase(hash);
+  }
+});
 
 // Preserve old bookmarks without loading studio code on a recruiter visit.
 const view = params.get('view') || url.hash.slice(1).replace(/^view-/, '');
@@ -70,7 +79,7 @@ if (params.get('view') === 'projects' || studio.includes(view) || view.startsWit
     ['hire','experience'], ['projects','work'], ['resume','resume']]);
   const dest = params.get('resume') === '1' ? 'resume' : params.get('hire') === '1' ? 'experience' : aliases.get(view);
   if (view === 'case-studies' || view === 'dossier') showRoles(true);
-  if (dest) document.getElementById(dest).scrollIntoView();
+  if (dest) document.getElementById(dest)?.scrollIntoView();
   revealCase();
   if (params.get('resume') === '1') openChooser();
 }

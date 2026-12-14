@@ -1,13 +1,25 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { bindDialogLightDismissFallback } from '../src/utils.js';
+registerHooks({
+  load(url, context, nextLoad) {
+    if (url.endsWith('.css')) {
+      return { format: 'module', shortCircuit: true, source: '' };
+    }
+    return nextLoad(url, context);
+  },
+});
+
+const { bindDialogLightDismissFallback } = await import('../src/utils.js');
+const { initChooser } = await import('../src/resume-chooser.js');
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const savedDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'HTMLDialogElement');
+const savedDocDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
 
 function setHtmlDialogElement(value) {
   if (value === undefined) {
@@ -62,6 +74,11 @@ afterEach(() => {
     Object.defineProperty(globalThis, 'HTMLDialogElement', savedDescriptor);
   } else {
     delete globalThis.HTMLDialogElement;
+  }
+  if (savedDocDescriptor) {
+    Object.defineProperty(globalThis, 'document', savedDocDescriptor);
+  } else {
+    delete globalThis.document;
   }
 });
 
@@ -169,6 +186,47 @@ describe('bindDialogLightDismissFallback', () => {
     assert.equal(dialog.listenerCount('pointercancel'), 1);
     assert.equal(dialog.listenerCount('pointerup'), 1);
   });
+
+  it('clears dialog.returnValue on native close events inside initChooser', () => {
+    const dialog = createMockDialog();
+    dialog.returnValue = 'stale-value';
+    dialog.showModal = () => {
+      dialog.open = true;
+    };
+    const noopEl = () => ({
+      href: '/resume.pdf',
+      download: 'resume.pdf',
+      value: '0',
+      hidden: false,
+      textContent: '',
+      elements: { roles: { value: '0' }, sectors: { value: '0' } },
+      addEventListener() {},
+      setAttribute() {},
+      focus() {},
+      replaceChildren() {},
+    });
+    const elements = new Map([['resume-dialog', dialog]]);
+    const doc = {
+      documentElement: { lang: 'en' },
+      getElementById: (id) => {
+        if (!elements.has(id)) elements.set(id, noopEl());
+        return elements.get(id);
+      },
+      querySelector: () => noopEl(),
+      querySelectorAll: () => [],
+      createElement: () => noopEl(),
+    };
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      writable: true,
+      value: doc,
+    });
+
+    initChooser();
+    assert.equal(dialog.listenerCount('close'), 1);
+    dialog.dispatch('close');
+    assert.equal(dialog.returnValue, '');
+  });
 });
 
 describe('portfolio HTML and CSS accessibility invariants', () => {
@@ -254,5 +312,45 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(portfolioCss, /\.sr,\.demo-head input\s*\{[^}]*overflow:\s*hidden[^}]*white-space:\s*nowrap/);
     assert.match(portfolioCss, /\.references a\s*\{\s*position:\s*relative\s*\}/);
     assert.match(portfolioCss, /main:focus:not\(:focus-visible\)\s*\{\s*outline:\s*none\s*\}/);
+
+    const portfolioJs = fs.readFileSync(path.join(ROOT_DIR, 'src/portfolio.js'), 'utf8');
+    assert.match(portfolioJs, /revealCase\(hash\)/);
+    assert.match(portfolioJs, /if\s*\(!panel\)\s*return;/);
+    assert.match(portfolioJs, /document\.getElementById\(dest\)\?\.scrollIntoView\(\)/);
+
+    assert.match(chooserJs, /dialog\.returnValue\s*=\s*''/);
+
+    assert.match(portfolioCss, /nav button\s*\{[^}]*min-inline-size:\s*44px[^}]*min-block-size:\s*44px/);
+    assert.doesNotMatch(portfolioCss, /nav button\s*\{\s*width:\s*32px\s*\}/);
+    assert.match(portfolioCss, /nav a:not\(\.brand\)::after\s*\{[^}]*border-block-end:\s*2px solid var\(--coral\)/);
+    assert.match(
+      portfolioCss,
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*\.skip:focus\s*\{[^}]*LinkText[\s\S]*#streams path\s*\{[^}]*CanvasText[\s\S]*#amount:focus-visible[^}]*outline:\s*3px solid Highlight/
+    );
+
+    assert.match(chooserCss, /\.choices input\s*\{[^}]*overflow:\s*hidden[^}]*white-space:\s*nowrap[^}]*clip-path:\s*inset\(50%\)/);
+    assert.match(chooserCss, /#resume-dialog h2:focus:not\(:focus-visible\)\s*\{\s*outline:\s*none\s*\}/);
+    assert.doesNotMatch(chooserCss, /#resume-dialog h2:focus\s*\{/);
+    assert.match(chooserCss, /#resume-dialog #dismiss:focus-visible\s*\{[^}]*outline:\s*3px solid #ff8eaa/);
+    assert.match(chooserCss, /#resume-dialog:has\(#postcard:not\(\[hidden\]\)\)\s+#dismiss:focus-visible\s*\{\s*outline-color:\s*#b51a48\s*\}/);
+    assert.match(chooserCss, /#resume-dialog #postcard :is\(a,button\):focus-visible\s*\{[^}]*outline:\s*3px solid #b51a48/);
+    assert.match(
+      chooserCss,
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*#resume-dialog #choose-again[\s\S]*outline:\s*2px solid Highlight/
+    );
+
+    for (const relPath of [
+      'index.html',
+      'src/decisions.js',
+      'src/portfolio.js',
+      'src/resume-chooser.js',
+      'src/portfolio.css',
+      'src/resume-chooser.css',
+      'tests/decisions.test.mjs',
+      'tests/portfolio-a11y.test.mjs',
+    ]) {
+      const text = fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8');
+      assert.equal(/[\u201c\u201d]/.test(text), false, `${relPath} must use straight double quotes`);
+    }
   });
 });

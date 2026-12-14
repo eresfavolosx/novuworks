@@ -1,5 +1,5 @@
 // Fictional examples only. Each case keeps its own value across language and topic changes.
-const examples = [
+export const DECISION_EXAMPLES = [
   {
     role: 'money-group', total: 60, value: 48,
     question: ['Can I trust this AI report?', '¿Puedo confiar en este informe de IA?'],
@@ -46,11 +46,35 @@ const examples = [
   }
 ];
 
-const byId = id => document.getElementById(id);
-const picker = byId('decisions');
-const slider = byId('amount');
+const byId = id => (typeof document === 'undefined' ? null : document.getElementById(id));
+const initializedPickers = new WeakSet();
 let spanish = false;
-let active = examples[0];
+let activeIndex = 0;
+let active = DECISION_EXAMPLES[0];
+
+/** Formats the range slider's accessible live value readout. */
+export function formatSliderValueText(passCount, restCount, labels) {
+  return `${passCount} ${labels[1].toLowerCase()}, ${restCount} ${labels[2].toLowerCase()}`;
+}
+
+/** Computes counts, labels, and outcome copy without mutating example state. */
+export function evaluateDecision(index, value, es = false) {
+  const example = DECISION_EXAMPLES[index] ?? DECISION_EXAMPLES[0];
+  const parsed = Number(value);
+  const numeric = Number.isFinite(parsed) ? Math.round(parsed) : example.value;
+  const n = Math.max(0, Math.min(example.total, numeric));
+  const other = example.total - n;
+  const useEs = Boolean(es);
+  const labels = example.labels[Number(useEs)];
+  return {
+    example,
+    n,
+    other,
+    labels,
+    valueText: formatSliderValueText(n, other, labels),
+    answer: example.result(n, useEs),
+  };
+}
 
 function path(d, stroke, width) {
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -63,6 +87,7 @@ function path(d, stroke, width) {
 // The same split threads frame the portrait and carry the proportions in each example.
 function drawSignature() {
   const svg = byId('signature');
+  if (!svg) return;
   svg.setAttribute('viewBox', '-96 0 632 390');
   const lines = [];
   const pulses = [];
@@ -85,14 +110,22 @@ function drawSignature() {
 }
 
 function update() {
-  const n = slider.valueAsNumber;
+  const slider = byId('amount');
+  if (!slider) return;
+  const raw = slider.valueAsNumber;
+  const { n, other, valueText, answer } = evaluateDecision(
+    activeIndex,
+    Number.isFinite(raw) ? raw : slider.value,
+    spanish
+  );
   active.value = n;
-  const other = active.total - n;
-  const labels = active.labels[Number(spanish)];
-  byId('pass').textContent = n;
-  byId('rest').textContent = other;
-  slider.setAttribute('aria-valuetext', n + ' ' + labels[1].toLowerCase() + ', ' + other + ' ' + labels[2].toLowerCase());
-  byId('answer').textContent = active.result(n, spanish);
+  const pass = byId('pass');
+  const rest = byId('rest');
+  const answerEl = byId('answer');
+  if (pass) pass.textContent = n;
+  if (rest) rest.textContent = other;
+  slider.setAttribute('aria-valuetext', valueText);
+  if (answerEl) answerEl.textContent = answer;
   const split = 28 + 68 * n / active.total;
   drawBranch(0, 28, split, 30, n);
   drawBranch(1, split, 96, 94, other);
@@ -100,7 +133,8 @@ function update() {
 
 // The band edges encode exact counts. A few inner lines keep the curves legible at small sizes.
 function drawBranch(index, start, end, center, count) {
-  const group = byId('streams').children[index];
+  const group = byId('streams')?.children[index];
+  if (!group) return;
   const span = 50 * count / active.total;
   const left = t => start + (end - start) * t;
   const right = t => center + span * (t - .5);
@@ -122,28 +156,58 @@ function makeBranch(color) {
   group.append(band, ...Array.from({ length: 11 }, () => path('', color, 1.1)));
   return group;
 }
+
 export function showExamples(es) {
-  spanish = es;
-  const lang = Number(es);
-  const index = Number(picker.querySelector('input:checked').value);
-  active = examples[index];
-  byId('sequence').textContent = '0' + (index + 1) + ' / 03';
-  byId('question').textContent = active.question[lang];
-  byId('situation').textContent = active.setup[lang];
-  byId('total').textContent = active.total;
-  const employer = byId(active.role).querySelector('h3').textContent;
-  byId('related').href = '#' + active.role;
-  byId('related').textContent = (es ? 'Mi trabajo en ' : 'My work at ') + employer + ' →';
+  const picker = byId('decisions');
+  const slider = byId('amount');
+  const streams = byId('streams');
+  if (!picker || !slider || !streams) return;
+  spanish = Boolean(es);
+  const lang = Number(spanish);
+  const checked = picker.querySelector('input:checked');
+  const parsedIndex = Number(checked?.value ?? 0);
+  activeIndex = Number.isInteger(parsedIndex) && parsedIndex >= 0 && parsedIndex < DECISION_EXAMPLES.length ? parsedIndex : 0;
+  active = DECISION_EXAMPLES[activeIndex];
+  const sequence = byId('sequence');
+  const question = byId('question');
+  const situation = byId('situation');
+  const total = byId('total');
+  if (sequence) sequence.textContent = '0' + (activeIndex + 1) + ' / 03';
+  if (question) question.textContent = active.question[lang];
+  if (situation) situation.textContent = active.setup[lang];
+  if (total) total.textContent = active.total;
+  const employer = byId(active.role)?.querySelector('h3')?.textContent ?? '';
+  const related = byId('related');
+  if (related) {
+    related.href = '#' + active.role;
+    related.textContent = (spanish ? 'Mi trabajo en ' : 'My work at ') + employer + ' →';
+  }
   ['unit', 'positive', 'negative', 'adjust'].forEach((id, i) => {
-    byId(id).textContent = active.labels[lang][i];
+    const el = byId(id);
+    if (el) el.textContent = active.labels[lang][i];
   });
   slider.max = active.total;
   slider.value = active.value;
-  byId('streams').replaceChildren(makeBranch('#90c5ff'), makeBranch('#ff738d'));
+  if (streams.children.length !== 2) {
+    streams.replaceChildren(makeBranch('#90c5ff'), makeBranch('#ff738d'));
+  }
   update();
   picker.hidden = false;
 }
 
-drawSignature();
-slider.addEventListener('input', update);
-picker.querySelector('fieldset').addEventListener('change', () => showExamples(spanish));
+/** Idempotently attaches portrait lines and decision-explorer listeners when DOM is available. */
+export function initDecisions() {
+  if (typeof document === 'undefined') return false;
+  const picker = byId('decisions');
+  const slider = byId('amount');
+  if (!picker || !slider || initializedPickers.has(picker)) return false;
+  initializedPickers.add(picker);
+  drawSignature();
+  slider.addEventListener('input', update);
+  picker.querySelector('fieldset')?.addEventListener('change', () => showExamples(spanish));
+  return true;
+}
+
+if (typeof document !== 'undefined') {
+  initDecisions();
+}

@@ -4,7 +4,7 @@
 }
 #resume [data-chooser]:focus-visible { outline-color:var(--link) }
 #resume-dialog {
-  color-scheme:light; border:0; background:#102445; border-radius:1.15rem;
+  border:0; background:#102445; border-radius:1.15rem;
   width:min(33rem,94vw); max-width:94vw; max-height:92vh; max-height:94dvh; padding:0;
   color:white; overflow-x:hidden; box-shadow:0 1.2rem 5rem #03102759;
   line-height:1.42;
@@ -20,11 +20,13 @@
   background:#0b1c38; color:white; border:1px solid #ffffff5e;
   display:grid; place-items:center; font-size:1.65rem; line-height:1;
 }
+#resume-dialog #dismiss:focus-visible { outline:3px solid #ff8eaa; outline-offset:2px }
+#resume-dialog:has(#postcard:not([hidden])) #dismiss:focus-visible { outline-color:#b51a48 }
 #resume-dialog h2::before { display:none }
-#resume-dialog h2:focus { outline:none }
+#resume-dialog h2:focus:not(:focus-visible) { outline:none }
 #resume-dialog a { min-height:44px; display:inline-flex; align-items:center; color:#c7dfff; font-size:.92rem }
 #chooser,.paper { padding:clamp(1.15rem,5vw,2rem) }
-#chooser { background:linear-gradient(140deg,#102444 40%,#1d3965) }
+#chooser { color-scheme:dark; background:linear-gradient(140deg,#102444 40%,#1d3965) }
 #chooser .kicker { font-size:.73rem; letter-spacing:.075em; margin:0 2.45rem 1rem 0; min-height:24px }
 #chooser .kicker::before { width:1.3rem }
 #chooser-title { font-size:clamp(1.45rem,5.6vw,2rem); margin:0 0 .4rem }
@@ -32,7 +34,7 @@
 #preferences fieldset { border:0; padding:0; margin:1.25rem 0; min-inline-size:0 }
 #preferences legend { font-weight:650; padding:0; margin-bottom:.6rem }
 .choices { display:flex; flex-wrap:wrap; gap:.42rem }
-.choices input { position:absolute; clip-path:inset(50%); width:1px; height:1px; margin:0 }
+.choices input { position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; overflow:hidden; white-space:nowrap; clip-path:inset(50%) }
 .choices label {
   border-radius:.58rem; border:1px solid #6d88ae; font-size:.9rem; padding:.5rem .7rem;
   min-height:44px; display:inline-flex; align-items:center; font-weight:550; cursor:pointer;
@@ -50,7 +52,7 @@
 }
 #save-pdf:focus-visible { outline-color:white }
 #resume-dialog #skip-survey { margin:.45rem 0 -.6rem }
-#postcard { background:#fffaf0; color:#11284a }
+#postcard { color-scheme:light; background:#fffaf0; color:#11284a }
 #postcard svg { width:100%; height:auto; display:block; background:#ffe9d4 }
 #postcard .origin { font:650 .76rem ui-monospace,monospace; text-transform:uppercase; letter-spacing:.13em; color:#3e6184 }
 #thanks { font:italic 2rem/1.12 Georgia,serif; letter-spacing:-.03em; margin:.85rem 0 }
@@ -64,7 +66,7 @@
 }
 #resume-dialog #postcard #example { background:#123561; color:white }
 #resume-dialog #postcard .options a:hover { text-decoration:underline }
-#resume-dialog #postcard a:focus-visible { outline:3px solid #b51a48; outline-offset:2px }
+#resume-dialog #postcard :is(a,button):focus-visible { outline:3px solid #b51a48; outline-offset:2px }
 .retry { border-top:1px dashed #93aac3 }
 #resume-dialog #postcard a,#resume-dialog #choose-again { color:#154c8a }
 #resume-dialog .retry a,#resume-dialog #choose-again { font-weight:500; font-size:.85rem; min-height:44px; text-decoration:underline; text-underline-offset:.25em }
@@ -81,7 +83,7 @@
 }
 @media (forced-colors:active) {
   #resume-dialog { border:2px solid CanvasText }
-  #resume [data-chooser],#resume-dialog #dismiss { border:1px solid ButtonText }
+  #resume [data-chooser],#resume-dialog #dismiss,#resume-dialog #choose-again { border:1px solid ButtonText }
   #resume-dialog #save-pdf,#resume-dialog #postcard .options a { border:1px solid LinkText }
   .choices label { border:1px solid CanvasText }
   .choices :checked + label {
@@ -89,4 +91,10 @@
     text-decoration:underline 2px; text-underline-offset:.2em;
   }
   #prompt { border-left-color:Highlight }
+  #resume-dialog :focus-visible,
+  #resume-dialog #dismiss:focus-visible,
+  #resume-dialog:has(#postcard:not([hidden])) #dismiss:focus-visible,
+  #resume-dialog #save-pdf:focus-visible,
+  #resume-dialog #postcard :is(a,button):focus-visible,
+  .choices :focus-visible + label { outline:2px solid Highlight; outline-offset:2px }
 }

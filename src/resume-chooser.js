@@ -36,6 +36,9 @@ export function initChooser() {
   const dialog = id('resume-dialog');
   if (!dialog?.showModal) return () => {};
   bindDialogLightDismissFallback(dialog);
+  dialog.addEventListener('close', () => {
+    dialog.returnValue = '';
+  });
   const general = document.querySelector('.download');
   const form = id('preferences');
   const save = id('save-pdf');

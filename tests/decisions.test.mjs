@@ -1,0 +1,214 @@
+import { afterEach, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  DECISION_EXAMPLES,
+  evaluateDecision,
+  formatSliderValueText,
+  initDecisions,
+  showExamples,
+} from '../src/decisions.js';
+
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const savedDocumentDesc = Object.getOwnPropertyDescriptor(globalThis, 'document');
+
+function setDocument(value) {
+  if (value === undefined) {
+    delete globalThis.document;
+  } else {
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      writable: true,
+      value,
+    });
+  }
+}
+
+function createMockDom() {
+  const byId = new Map();
+
+  class MockElement {
+    constructor(tag, id = '') {
+      this.tagName = tag.toUpperCase();
+      this.id = id;
+      this.children = [];
+      this.attrs = new Map();
+      this.listeners = new Map();
+      this.style = {
+        _props: new Map(),
+        setProperty: (k, v) => this.style._props.set(k, v),
+      };
+      this.hidden = false;
+      this.textContent = '';
+      this.value = '';
+      this.max = 0;
+      this.href = '';
+      this._checkedRadio = null;
+      this._fieldset = null;
+      this._heading = null;
+      if (id) byId.set(id, this);
+    }
+    get firstChild() {
+      return this.children[0] ?? null;
+    }
+    get valueAsNumber() {
+      return Number(this.value);
+    }
+    setAttribute(k, v) {
+      this.attrs.set(k, String(v));
+    }
+    getAttribute(k) {
+      return this.attrs.has(k) ? this.attrs.get(k) : null;
+    }
+    append(...nodes) {
+      this.children.push(...nodes);
+    }
+    replaceChildren(...nodes) {
+      this.children.length = 0;
+      this.children.push(...nodes);
+    }
+    addEventListener(type, fn) {
+      if (!this.listeners.has(type)) this.listeners.set(type, []);
+      this.listeners.get(type).push(fn);
+    }
+    dispatch(type, event = {}) {
+      for (const fn of this.listeners.get(type) ?? []) {
+        fn(event);
+      }
+    }
+    querySelector(selector) {
+      if (selector === 'input:checked') return this._checkedRadio;
+      if (selector === 'fieldset') return this._fieldset;
+      if (selector === 'h3') return this._heading;
+      return null;
+    }
+  }
+
+  const picker = new MockElement('section', 'decisions');
+  const fieldset = new MockElement('fieldset');
+  const checkedRadio = new MockElement('input');
+  checkedRadio.value = '0';
+  picker._fieldset = fieldset;
+  picker._checkedRadio = checkedRadio;
+
+  const slider = new MockElement('input', 'amount');
+  const streams = new MockElement('svg', 'streams');
+  const signature = new MockElement('svg', 'signature');
+  for (const id of ['sequence', 'question', 'situation', 'total', 'pass', 'rest', 'answer', 'related', 'unit', 'positive', 'negative', 'adjust']) {
+    new MockElement(id === 'related' ? 'a' : 'span', id);
+  }
+  for (const [id, name] of [
+    ['money-group', 'Money Group'],
+    ['red-ventures', 'Red Ventures Puerto Rico'],
+    ['viva-advertising', 'Viva Advertising'],
+  ]) {
+    const article = new MockElement('article', id);
+    const h3 = new MockElement('h3');
+    h3.textContent = name;
+    article._heading = h3;
+  }
+
+  const doc = {
+    getElementById: (id) => byId.get(id) ?? null,
+    createElementNS: (_ns, tag) => new MockElement(tag),
+  };
+
+  return { doc, picker, fieldset, checkedRadio, slider, streams, signature, byId };
+}
+
+afterEach(() => {
+  if (savedDocumentDesc) {
+    Object.defineProperty(globalThis, 'document', savedDocumentDesc);
+  } else {
+    delete globalThis.document;
+  }
+});
+
+describe('decisions interactive explorer', () => {
+  it('is SSR-safe when document is unavailable', () => {
+    setDocument(undefined);
+    assert.equal(initDecisions(), false);
+    assert.doesNotThrow(() => showExamples(false));
+  });
+
+  it('evaluates all three scenarios across EN/ES boundaries and clamps invalid inputs', () => {
+    assert.equal(DECISION_EXAMPLES.length, 3);
+    const source = fs.readFileSync(path.join(ROOT_DIR, 'src/decisions.js'), 'utf8');
+    assert.equal(/[\u201c\u201d]/.test(source), false, 'decisions.js must use straight double quotes');
+
+    const zeroEn = evaluateDecision(0, 0, false);
+    assert.match(zeroEn.answer, /undefined/);
+    assert.equal(zeroEn.valueText, '0 qualified, 60 unqualified');
+
+    const targetEs = evaluateDecision(0, 48, true);
+    assert.match(targetEs.answer, /^\$25 por contacto calificado\. Justo en la meta\.$/);
+    assert.equal(targetEs.valueText, '48 calificados, 12 sin calificar');
+
+    const clampedLow = evaluateDecision(0, -10, false);
+    assert.equal(clampedLow.n, 0);
+    assert.equal(clampedLow.other, 60);
+
+    const clampedHigh = evaluateDecision(0, 999, false);
+    assert.equal(clampedHigh.n, 60);
+    assert.match(clampedHigh.answer, /^\$20 per qualified lead\. Below target\.$/);
+
+    const fallbackValue = evaluateDecision(1, 'not-a-number', false);
+    assert.equal(fallbackValue.n, 32);
+    assert.match(fallbackValue.answer, /38 left midway/);
+
+    const tieEs = evaluateDecision(1, 40, true);
+    assert.match(tieEs.answer, /Perdimos 30 en cada paso/);
+
+    const overCapEn = evaluateDecision(2, 24, false);
+    assert.match(overCapEn.answer, /6 over capacity/);
+    assert.equal(
+      overCapEn.valueText,
+      formatSliderValueText(overCapEn.n, overCapEn.other, overCapEn.labels)
+    );
+  });
+
+  it('draws portrait threads, updates DOM state, and reuses stream branch groups across updates', () => {
+    const { doc, picker, fieldset, checkedRadio, slider, streams, signature, byId } = createMockDom();
+    setDocument(doc);
+
+    assert.equal(initDecisions(), true);
+    assert.equal(initDecisions(), false);
+    assert.equal(signature.getAttribute('viewBox'), '-96 0 632 390');
+    assert.equal(signature.children.length, 46);
+    assert.equal(signature.children.filter((node) => node.getAttribute('class') === 'pulse').length, 4);
+
+    showExamples(false);
+    assert.equal(picker.hidden, false);
+    assert.equal(streams.children.length, 2);
+    const [firstBranch, secondBranch] = streams.children;
+    assert.equal(byId.get('sequence').textContent, '01 / 03');
+    assert.equal(byId.get('pass').textContent, 48);
+    assert.equal(byId.get('rest').textContent, 12);
+    assert.equal(byId.get('related').href, '#money-group');
+    assert.equal(slider.getAttribute('aria-valuetext'), '48 qualified, 12 unqualified');
+
+    checkedRadio.value = '1';
+    fieldset.dispatch('change');
+    assert.equal(streams.children[0], firstBranch);
+    assert.equal(streams.children[1], secondBranch);
+    assert.equal(byId.get('sequence').textContent, '02 / 03');
+    assert.equal(slider.max, 70);
+    assert.equal(byId.get('related').href, '#red-ventures');
+
+    slider.value = '40';
+    slider.dispatch('input');
+    assert.match(byId.get('answer').textContent, /Both steps lost 30/);
+    assert.equal(byId.get('pass').textContent, 40);
+    assert.equal(byId.get('rest').textContent, 30);
+
+    showExamples(true);
+    assert.equal(streams.children[0], firstBranch);
+    assert.equal(streams.children[1], secondBranch);
+    assert.match(byId.get('answer').textContent, /Perdimos 30/);
+    assert.equal(byId.get('related').textContent, 'Mi trabajo en Red Ventures Puerto Rico →');
+    assert.equal(slider.getAttribute('aria-valuetext'), '40 terminaron, 30 salieron');
+  });
+});
