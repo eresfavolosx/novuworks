@@ -363,6 +363,10 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   #amount:focus-visible,.download:focus-visible,.drive:focus-visible,:focus-visible { outline:3px solid Highlight }
   .carousel-btn,.carousel-marker { border:1px solid ButtonText }
   .carousel-marker[aria-current="true"] { background:Highlight; border:2px solid Highlight }
+  .role-visual { border:1px solid CanvasText; background:Canvas }
+  .role-visual svg line,.role-visual svg path,.role-visual svg rect,.role-visual svg circle { stroke:CanvasText }
+  .role-visual svg .rv-badge,.role-visual svg .rv-check,.role-visual svg .rv-stream-b,.role-visual svg .rv-lift,.role-visual svg .rv-circuit { stroke:Highlight }
+  .role-visual svg .rv-hub,.role-visual svg .rv-dot,.role-visual svg .rv-spark { fill:Highlight }
 }
 
 /* Featured Projects Carousel */
@@ -418,4 +422,160 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 @media (prefers-color-scheme:dark) {
   .carousel-marker { background:#a0c6ff55; background-clip:padding-box }
   .carousel-marker[aria-current="true"] { background:#ff6584; background-clip:padding-box }
+}
+
+/* Role Visual Summaries */
+.role-visual {
+  --rv-surface:#f2f6fc;
+  --rv-muted:#6c86ad;
+  --rv-primary:#164fa0;
+  --rv-accent:#d92b52;
+  margin:.85rem 0 .45rem;
+  max-width:38rem;
+  padding:.65rem .9rem .7rem;
+  border-radius:.65rem;
+  background:var(--rv-surface);
+  border:1px solid var(--rule);
+}
+@media (prefers-color-scheme:dark) {
+  .role-visual {
+    --rv-surface:#11233e;
+    --rv-muted:#6c8eb8;
+    --rv-primary:#a0c6ff;
+    --rv-accent:#ff6584;
+  }
+}
+.rv-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:.25rem .75rem;
+  margin-bottom:.45rem;
+  font-size:.8rem;
+  line-height:1.3;
+}
+.rv-title { color:var(--muted); font-weight:600 }
+.rv-metric { color:var(--rv-accent); font-weight:700; font-variant-numeric:tabular-nums }
+.role-visual svg {
+  display:block;
+  width:100%;
+  height:auto;
+  overflow:visible;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  /* Project card SVG animations (finite hover/focus-within feedback) */
+  .feature svg :is(.vm-node,.migrate-arrow,.status-dot,.wf-node,.trend-dot,.funnel-dot),
+  #loiza svg .bridge-cable {
+    transform-box:fill-box;
+    transform-origin:center;
+    transition:transform .42s cubic-bezier(.22,.78,.3,1), opacity .35s ease;
+  }
+  .feature svg .redline-arc {
+    opacity:.78;
+    transition:opacity .35s ease;
+  }
+  .feature svg :is(.migrate-shaft,.app-bar,.flow-link,.verify-ring,.verify-check,.trend-line,.funnel-branch,.funnel-win),
+  #loiza svg .bridge-cable {
+    stroke-dasharray:102;
+    stroke-dashoffset:0;
+  }
+
+  /* #eventiu: VM Scale Sets migrating to App Service container */
+  .feature:is(:hover,:focus-within) .vm-node { transform:translateX(4px) }
+  .feature:is(:hover,:focus-within) .vm-2 { transition-delay:.05s }
+  .feature:is(:hover,:focus-within) .vm-3 { transition-delay:.1s }
+  .feature:is(:hover,:focus-within) .migrate-arrow { transform:translateX(5px) }
+  .feature:is(:hover,:focus-within) .migrate-shaft { animation:svg-draw .5s ease-out }
+  .feature:is(:hover,:focus-within) .app-bar { animation:svg-draw .55s ease-out backwards }
+  .feature:is(:hover,:focus-within) .app-bar-1 { animation-delay:.06s }
+  .feature:is(:hover,:focus-within) .app-bar-2 { animation-delay:.14s }
+  .feature:is(:hover,:focus-within) .app-bar-3 { animation-delay:.22s }
+  .feature:is(:hover,:focus-within) .status-dot { transform:scale(1.22); transition-delay:.24s }
+
+  /* #ai-workflows: Source-field verification flow */
+  .feature:is(:hover,:focus-within) .wf-src { transform:scale(1.08) }
+  .feature:is(:hover,:focus-within) .wf-mid-1,
+  .feature:is(:hover,:focus-within) .wf-mid-2 { transform:scale(1.06); transition-delay:.06s }
+  .feature:is(:hover,:focus-within) .flow-link { animation:svg-draw .45s ease-out backwards }
+  .feature:is(:hover,:focus-within) .flow-link-3,
+  .feature:is(:hover,:focus-within) .flow-link-4 { animation-delay:.12s }
+  .feature:is(:hover,:focus-within) .verify-ring { animation:svg-draw .55s .18s ease-out backwards }
+  .feature:is(:hover,:focus-within) .verify-check { animation:svg-draw .42s .32s ease-out backwards }
+
+  /* #edx-analytics: GA4 + Databricks reconciliation */
+  .feature:is(:hover,:focus-within) .trend-ga4 { animation:svg-draw .7s ease-out }
+  .feature:is(:hover,:focus-within) .trend-dbx { animation:svg-draw .7s .08s ease-out backwards }
+  .feature:is(:hover,:focus-within) .trend-dot-1 { transform:scale(1.25); transition-delay:.12s }
+  .feature:is(:hover,:focus-within) .trend-dot-2 { transform:scale(1.28); transition-delay:.2s }
+
+  /* #jobhelper: Application pipeline funnel */
+  .feature:is(:hover,:focus-within) .funnel-branch { animation:svg-draw .55s ease-out backwards }
+  .feature:is(:hover,:focus-within) .funnel-branch-2 { animation-delay:.06s }
+  .feature:is(:hover,:focus-within) .funnel-branch-3 { animation-delay:.12s }
+  .feature:is(:hover,:focus-within) .funnel-win { animation:svg-draw .68s .1s ease-out backwards }
+  .feature:is(:hover,:focus-within) .funnel-dot { transform:scale(1.28); transition-delay:.22s }
+
+  /* #teslagas: Redline accent alongside existing .needle */
+  .feature:is(:hover,:focus-within) .redline-arc { opacity:1 }
+
+  /* #loiza: Broadband bridge cable */
+  #loiza:is(:hover,:focus-within) .bridge-cable { animation:svg-draw .7s ease-out }
+
+  /* Experience role visual summaries: finite entrance + hover/focus/open replay */
+  .role-visual :is(.rv-bar,.rv-node,.rv-badge,.rv-stage,.rv-dot,.rv-peer,.rv-hub,.rv-mod,.rv-spark) {
+    transform-box:fill-box;
+    transform-origin:center;
+    transition:transform .38s cubic-bezier(.22,.78,.3,1);
+  }
+  .role-visual .rv-bar {
+    transform-origin:center bottom;
+    animation:rv-bar-in .6s calc(.06s * var(--i, 0)) ease-out backwards;
+  }
+  .role-visual :is(.rv-trace,.rv-check,.rv-stream-a,.rv-stream-b,.rv-handoff,.rv-lift,.rv-spoke,.rv-circuit) {
+    stroke-dasharray:102;
+    stroke-dashoffset:0;
+    animation:svg-draw .75s ease-out backwards;
+  }
+  .role-visual .rv-spoke { animation-delay:calc(.05s * var(--i, 0)) }
+  .role-visual .rv-check { animation-delay:.22s }
+  .role-visual .rv-stream-b { animation-delay:.1s }
+  .role-visual .rv-lift { animation-delay:.16s }
+
+  #experience article:is(:hover,:focus-within) .rv-bar,
+  .story:has(> details[open]) .rv-bar {
+    animation-name:rv-bar-replay;
+  }
+  #experience article:is(:hover,:focus-within) :is(.rv-trace,.rv-check,.rv-stream-a,.rv-stream-b,.rv-handoff,.rv-lift,.rv-spoke,.rv-circuit),
+  .story:has(> details[open]) :is(.rv-trace,.rv-check,.rv-stream-a,.rv-stream-b,.rv-handoff,.rv-lift,.rv-spoke,.rv-circuit) {
+    animation-name:svg-draw-replay;
+  }
+  #experience article:is(:hover,:focus-within) :is(.rv-node,.rv-dot,.rv-peer,.rv-hub,.rv-spark,.rv-badge),
+  .story:has(> details[open]) :is(.rv-node,.rv-dot,.rv-peer,.rv-hub,.rv-spark,.rv-badge) {
+    transform:scale(1.16);
+    transition-delay:calc(.04s * var(--i, 0));
+  }
+  #experience article:is(:hover,:focus-within) :is(.rv-stage,.rv-mod),
+  .story:has(> details[open]) :is(.rv-stage,.rv-mod) {
+    transform:translateY(-2px);
+    transition-delay:calc(.04s * var(--i, 0));
+  }
+
+  @keyframes svg-draw {
+    from { stroke-dashoffset:102 }
+    to { stroke-dashoffset:0 }
+  }
+  @keyframes svg-draw-replay {
+    from { stroke-dashoffset:102 }
+    to { stroke-dashoffset:0 }
+  }
+  @keyframes rv-bar-in {
+    from { transform:scaleY(.2); opacity:.4 }
+    to { transform:scaleY(1); opacity:1 }
+  }
+  @keyframes rv-bar-replay {
+    from { transform:scaleY(.72) }
+    to { transform:scaleY(1) }
+  }
 }
