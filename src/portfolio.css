@@ -367,6 +367,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .role-visual svg line,.role-visual svg path,.role-visual svg rect,.role-visual svg circle { stroke:CanvasText }
   .role-visual svg .rv-badge,.role-visual svg .rv-check,.role-visual svg .rv-stream-b,.role-visual svg .rv-lift,.role-visual svg .rv-circuit { stroke:Highlight }
   .role-visual svg .rv-hub,.role-visual svg .rv-dot,.role-visual svg .rv-spark { fill:Highlight }
+  .press-list li { border:1px solid CanvasText; background:Canvas }
 }
 
 /* Featured Projects Carousel */
@@ -587,4 +588,60 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
     from { transform:scaleY(.72) }
     to { transform:scaleY(1) }
   }
+}
+
+/* Press / In the news */
+.press-list {
+  --press-surface:#f2f6fc;
+  --press-accent:#c62448;
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:1.15rem;
+}
+@media (prefers-color-scheme:dark) {
+  .press-list {
+    --press-surface:#11233e;
+    --press-accent:#ff7a94;
+  }
+}
+.press-list li {
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+  padding:1.35rem 1.4rem;
+  border-radius:.85rem;
+  background:var(--press-surface);
+  border:1px solid var(--rule);
+}
+.press-source {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:.5rem;
+  font-size:.82rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.press-outlet { color:var(--press-accent) }
+.press-source time,.press-source span:last-child { color:var(--muted) }
+.press-list h3 { font-size:1.18rem; line-height:1.25 }
+.press-list p { color:var(--muted); font-size:.97rem; text-wrap:pretty; margin:0 }
+.press-list a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin-top:auto;
+  font-size:.95rem;
+}
+.press-list a::after { content:"↗"; margin-left:.35em; font-size:.88em }
+@media (max-width:850px) {
+  .press-list { grid-template-columns:1fr }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .press-list li { transition:transform .24s ease-out }
+  .press-list li:is(:hover,:focus-within) { transform:translateY(-2px) }
 }
