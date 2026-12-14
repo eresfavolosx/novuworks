@@ -361,4 +361,61 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   #streams g:first-child path:first-child { fill:Highlight; fill-opacity:.35; stroke:none }
   #streams g:last-child path:first-child { fill:CanvasText; fill-opacity:.22; stroke:none }
   #amount:focus-visible,.download:focus-visible,.drive:focus-visible,:focus-visible { outline:3px solid Highlight }
+  .carousel-btn,.carousel-marker { border:1px solid ButtonText }
+  .carousel-marker[aria-current="true"] { background:Highlight; border:2px solid Highlight }
+}
+
+/* Featured Projects Carousel */
+.project-carousel { position:relative; margin-bottom:1.25rem }
+.carousel-track {
+  display:flex; gap:1.25rem; overflow-x:auto; scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain; touch-action:manipulation; scrollbar-width:none;
+}
+.carousel-track::-webkit-scrollbar { display:none }
+@media (prefers-reduced-motion:no-preference) {
+  .carousel-track { scroll-behavior:smooth }
+}
+.carousel-track > .feature {
+  flex:0 0 100%; scroll-snap-align:center; margin-bottom:0; box-sizing:border-box;
+  padding-inline:4.25rem;
+}
+@media(max-width:700px) {
+  .carousel-track > .feature { padding-inline:3.25rem }
+}
+.carousel-track > :first-child {
+  order:clamp(0, var(--current) - (var(--children-count, sibling-count()) - 3), 1);
+}
+.carousel-track > :last-child {
+  order:calc(-1 * clamp(0, 2 - var(--current), 1));
+}
+.carousel-controls {
+  position:absolute; inset:0 0 2.5rem 0; display:flex; justify-content:space-between;
+  align-items:center; pointer-events:none; z-index:3; padding-inline:.55rem;
+}
+.carousel-btn {
+  pointer-events:auto; min-width:44px; min-height:44px; border-radius:999px;
+  border:1px solid #a0c6ff66; background:#0c1c37e6; color:#fff;
+  display:inline-flex; align-items:center; justify-content:center;
+  cursor:pointer; touch-action:manipulation;
+}
+.carousel-btn:hover { border-color:#fff; background:#14305e }
+.carousel-btn:focus-visible,.carousel-marker:focus-visible,.carousel-track:focus-visible {
+  outline:3px solid var(--link); outline-offset:3px;
+}
+.carousel-markers {
+  display:flex; justify-content:center; align-items:center; gap:.25rem; margin-top:.75rem;
+}
+.carousel-marker {
+  box-sizing:border-box; width:28px; height:28px; padding:9px; border:0; border-radius:999px;
+  background:#50749f80; background-clip:padding-box; cursor:pointer; touch-action:manipulation;
+  transition:width .18s ease, background-color .18s ease;
+}
+.carousel-marker[aria-current="true"] {
+  width:42px; padding:9px 8px; background:var(--coral); background-clip:padding-box;
+}
+.slide-meta { color:#b7d4ff; font-size:.93rem; align-self:center }
+.samples.single-sample { grid-template-columns:1fr }
+@media (prefers-color-scheme:dark) {
+  .carousel-marker { background:#a0c6ff55; background-clip:padding-box }
+  .carousel-marker[aria-current="true"] { background:#ff6584; background-clip:padding-box }
 }

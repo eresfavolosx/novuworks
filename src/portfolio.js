@@ -1,5 +1,6 @@
 import { showExamples } from './decisions.js';
 import { initChooser } from './resume-chooser.js';
+import { initCarousel, updateCarouselLocale } from './carousel.js';
 import { initFirebase } from './firebase.js';
 
 const url = new URL(location.href);
@@ -7,11 +8,15 @@ const params = url.searchParams;
 const language = document.querySelector('#btn-lang-toggle');
 const translations = Array.from(document.querySelectorAll('[data-es]'), node => [node, node.textContent]);
 
+const projectCarousel = document.querySelector('#project-carousel');
+initCarousel(projectCarousel);
+
 function localize(lang) {
   const spanish = lang === 'es';
   document.documentElement.lang = spanish ? 'es' : 'en';
   for (const [node, english] of translations) node.textContent = spanish ? node.dataset.es : english;
   showExamples(spanish);
+  updateCarouselLocale(projectCarousel, spanish);
   language.lang = spanish ? 'en' : 'es';
   language.textContent = spanish ? 'EN' : 'ES';
   language.setAttribute('aria-label', spanish ? 'View in English' : 'Ver en español');
