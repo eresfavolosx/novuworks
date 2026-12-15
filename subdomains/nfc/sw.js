@@ -1,4 +1,4 @@
-self.__TOCAITO_SHELL__ = {"version":"45fc9608f268e90b","assets":["manifest.json","logo.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","novu-intro.js","assets/index-C6557RN6.js","assets/index-DqgzwK-I.js","assets/index-qeDl4EKY.css","assets/web-BwSk5dCW.js","assets/web-kVvA6CDZ.js","assets/web-p3ZCYpT7.js","assets/web-xGgCoxLS.js"]};
+self.__TOCAITO_SHELL__ = {"version":"6320afe0d2faceb1","assets":["manifest.json","logo.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","novu-intro.js","assets/index-B_P0Oi7j.js","assets/index-BmZmNL2a.css","assets/index-IMnPT_az.js","assets/web-BJFEWWH2.js","assets/web-Cr5TUpCN.js","assets/web-DRc-LwQH.js","assets/web-ZU5tbSy9.js"]};
 const scope = new URL(self.registration.scope);
 const build = self.__TOCAITO_SHELL__ || { version: 'development', assets: [] };
 const prefix = 'nfc-tag-manager:' + scope.pathname + ':';
