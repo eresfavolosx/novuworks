@@ -1,5 +1,6 @@
 export function updateCarouselLocale(rootEl, spanish) {
   if (!rootEl) return;
+  rootEl.setAttribute('aria-roledescription', spanish ? 'carrusel' : 'carousel');
   rootEl.setAttribute('aria-label', spanish ? 'Proyectos destacados' : 'Featured projects');
   const prevBtn = rootEl.querySelector('[data-direction="previous"]');
   const nextBtn = rootEl.querySelector('[data-direction="next"]');
@@ -14,6 +15,7 @@ export function updateCarouselLocale(rootEl, spanish) {
   const total = slides.length;
   const markers = markersNav ? Array.from(markersNav.children) : [];
   slides.forEach((slide, idx) => {
+    slide.setAttribute('aria-roledescription', spanish ? 'diapositiva' : 'slide');
     slide.setAttribute('aria-label', `${idx + 1} ${spanish ? 'de' : 'of'} ${total}`);
     const title = slide.querySelector('h3')?.textContent?.trim() || (spanish ? `Proyecto ${idx + 1}` : `Project ${idx + 1}`);
     slide.dataset.markerName = title;
@@ -222,6 +224,20 @@ export function initCarousel(rootEl) {
       debounceTimer = setTimeout(() => handleSettle(true), 120);
     }, { passive: true });
   }
+
+  // Keep the page's own keys available when a link inside a project has focus.
+  track.addEventListener('keydown', (event) => {
+    if (event.target !== track || event.defaultPrevented || event.altKey ||
+        event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === 'Home' || event.key === 'End') {
+      queuedDirection = 0;
+      scrollToSlide(event.key === 'Home' ? 0 : total - 1, { fromMarker: true });
+    } else {
+      stepByDirection(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
 
   prevBtn?.addEventListener('click', () => stepByDirection(-1));
   nextBtn?.addEventListener('click', () => stepByDirection(1));

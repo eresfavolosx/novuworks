@@ -394,3 +394,34 @@ test('projects pair each public demo with its source in both languages', async t
     assert.equal(await card.locator('.showcase-landing-btn').count(), 0);
   }
 });
+
+test('featured projects support keyboard navigation, wraparound and Spanish labels', async t => {
+  const page = await localPage(t, 'dist');
+  await page.setViewportSize({ width: 375, height: 780 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('https://demo.test/index.html?lang=es#work');
+  const track = page.locator('.carousel-track');
+  const markers = page.locator('.carousel-marker');
+  const count = await markers.count();
+  assert.ok(count >= 3);
+  assert.equal(await page.locator('#project-carousel').getAttribute('aria-roledescription'), 'carrusel');
+  assert.equal(await track.locator('[aria-roledescription="diapositiva"]').count(), count);
+  await track.focus();
+  for (const [key, index] of [['ArrowRight', 1], ['End', count - 1], ['ArrowRight', 0],
+    ['ArrowLeft', count - 1], ['Home', 0]]) {
+    await page.keyboard.press(key);
+    await page.waitForFunction(i => {
+      const track = document.querySelector('.carousel-track');
+      const marker = document.querySelector('.carousel-marker[aria-current="true"]');
+      const r = track.children[i].getBoundingClientRect();
+      const box = track.getBoundingClientRect();
+      return marker?.dataset.slideIndex === String(i) &&
+        Math.abs(r.left + r.width / 2 - box.left - box.width / 2) < 2 &&
+        track.style.getPropertyValue('--current') === String(i);
+    }, index);
+    assert.ok(await track.evaluate(el => document.activeElement === el));
+    assert.equal(await page.locator('.carousel-marker[aria-current]').count(), 1);
+  }
+  assert.equal(await track.evaluate(el => el.dispatchEvent(new KeyboardEvent('keydown',
+    { key: 'ArrowLeft', ctrlKey: true, cancelable: true }))), true);
+});
