@@ -6,6 +6,13 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="description" content="BizPay: Human-Centric Instant Settlement, Creator Payouts & ATH Móvil Interactive Prototype">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <script>
+    if (location.pathname === '/subdomains/bizpay') {
+      const base = document.createElement('base');
+      base.href = '/subdomains/bizpay/';
+      document.head.appendChild(base);
+    }
+  </script>
   <link rel="icon" href="images/athmovil-logo.png">
   <title>BizPay · Human-Centric Instant Payment &amp; Settlement Prototype</title>
 

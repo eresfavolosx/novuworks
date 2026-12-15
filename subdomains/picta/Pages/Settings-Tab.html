@@ -31,15 +31,16 @@
             <!-- App Configuration -->
             <section class="settings-section">
                 <h2 class="section-title">Camera & Speech Preferences</h2>
-                
+                <p id="preference-status" role="status" hidden>Settings cannot be saved. Allow site storage to keep your preferences.</p>
+
                 <div class="setting-row">
                     <div class="setting-info">
-                        <h4>Voice Announcements (TTS)</h4>
+                        <h3 id="label-tts">Voice Announcements (TTS)</h3>
                         <p>Automatically speaks the identified color name aloud when tapping the screen.</p>
                     </div>
                     <div>
                         <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect" for="switch-tts">
-                            <input type="checkbox" id="switch-tts" class="mdl-switch__input" checked>
+                            <input type="checkbox" id="switch-tts" class="mdl-switch__input" aria-labelledby="label-tts" checked>
                             <span class="mdl-switch__label"></span>
                         </label>
                     </div>
@@ -47,12 +48,12 @@
 
                 <div class="setting-row">
                     <div class="setting-info">
-                        <h4>Haptic Feedback</h4>
+                        <h3 id="label-haptic">Haptic Feedback</h3>
                         <p>Vibrates the device slightly when capturing snapshots or identifying colors.</p>
                     </div>
                     <div>
                         <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect" for="switch-haptic">
-                            <input type="checkbox" id="switch-haptic" class="mdl-switch__input" checked>
+                            <input type="checkbox" id="switch-haptic" class="mdl-switch__input" aria-labelledby="label-haptic" checked>
                             <span class="mdl-switch__label"></span>
                         </label>
                     </div>
@@ -60,12 +61,12 @@
 
                 <div class="setting-row">
                     <div class="setting-info">
-                        <h4>High-Definition Processing</h4>
+                        <h3 id="label-hd">High-Definition Processing</h3>
                         <p>Requests full 1080p sensor resolution for fine text and intricate patterns.</p>
                     </div>
                     <div>
                         <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect" for="switch-hd">
-                            <input type="checkbox" id="switch-hd" class="mdl-switch__input" checked>
+                            <input type="checkbox" id="switch-hd" class="mdl-switch__input" aria-labelledby="label-hd" checked>
                             <span class="mdl-switch__label"></span>
                         </label>
                     </div>
@@ -75,7 +76,7 @@
             <!-- CVD Education & Scientific Foundation -->
             <section class="settings-section">
                 <h2 class="section-title">About Color Vision Deficiency (CVD)</h2>
-                
+
                 <div class="cvd-info-card">
                     <strong>What is Daltonization?</strong>
                     <br>
@@ -99,19 +100,19 @@
                 <h2 class="section-title">About Picta</h2>
                 <div class="setting-row">
                     <div class="setting-info">
-                        <h4>Application</h4>
+                        <h3>Application</h3>
                         <p>Picta Assistive Vision Engine v2.0</p>
                     </div>
                 </div>
                 <div class="setting-row">
                     <div class="setting-info">
-                        <h4>Lead Engineer</h4>
+                        <h3>Lead Engineer</h3>
                         <p>Fabián Vélez Vicente</p>
                     </div>
                 </div>
                 <div class="setting-row">
                     <div class="setting-info">
-                        <h4>Open Source Repository</h4>
+                        <h3>Open Source Repository</h3>
                         <p><a href="https://github.com/eresfavolosx/Picta" target="_blank" rel="noopener noreferrer" style="color: var(--picta-primary); text-decoration: none;">github.com/eresfavolosx/Picta</a></p>
                     </div>
                 </div>
@@ -131,7 +132,7 @@
                     </div>
                 </a>
             </div>
-            <a href="Settings-Tab.html" class="nav-tab-btn active" title="App Settings">
+            <a href="Settings-Tab.html" class="nav-tab-btn active" title="App Settings" aria-current="page">
                 <svg class="picta-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4h4v4H8zM14 10h4v4h-4zM6 16h4v4H6z"/></svg>
                 <span class="nav-label">Settings</span>
             </a>
@@ -146,26 +147,54 @@
             const switchHaptic = document.getElementById('switch-haptic');
             const switchHd = document.getElementById('switch-hd');
 
-            // Load stored prefs
-            if (localStorage.getItem('picta_tts') === 'false') {
-                switchTts.checked = false;
-            }
-            if (localStorage.getItem('picta_haptic') === 'false') {
-                switchHaptic.checked = false;
-            }
-            if (localStorage.getItem('picta_hd') === 'false') {
-                switchHd.checked = false;
+            function syncSwitch(inputEl, isEnabled) {
+                if (!inputEl) return;
+                const label = inputEl.closest('.mdl-js-switch');
+                if (label && label.MaterialSwitch) {
+                    if (isEnabled) {
+                        label.MaterialSwitch.on();
+                    } else {
+                        label.MaterialSwitch.off();
+                    }
+                } else {
+                    inputEl.checked = isEnabled;
+                    if (label) {
+                        label.classList.toggle('is-checked', isEnabled);
+                    }
+                }
             }
 
-            switchTts.addEventListener('change', () => {
-                localStorage.setItem('picta_tts', switchTts.checked);
-            });
-            switchHaptic.addEventListener('change', () => {
-                localStorage.setItem('picta_haptic', switchHaptic.checked);
-            });
-            switchHd.addEventListener('change', () => {
-                localStorage.setItem('picta_hd', switchHd.checked);
-            });
+            const switches = [
+                [switchTts, 'picta_tts'],
+                [switchHaptic, 'picta_haptic'],
+                [switchHd, 'picta_hd']
+            ];
+            function storageUnavailable() {
+                document.getElementById('preference-status').hidden = false;
+                for (const [input] of switches) input.disabled = true;
+            }
+            function syncAllSwitches() {
+                try {
+                    for (const [input, key] of switches) syncSwitch(input, localStorage.getItem(key) !== 'false');
+                } catch {
+                    storageUnavailable();
+                }
+            }
+
+            // Load stored prefs immediately and re-sync after MDL upgrades on window load
+            syncAllSwitches();
+            window.addEventListener('load', syncAllSwitches);
+
+            for (const [input, key] of switches) {
+                input.addEventListener('change', () => {
+                    try {
+                        localStorage.setItem(key, String(input.checked));
+                    } catch {
+                        syncSwitch(input, !input.checked);
+                        storageUnavailable();
+                    }
+                });
+            }
         })();
     </script>
     <script src="../novu-intro.js" data-project="picta" defer></script>

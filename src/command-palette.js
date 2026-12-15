@@ -246,9 +246,10 @@ export class CommandPalette {
     // Global Cmd+K / Ctrl+K toggle (native <dialog> handles Escape)
     const opts = this.listenerOptions;
     window.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.defaultPrevented) return;
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key?.toLowerCase() === 'k') {
         e.preventDefault();
-        this.toggle();
+        if (!e.repeat) this.toggle();
       }
     }, opts);
 
@@ -312,6 +313,8 @@ export class CommandPalette {
 
     // Sync state on native <dialog> close (Escape or light-dismiss)
     this.modal.addEventListener('close', () => {
+      // Native close events can arrive after a second shortcut already reopened the dialog.
+      if (this.modal.open) return;
       this.clearLiveAnnouncement();
       this.input?.setAttribute('aria-expanded', 'false');
       this.input?.removeAttribute('aria-activedescendant');

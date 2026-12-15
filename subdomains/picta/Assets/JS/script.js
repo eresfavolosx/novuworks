@@ -76,23 +76,23 @@
   ];
 
   // --- Application State ---
-  function readPictaPref(key, fallback = true) {
+  function preferenceEnabled(key) {
     try {
-      const val = localStorage.getItem(key);
-      if (val === 'false') return false;
-      if (val === 'true') return true;
-    } catch (_) {}
-    return fallback;
+      return localStorage.getItem(key) !== 'false';
+    } catch {
+      // The viewfinder and sample images still work without site storage.
+      return true;
+    }
   }
 
   const state = {
     cameraStream: null,
     facingMode: 'environment', // 'environment' (back) or 'user' (selfie)
     currentFilter: 'normal',
-    isSpeechEnabled: readPictaPref('picta_tts', true),
-    isHapticEnabled: readPictaPref('picta_haptic', true),
-    isHdEnabled: readPictaPref('picta_hd', true),
-    activeSource: 'camera', // 'camera' or 'canvas'
+    isSpeechEnabled: preferenceEnabled('picta_tts'),
+    isHapticEnabled: preferenceEnabled('picta_haptic'),
+    isHdEnabled: preferenceEnabled('picta_hd'),
+    activeSource: null, // No camera access until an explicit user choice.
     lastSampledColor: null,
     reticlePos: { x: 0.5, y: 0.5 }, // normalized 0..1
     isAnalyzing: false
@@ -262,13 +262,53 @@
     if (reticleSwatch) reticleSwatch.style.setProperty('background-color', rgbStr, 'important');
     if (cardSwatch) cardSwatch.style.setProperty('background-color', rgbStr, 'important');
     if (cardName) cardName.textContent = color.name;
-    if (cardHex) cardHex.textContent = color.hex;
+    if (cardHex) {
+      cardHex.textContent = color.hex;
+      cardHex.setAttribute('aria-label', `Copy HEX color code ${color.hex}`);
+    }
     if (cardRgb) cardRgb.textContent = rgbStr;
     if (cardDesc) cardDesc.textContent = color.description;
 
     if (shouldAnnounce) {
+      if (state.isHapticEnabled && navigator.vibrate) navigator.vibrate(15);
       speakColor(color.name);
     }
+  }
+
+  // --- Map Normalized Viewport Coordinates to object-fit: cover Source Pixel ---
+  function mapViewportNormToSourcePixel(normX, normY, mediaEl, srcW, srcH) {
+    const vpRect = viewport ? viewport.getBoundingClientRect() : null;
+    const elRect = mediaEl ? mediaEl.getBoundingClientRect() : vpRect;
+    const viewW = (vpRect && vpRect.width) || (elRect && elRect.width) || 0;
+    const viewH = (vpRect && vpRect.height) || (elRect && elRect.height) || 0;
+    const boxW = (elRect && elRect.width) || viewW;
+    const boxH = (elRect && elRect.height) || viewH;
+
+    if (!viewW || !viewH || !boxW || !boxH || !srcW || !srcH) {
+      return {
+        px: Math.min(srcW - 1, Math.max(0, Math.floor(normX * srcW))),
+        py: Math.min(srcH - 1, Math.max(0, Math.floor(normY * srcH)))
+      };
+    }
+
+    const clientX = (vpRect ? vpRect.left : elRect.left) + normX * viewW;
+    const clientY = (vpRect ? vpRect.top : elRect.top) + normY * viewH;
+    const localX = clientX - (elRect && elRect.width ? elRect.left : vpRect.left);
+    const localY = clientY - (elRect && elRect.height ? elRect.top : vpRect.top);
+
+    const scale = Math.max(boxW / srcW, boxH / srcH);
+    const drawnW = srcW * scale;
+    const drawnH = srcH * scale;
+    const offsetX = (boxW - drawnW) / 2;
+    const offsetY = (boxH - drawnH) / 2;
+
+    const srcX = (localX - offsetX) / scale;
+    const srcY = (localY - offsetY) / scale;
+
+    return {
+      px: Math.min(srcW - 1, Math.max(0, Math.floor(srcX))),
+      py: Math.min(srcH - 1, Math.max(0, Math.floor(srcY)))
+    };
   }
 
   // --- Sample Pixel Color from Active Feed ---
@@ -291,16 +331,20 @@
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-      const px = Math.min(canvas.width - 1, Math.max(0, Math.floor(normX * canvas.width)));
-      const py = Math.min(canvas.height - 1, Math.max(0, Math.floor(normY * canvas.height)));
+      const { px, py } = mapViewportNormToSourcePixel(normX, normY, video, canvas.width, canvas.height);
       const pixel = ctx.getImageData(px, py, 1, 1).data;
       r = pixel[0];
       g = pixel[1];
       b = pixel[2];
     } else if (state.activeSource === 'canvas' && fallbackCanvas.width > 0) {
       const ctx = fallbackCanvas.getContext('2d', { willReadFrequently: true });
-      const px = Math.min(fallbackCanvas.width - 1, Math.max(0, Math.floor(normX * fallbackCanvas.width)));
-      const py = Math.min(fallbackCanvas.height - 1, Math.max(0, Math.floor(normY * fallbackCanvas.height)));
+      const { px, py } = mapViewportNormToSourcePixel(
+        normX,
+        normY,
+        fallbackCanvas,
+        fallbackCanvas.width,
+        fallbackCanvas.height
+      );
       const pixel = ctx.getImageData(px, py, 1, 1).data;
       r = pixel[0];
       g = pixel[1];
@@ -348,14 +392,11 @@
     } catch (err) {
       if (generation !== cameraGeneration) return;
       console.warn('Camera stream could not be started:', err);
-      state.activeSource = 'canvas';
-      video.style.display = 'none';
-      fallbackCanvas.style.display = 'block';
+      // Load fallback test plate first, then display the permission overlay
+      drawIshiharaTestPlate();
       if (cameraStatusOverlay) {
         cameraStatusOverlay.style.display = 'flex';
       }
-      // Load fallback test plate
-      drawIshiharaTestPlate();
     }
   }
 
@@ -375,6 +416,7 @@
     state.activeSource = 'canvas';
     video.style.display = 'none';
     fallbackCanvas.style.display = 'block';
+    if (cameraStatusOverlay) cameraStatusOverlay.style.display = 'none';
 
     const canvas = fallbackCanvas;
     canvas.width = 700;
@@ -477,11 +519,11 @@
     // Update active pill UI
     if (filterCarousel) {
       filterCarousel.querySelectorAll('.filter-pill').forEach(pill => {
-        if (pill.dataset.filter === filterId) {
-          pill.classList.add('active');
+        const isActive = pill.dataset.filter === filterId;
+        pill.classList.toggle('active', isActive);
+        pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        if (isActive) {
           pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        } else {
-          pill.classList.remove('active');
         }
       });
     }
@@ -493,6 +535,14 @@
 
   // --- Shutter Snapshot Processing ---
   function captureSnapshot() {
+    if (cameraStatusOverlay?.style.display === 'flex') {
+      showToast('Choose a photo or a sample image, or retry the camera first.');
+      return;
+    }
+    if (state.activeSource === 'camera' && (!video.videoWidth || !video.videoHeight || video.readyState < 2)) {
+      showToast('Waiting for a camera image. Try again in a moment.');
+      return;
+    }
     playShutterSound();
     if (state.isHapticEnabled && navigator.vibrate) navigator.vibrate([40, 20, 60]);
 
@@ -544,36 +594,46 @@
       colorSample: state.lastSampledColor || { name: 'Unknown', hex: '#808080' }
     };
 
-    saveSnapshot(snapshotItem);
-    showToast('Snapshot saved to History!');
+    if (saveSnapshot(snapshotItem)) {
+      showToast('Snapshot saved to History!');
+    }
   }
 
   function getSavedSnapshots() {
     try {
       const data = localStorage.getItem('picta_snapshots');
-      return data ? JSON.parse(data) : [];
-    } catch (e) {
-      return [];
+      const list = data === null ? [] : JSON.parse(data);
+      return Array.isArray(list) ? list : null;
+    } catch {
+      return null;
     }
   }
 
   function saveSnapshot(item) {
     try {
       const list = getSavedSnapshots();
+      if (!list) {
+        showToast('Photo not saved. History is unavailable in this browser.');
+        return false;
+      }
       list.unshift(item); // prepend
       // Keep up to 25 snapshots to avoid exceeding storage
       if (list.length > 25) list.pop();
       localStorage.setItem('picta_snapshots', JSON.stringify(list));
       updateHistoryBadge();
+      return true;
     } catch (e) {
       console.warn('Could not save snapshot to localStorage:', e);
-      showToast('Storage full — check History tab to clear space');
+      showToast(e.name === 'QuotaExceededError'
+        ? 'Photo not saved. Free up space in History.'
+        : 'Photo not saved. Check browser storage permissions.');
+      return false;
     }
   }
 
   function updateHistoryBadge() {
     if (!historyCounter) return;
-    const count = getSavedSnapshots().length;
+    const count = getSavedSnapshots()?.length || 0;
     if (count > 0) {
       historyCounter.textContent = count;
       historyCounter.style.display = 'inline-flex';
@@ -583,14 +643,21 @@
   }
 
   // --- Viewport Interaction (Tap / Click to Sample Color) ---
+  function getNormalizedViewportCoords(e) {
+    const activeEl = state.activeSource === 'camera' ? video : fallbackCanvas;
+    const activeRect = activeEl ? activeEl.getBoundingClientRect() : null;
+    const rect = (activeRect && activeRect.width && activeRect.height)
+      ? activeRect
+      : viewport.getBoundingClientRect();
+    const point = e.touches && e.touches[0] ? e.touches[0] : e;
+    const normX = Math.min(1, Math.max(0, (point.clientX - rect.left) / rect.width));
+    const normY = Math.min(1, Math.max(0, (point.clientY - rect.top) / rect.height));
+    return { normX, normY };
+  }
+
   function handleViewportTap(e) {
-    const rect = viewport.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-    const normX = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    const normY = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-
+    if (cameraStatusOverlay?.contains(e.target)) return;
+    const { normX, normY } = getNormalizedViewportCoords(e);
     samplePixelAt(normX, normY, true); // announce with voice on direct tap!
   }
 
@@ -635,16 +702,35 @@
       });
     }
 
-    // Sync initial TTS icon state from localStorage preference
-    btnTtsToggle?.setAttribute('aria-pressed', String(state.isSpeechEnabled));
-
     // TTS speech toggle
     if (btnTtsToggle) {
+      btnTtsToggle?.setAttribute('aria-pressed', String(state.isSpeechEnabled));
       btnTtsToggle.addEventListener('click', () => {
         state.isSpeechEnabled = !state.isSpeechEnabled;
-        try { localStorage.setItem('picta_tts', String(state.isSpeechEnabled)); } catch (_) {}
+        try {
+          localStorage.setItem('picta_tts', String(state.isSpeechEnabled));
+        } catch (e) {
+          // ignore storage errors
+        }
         btnTtsToggle?.setAttribute('aria-pressed', String(state.isSpeechEnabled));
         showToast(state.isSpeechEnabled ? 'Voice announcement enabled' : 'Voice muted');
+      });
+    }
+
+    // Copy HEX code on click
+    if (cardHex) {
+      cardHex.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const hexValue = state.lastSampledColor ? state.lastSampledColor.hex : cardHex.textContent;
+        if (!hexValue) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(hexValue);
+          }
+          showToast(`Copied ${hexValue} to clipboard`);
+        } catch (err) {
+          showToast(`HEX: ${hexValue}`);
+        }
       });
     }
 
@@ -659,20 +745,11 @@
     }
 
     // Sample test plate button
-    const btnUseSamplePlate = document.getElementById('btn-use-sample-plate');
-    if (btnUseSamplePlate) {
-      btnUseSamplePlate.addEventListener('click', () => {
-        if (cameraStatusOverlay) cameraStatusOverlay.style.display = 'none';
-        stopCamera();
-        drawIshiharaTestPlate();
-        showToast('Loaded Ishihara Test Plate Demo #74');
-      });
-    }
-
+    document.getElementById('btn-use-sample-plate')?.addEventListener('click', () => btnSampleImage?.click());
     if (btnSampleImage) {
       btnSampleImage.addEventListener('click', () => {
-        if (cameraStatusOverlay) cameraStatusOverlay.style.display = 'none';
         stopCamera();
+        if (cameraStatusOverlay) cameraStatusOverlay.style.display = 'none';
         drawIshiharaTestPlate();
         showToast('Loaded Ishihara Test Plate #74');
       });
@@ -713,43 +790,40 @@
     // Tap on viewport
     if (viewport) {
       viewport.addEventListener('click', handleViewportTap);
-      // Support rAF-throttled touch drag
-      let touchSampleRaf = null;
-      let pendingTouch = null;
+      // Support keyboard navigation for reticle & color sampling
+      viewport.addEventListener('keydown', (e) => {
+        if (e.target !== viewport) return;
+        const step = e.shiftKey ? 0.1 : 0.04;
+        let { x, y } = state.reticlePos;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          x = Math.max(0.02, x - step);
+          samplePixelAt(x, y, false);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          x = Math.min(0.98, x + step);
+          samplePixelAt(x, y, false);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          y = Math.max(0.02, y - step);
+          samplePixelAt(x, y, false);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          y = Math.min(0.98, y + step);
+          samplePixelAt(x, y, false);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          samplePixelAt(x, y, true);
+        }
+      });
+      // Support touch drag
       viewport.addEventListener('touchmove', (e) => {
         if (e.touches && e.touches.length === 1) {
-          pendingTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-          if (!touchSampleRaf) {
-            touchSampleRaf = requestAnimationFrame(() => {
-              touchSampleRaf = null;
-              if (!pendingTouch) return;
-              const rect = viewport.getBoundingClientRect();
-              if (rect.width > 0 && rect.height > 0) {
-                const normX = Math.min(1, Math.max(0, (pendingTouch.x - rect.left) / rect.width));
-                const normY = Math.min(1, Math.max(0, (pendingTouch.y - rect.top) / rect.height));
-                samplePixelAt(normX, normY, false);
-              }
-            });
-          }
+          const { normX, normY } = getNormalizedViewportCoords(e);
+          samplePixelAt(normX, normY, false);
         }
       }, { passive: true });
     }
-
-    // Release camera hardware track on tab hide or page unload
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        stopCamera();
-      } else {
-        state.isSpeechEnabled = readPictaPref('picta_tts', true);
-        state.isHapticEnabled = readPictaPref('picta_haptic', true);
-        state.isHdEnabled = readPictaPref('picta_hd', true);
-        btnTtsToggle?.setAttribute('aria-pressed', String(state.isSpeechEnabled));
-        if (state.activeSource === 'camera' && !state.cameraStream) {
-          startCamera();
-        }
-      }
-    });
-    window.addEventListener('pagehide', stopCamera);
   }
 
   // --- Bootstrap Application ---
@@ -760,7 +834,6 @@
       if (event.persisted && state.activeSource === 'camera') startCamera();
     });
     updateHistoryBadge();
-    startCamera();
   }
 
   if (document.readyState === 'loading') {

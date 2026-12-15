@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="description"
     content="Program and manage NFC bracelets with custom links. Admin console for dynamic link management." />
   <meta name="theme-color" content="#FF8C00" />
@@ -11,7 +12,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tocaito" />
-  
+
+  <script>
+    if (location.pathname === '/subdomains/nfc') {
+      const base = document.createElement('base');
+      base.href = '/subdomains/nfc/';
+      document.head.appendChild(base);
+    }
+  </script>
   <!-- iOS Icons -->
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="apple-touch-startup-image" href="./icons/icon-512.png" />
@@ -20,8 +28,8 @@
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
-  <script type="module" crossorigin src="./assets/index-Bdd-8HFH.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-giz6pNY_.css">
+  <script type="module" crossorigin src="./assets/index-DqgzwK-I.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-qeDl4EKY.css">
   <style>
     /* Ensure fixed sidebar and sticky headers respect the 42px Novu Platform Topbar */
     :root, [data-theme="light"], html.light-theme {
@@ -87,7 +95,18 @@
 </head>
 
 <body>
-  <div id="app" role="main"></div>
+  <div id="app" role="main" aria-busy="true">
+    <progress aria-label="Loading Tocaito NFC workspace" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;"></progress>
+    <div aria-hidden="true" class="nfc-shell-skeleton" style="min-height:100vh;padding:24px;display:grid;gap:20px;background:Canvas;">
+      <div class="skeleton-block" style="height:56px;max-width:340px;border-radius:12px;background:rgba(128,128,150,0.16);"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+        <div class="skeleton-block" style="height:120px;border-radius:16px;background:rgba(128,128,150,0.16);"></div>
+        <div class="skeleton-block" style="height:120px;border-radius:16px;background:rgba(128,128,150,0.16);"></div>
+        <div class="skeleton-block" style="height:120px;border-radius:16px;background:rgba(128,128,150,0.16);"></div>
+      </div>
+      <div class="skeleton-block" style="height:280px;border-radius:16px;background:rgba(128,128,150,0.16);"></div>
+    </div>
+  </div>
   <script src="novu-intro.js" data-project="nfc" defer></script>
 </body>
 

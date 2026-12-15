@@ -39,7 +39,12 @@ test('camera denial, recovery, switching and late grants', async t => {
   });
   await page.goto('https://demo.test/index.html');
   await page.waitForSelector('#camera-status-overlay', { state: 'visible' });
-  await page.evaluate(() => document.querySelector('#btn-retry-camera').click());
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
+  await page.locator('#nps-btn-enter').click();
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
+  await page.locator('#btn-retry-camera').click();
+  await page.waitForFunction(() => window.calls.length === 1);
+  await page.locator('#btn-retry-camera').click();
   await page.waitForFunction(() => document.querySelector('video').srcObject !== null);
   await page.evaluate(() => document.querySelector('#btn-camera-flip').click());
   await page.waitForFunction(() => !!window.releaseGrant);
@@ -55,11 +60,21 @@ test('camera denial, recovery, switching and late grants', async t => {
 
 test('BizPay release navigates and opens the demo invoice dialog', async t => {
   const page = await localPage(t, 'subdomains/bizpay');
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('https://demo.test/index.html');
-  await page.evaluate(() => document.querySelector('[data-new-invoice]').click());
-  await page.waitForSelector('#bp-athm-modal.is-open');
-  await page.evaluate(() => document.querySelector('a[href="Pages/Payments.html"]').click());
-  await page.waitForURL('**/Payments.html');
+  await page.locator('#nps-btn-enter').click();
+  const opener = page.locator('[data-new-invoice]').first();
+  await opener.click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const modal = page.locator('#bp-athm-modal.is-open');
+  await modal.waitFor();
+  assert.ok(await modal.locator('.bp-modal').evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.equal(await modal.evaluate(el => el.contains(document.activeElement)), true);
+  await page.keyboard.press('Escape');
+  await modal.waitFor({ state: 'hidden' });
+  assert.equal(await opener.evaluate(el => el === document.activeElement), true);
+  await page.locator('main a[href^="Pages/Payments.html"]').first().click();
+  await page.waitForURL(/\/Payments\.html(?:\?|$)/);
   assert.ok(await page.title());
 });
 
@@ -84,6 +99,82 @@ test('narrow camera fallback works without external styles or icon fonts', async
   assert.equal(chooser.isMultiple(), false);
   await page.locator('#btn-use-sample-plate').click();
   await page.waitForSelector('#camera-status-overlay', { state: 'hidden' });
+});
+
+test('blocked storage keeps the camera fallback usable and reports failed saves', async t => {
+  const page = await localPage(t, 'subdomains/picta');
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Disabled', 'SecurityError'); }
+    });
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: async () => { throw new DOMException('Denied', 'NotAllowedError'); } }
+    });
+  });
+  await page.goto('https://demo.test/index.html?nav=internal');
+  await page.locator('#btn-use-sample-plate').click();
+  await page.locator('#btn-shutter').press('Enter');
+  assert.match(await page.locator('#toast-container').innerText(), /Photo not saved/);
+  await page.goto('https://demo.test/Pages/Settings-Tab.html');
+  assert.ok(await page.locator('#preference-status').isVisible());
+  assert.ok(await page.locator('#switch-tts').isDisabled());
+  await page.goto('https://demo.test/Pages/History-Tab.html');
+  assert.match(await page.locator('#history-status').innerText(), /could not be read/);
+  assert.ok(await page.locator('#btn-clear-all').isDisabled());
+  assert.deepEqual(errors, []);
+});
+
+test('cannot capture a hidden sample, a missing frame or overwrite unreadable history', async t => {
+  const page = await localPage(t, 'subdomains/picta');
+  await page.addInitScript(() => {
+    localStorage.setItem('picta_snapshots', 'invalid');
+    let denied = true;
+    Object.defineProperty(navigator, 'mediaDevices', { value: {
+      async getUserMedia() {
+        if (denied) {
+          denied = false;
+          throw new DOMException('Denied', 'NotAllowedError');
+        }
+        return new MediaStream();
+      }
+    }});
+  });
+  await page.goto('https://demo.test/index.html?nav=internal');
+  const capture = page.locator('#btn-shutter');
+  const notices = page.locator('#toast-container');
+  await page.waitForSelector('#camera-status-overlay', { state: 'visible' });
+  await capture.press('Enter');
+  assert.match(await notices.innerText(), /Choose a photo/);
+  await page.locator('#btn-retry-camera').click();
+  await page.locator('#btn-retry-camera').click();
+  await page.waitForSelector('#camera-status-overlay', { state: 'hidden' });
+  await capture.press('Enter');
+  assert.match(await notices.innerText(), /Waiting for a camera image/);
+  await page.locator('#btn-sample-image').click();
+  await capture.press('Enter');
+  assert.match(await notices.innerText(), /Photo not saved/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('picta_snapshots')), 'invalid');
+});
+
+test('deleting one legacy snapshot with duplicate IDs keeps its sibling and keyboard focus', async t => {
+  const page = await localPage(t, 'subdomains/picta');
+  await page.addInitScript(() => {
+    localStorage.setItem('picta_snapshots', JSON.stringify([
+      {id: 'fixture', filterLabel: 'first'}, {id: 'fixture', filterLabel: 'second'}
+    ]));
+  });
+  await page.goto('https://demo.test/Pages/History-Tab.html');
+  await page.locator('.btn-delete').first().press('Enter');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('picta_snapshots'))), [
+    {id: 'fixture', filterLabel: 'second'}
+  ]);
+  assert.equal(await page.locator('.btn-delete:focus').count(), 1);
+  await page.evaluate(() => localStorage.setItem('picta_snapshots', JSON.stringify([{id: 'new'}])));
+  await page.locator('.btn-delete').press('Enter');
+  assert.match(await page.locator('#history-status').innerText(), /History changed/);
+  assert.equal(await page.locator('.snapshot-card').getAttribute('data-id'), 'new');
 });
 
 test('the mobile introduction is readable and the contact links stay clear', async t => {
@@ -424,4 +515,59 @@ test('featured projects support keyboard navigation, wraparound and Spanish labe
   }
   assert.equal(await track.evaluate(el => el.dispatchEvent(new KeyboardEvent('keydown',
     { key: 'ArrowLeft', ctrlKey: true, cancelable: true }))), true);
+});
+
+test('NFC keeps the Novu introduction and login available offline at both hosting paths', async t => {
+  const root = path.resolve('dist/subdomains/nfc');
+  let offline = false;
+  const server = require('node:http').createServer((request, response) => {
+    if (offline) return response.destroy();
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+    const relative = pathname.replace(/^\/subdomains\/nfc(?=\/|$)/, '').replace(/^\//, '');
+    const file = path.resolve(root, relative || 'index.html');
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      return response.writeHead(404).end();
+    }
+    const types = {
+      '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
+      '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png'
+    };
+    response.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
+    response.setHeader('Cache-Control', 'no-store');
+    response.end(fs.readFileSync(file));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({ channel: process.env.SMOKE_CHANNEL || undefined });
+  t.after(() => browser.close());
+  for (const scope of ['/', '/subdomains/nfc/']) {
+    offline = false;
+    const context = await browser.newContext({ viewport: { width: 360, height: 760 } });
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(7000);
+    await page.goto(origin + scope);
+    await page.locator('#nps-btn-enter').click();
+    await page.locator('#app .login-page').waitFor();
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    const cached = await page.evaluate(async () => {
+      const names = await caches.keys();
+      const cache = await caches.open(names[0]);
+      return { names, urls: (await cache.keys()).map(request => request.url) };
+    });
+    assert.equal(cached.names.length, 1);
+    assert.ok(cached.names[0].startsWith('nfc-tag-manager:' + scope + ':'));
+    assert.ok(cached.urls.every(url => url.startsWith(origin + scope)));
+    assert.ok(cached.urls.includes(origin + scope + 'novu-intro.js'));
+    offline = true;
+    await context.setOffline(true);
+    const response = await page.goto(origin + scope + 'index.html?offline=1');
+    assert.equal(response.fromServiceWorker(), true);
+    await page.locator('#nps-btn-enter').click();
+    await page.locator('#app .login-page').waitFor();
+    assert.equal(await page.locator('.nfc-shell-skeleton').count(), 0);
+    await context.close();
+  }
 });

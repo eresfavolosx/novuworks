@@ -4,15 +4,24 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="description" content="Picta: Assistive camera application with real-time Daltonization filters and color identification for color-blind individuals.">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1a237e">
     <title>Picta · Assistive Color Vision Camera</title>
 
+    <script>
+        if (location.pathname === '/subdomains/picta') {
+            const base = document.createElement('base');
+            base.href = '/subdomains/picta/';
+            document.head.appendChild(base);
+        }
+    </script>
     <!-- Fonts & Icons -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/material-design-lite/1.3.0/material.indigo-pink.min.css" integrity="sha384-JJ+iHMcntyq9rnkF4oIzyQXskFjLfjcUCV9hE9UjmW1RCJEU58AN2mkle9Bm+YRx" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="Assets/CSS/style.css">
+</head>
 
+<body class="picta-body">
     <!-- Embedded SVG Filters for Real-time Hardware Daltonization & CVD Simulation -->
     <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true">
         <defs>
@@ -116,9 +125,6 @@
             </filter>
         </defs>
     </svg>
-</head>
-
-<body class="picta-body">
     <div class="picta-app-container">
         <!-- Top Application Header Bar -->
         <header class="picta-header">
@@ -126,7 +132,7 @@
                 <div class="brand-badge">
                     <svg class="picta-icon brand-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg>
                     <div class="brand-info">
-                        <h1 class="brand-name" style="margin:0;">Picta</h1>
+                        <h1 class="brand-name">Picta</h1>
                         <span class="brand-tag">Assistive Vision</span>
                     </div>
                 </div>
@@ -142,14 +148,14 @@
                 <button id="btn-camera-flip" class="icon-btn" title="Flip Camera" aria-label="Flip Camera">
                     <svg class="picta-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/></svg>
                 </button>
-                <button id="btn-tts-toggle" class="icon-btn" title="Voice Announcement" aria-label="Voice Announcement">
+                <button id="btn-tts-toggle" class="icon-btn" title="Voice Announcement" aria-label="Voice Announcement" aria-pressed="true">
                     <svg class="picta-icon" id="tts-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg>
                 </button>
             </div>
         </header>
 
         <!-- Main Viewport Area -->
-        <main class="picta-viewport" id="viewport">
+        <main class="picta-viewport" id="viewport" tabindex="0" aria-label="Interactive color sampling viewfinder. Tap anywhere or use arrow keys to move the reticle and Enter or Space to announce the color.">
             <!-- Camera Video Feed -->
             <video id="camera-feed" class="camera-stream" autoplay playsinline muted></video>
 
@@ -160,7 +166,7 @@
             <div id="camera-flash" class="camera-flash"></div>
 
             <!-- Permission / Fallback Notice Banner -->
-            <div role="region" aria-labelledby="status-title" id="camera-status-overlay" class="camera-status-overlay" style="display:none;">
+            <div role="region" aria-labelledby="status-title" id="camera-status-overlay" class="camera-status-overlay" style="display:flex;">
                 <svg class="picta-icon status-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 2l20 20M7 5h8v8m0 3v3H2V5h2m11 5 7-4v11l-4-2"/></svg>
                 <h2 id="status-title">Choose a color source</h2>
                 <p id="status-desc">Camera access is off. Try a sample, open a photo or allow camera access to explore live colors.</p>
@@ -175,7 +181,7 @@
             <div id="color-reticle" class="color-reticle" style="top: 50%; left: 50%;">
                 <div class="reticle-ring"></div>
                 <div class="reticle-dot" id="reticle-swatch"></div>
-                <div class="reticle-hint">Tap anywhere to sample color</div>
+                <div class="reticle-hint">Tap or use arrows to sample</div>
             </div>
 
             <!-- Floating Color Identification Card -->
@@ -191,7 +197,7 @@
                         </button>
                     </div>
                     <div class="color-specs">
-                        <span class="spec-pill" id="card-hex">#808080</span>
+                        <button type="button" class="spec-pill spec-pill-copy" id="card-hex" title="Copy HEX code to clipboard" aria-label="Copy HEX color code #808080">#808080</button>
                         <span class="spec-pill" id="card-rgb">rgb(128, 128, 128)</span>
                         <span class="spec-pill mood-pill" id="card-desc">Medium Gray</span>
                     </div>
@@ -202,46 +208,46 @@
         <!-- Filter Pill Carousel -->
         <nav class="filter-carousel-wrapper" aria-label="Color Vision Deficiency Filters">
             <div class="filter-carousel" id="filter-carousel">
-                <button class="filter-pill active" data-filter="normal" data-mode="assist">
+                <button class="filter-pill active" data-filter="normal" data-mode="assist" aria-pressed="true">
                     <span class="pill-dot" style="background: #ffffff;"></span>
                     <span class="pill-label">Original</span>
                 </button>
-                <button class="filter-pill" data-filter="protanopia-boost" data-mode="assist">
+                <button class="filter-pill" data-filter="protanopia-boost" data-mode="assist" aria-pressed="false">
                     <span class="pill-badge">Boost</span>
                     <span class="pill-dot" style="background: #e53935;"></span>
                     <span class="pill-label">Protanopia (Red)</span>
                 </button>
-                <button class="filter-pill" data-filter="deuteranopia-boost" data-mode="assist">
+                <button class="filter-pill" data-filter="deuteranopia-boost" data-mode="assist" aria-pressed="false">
                     <span class="pill-badge">Boost</span>
                     <span class="pill-dot" style="background: #43a047;"></span>
                     <span class="pill-label">Deuteranopia (Green)</span>
                 </button>
-                <button class="filter-pill" data-filter="tritanopia-boost" data-mode="assist">
+                <button class="filter-pill" data-filter="tritanopia-boost" data-mode="assist" aria-pressed="false">
                     <span class="pill-badge">Boost</span>
                     <span class="pill-dot" style="background: #1e88e5;"></span>
                     <span class="pill-label">Tritanopia (Blue)</span>
                 </button>
-                <button class="filter-pill" data-filter="high-contrast" data-mode="assist">
+                <button class="filter-pill" data-filter="high-contrast" data-mode="assist" aria-pressed="false">
                     <span class="pill-badge">Crisp</span>
                     <span class="pill-dot" style="background: #ffb300;"></span>
                     <span class="pill-label">High Contrast</span>
                 </button>
-                <button class="filter-pill" data-filter="sim-protanopia" data-mode="sim">
+                <button class="filter-pill" data-filter="sim-protanopia" data-mode="sim" aria-pressed="false">
                     <span class="pill-badge sim">Sim</span>
                     <span class="pill-dot" style="background: #8d6e63;"></span>
                     <span class="pill-label">Sim Protan</span>
                 </button>
-                <button class="filter-pill" data-filter="sim-deuteranopia" data-mode="sim">
+                <button class="filter-pill" data-filter="sim-deuteranopia" data-mode="sim" aria-pressed="false">
                     <span class="pill-badge sim">Sim</span>
                     <span class="pill-dot" style="background: #9e9d24;"></span>
                     <span class="pill-label">Sim Deuter</span>
                 </button>
-                <button class="filter-pill" data-filter="sim-tritanopia" data-mode="sim">
+                <button class="filter-pill" data-filter="sim-tritanopia" data-mode="sim" aria-pressed="false">
                     <span class="pill-badge sim">Sim</span>
                     <span class="pill-dot" style="background: #e91e63;"></span>
                     <span class="pill-label">Sim Tritan</span>
                 </button>
-                <button class="filter-pill" data-filter="grayscale" data-mode="sim">
+                <button class="filter-pill" data-filter="grayscale" data-mode="sim" aria-pressed="false">
                     <span class="pill-badge sim">Mono</span>
                     <span class="pill-dot" style="background: #757575;"></span>
                     <span class="pill-label">Achromatopsia</span>
@@ -275,7 +281,7 @@
         </footer>
 
         <!-- Toast Notification Container -->
-        <div id="toast-container" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+        <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
         <!-- Hidden Canvas for Video Frame Extraction & Snapshot Daltonization -->
         <canvas id="hidden-capture-canvas" style="display:none;"></canvas>

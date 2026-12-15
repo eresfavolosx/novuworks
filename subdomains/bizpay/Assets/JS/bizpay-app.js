@@ -431,9 +431,14 @@
 
   function ensureModalRoot() {
     if (modalEl) return modalEl;
-    modalEl = document.createElement('div');
+    modalEl = document.createElement('dialog');
     modalEl.className = 'bp-modal-backdrop';
     modalEl.id = 'bp-athm-modal';
+    modalEl.setAttribute('aria-labelledby', 'bp-modal-heading');
+    modalEl.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      closeModal();
+    });
     modalEl.addEventListener('click', function (e) {
       if (e.target === modalEl) closeModal();
     });
@@ -441,9 +446,20 @@
     return modalEl;
   }
 
+  function showModal(root) {
+    root.querySelector('.bp-modal-title').id = 'bp-modal-heading';
+    var close = root.querySelector('#bp-modal-close-btn');
+    close.setAttribute('aria-label', 'Close');
+    root.classList.add('is-open');
+    if (!root.open) root.showModal();
+    // Changing steps replaces the content of the same native dialog.
+    close.focus({ preventScroll: true });
+  }
+
   function closeModal() {
-    if (!modalEl) return;
+    if (!modalEl || !modalEl.open) return;
     modalEl.classList.remove('is-open');
+    modalEl.close();
   }
 
   function escapeHtml(str) {
@@ -488,7 +504,7 @@
     };
 
     root.innerHTML =
-      '<div class="bp-modal" role="dialog" aria-modal="true" aria-labelledby="bp-modal-heading">' +
+      '<div class="bp-modal">' +
         '<div class="bp-modal-header">' +
           '<div class="bp-modal-header-brand">' +
             '<img src="' + escapeHtml(logoPath) + '" alt="ATH Móvil" />' +
@@ -528,7 +544,7 @@
         '</div>' +
       '</div>';
 
-    root.classList.add('is-open');
+    showModal(root);
 
     document.getElementById('bp-modal-close-btn').onclick = closeModal;
     document.getElementById('bp-modal-cancel-btn').onclick = closeModal;
@@ -552,7 +568,7 @@
       confirmBtn.innerHTML = '<span class="material-icons">check_circle</span><span>Approved · ' + escapeHtml(result.response.referenceNumber) + '</span>';
 
       setTimeout(function () {
-        closeModal();
+        if (root.contains(confirmBtn)) closeModal();
       }, 950);
     };
   }
@@ -579,7 +595,7 @@
     };
 
     root.innerHTML =
-      '<div class="bp-modal" role="dialog" aria-modal="true">' +
+      '<div class="bp-modal">' +
         '<div class="bp-modal-header">' +
           '<div class="bp-modal-header-brand">' +
             '<img src="' + escapeHtml(logoPath) + '" alt="ATH Móvil" />' +
@@ -607,7 +623,7 @@
         '</div>' +
       '</div>';
 
-    root.classList.add('is-open');
+    showModal(root);
     document.getElementById('bp-modal-close-btn').onclick = closeModal;
     document.getElementById('bp-receipt-done-btn').onclick = closeModal;
   }
@@ -622,7 +638,7 @@
     var defaultId = 'INV-' + nextNum;
 
     root.innerHTML =
-      '<div class="bp-modal" role="dialog" aria-modal="true">' +
+      '<div class="bp-modal">' +
         '<div class="bp-modal-header">' +
           '<div class="bp-modal-header-brand">' +
             '<span class="material-icons" style="font-size:28px">receipt_long</span>' +
@@ -671,7 +687,7 @@
         '</div>' +
       '</div>';
 
-    root.classList.add('is-open');
+    showModal(root);
     document.getElementById('bp-modal-close-btn').onclick = closeModal;
 
     function buildInvoiceRecord() {
@@ -722,7 +738,7 @@
     var nextId = 'EMP-FT-0' + (state.payroll.length + 1);
 
     root.innerHTML =
-      '<div class="bp-modal" role="dialog" aria-modal="true">' +
+      '<div class="bp-modal">' +
         '<div class="bp-modal-header">' +
           '<div class="bp-modal-header-brand">' +
             '<span class="material-icons" style="font-size:28px">person_add</span>' +
@@ -779,7 +795,7 @@
         '</div>' +
       '</div>';
 
-    root.classList.add('is-open');
+    showModal(root);
     document.getElementById('bp-modal-close-btn').onclick = closeModal;
     document.getElementById('bp-emp-cancel').onclick = closeModal;
     document.getElementById('bp-emp-save').onclick = function () {

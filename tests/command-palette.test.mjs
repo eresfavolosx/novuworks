@@ -10,7 +10,7 @@ Object.defineProperty(globalThis, 'localStorage', {
   writable: true,
   value: { getItem: () => null, setItem: () => {} },
 });
-const { buildPaletteCommands, commandMatchesQuery, normalizeSearchText } = await import('../src/command-palette.js');
+const { CommandPalette, buildPaletteCommands, commandMatchesQuery, normalizeSearchText } = await import('../src/command-palette.js');
 const { I18N_STRINGS, switchLanguage, updateProfileDataForLanguage } = await import('../src/i18n.js');
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,12 +20,53 @@ function search(commands, query) {
   return commands.filter((cmd) => commandMatchesQuery(cmd, query)).map((cmd) => cmd.id);
 }
 
-afterEach(() => {
-  switchLanguage('en', null, false);
-  updateProfileDataForLanguage('en');
+function boundPalette(t) {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: new EventTarget() });
+  const palette = Object.assign(Object.create(CommandPalette.prototype), {
+    modal: Object.assign(new EventTarget(), { classList: { remove() {} } }),
+    input: Object.assign(new EventTarget(), { setAttribute() {}, removeAttribute() {} }),
+    resultsList: new EventTarget(),
+    _abortController: new AbortController(),
+  });
+  t.after(() => {
+    palette.destroy();
+    if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow);
+    else delete globalThis.window;
+  });
+  palette.bindEvents();
+  return palette;
+}
+
+it('keeps a reopened palette visible when the previous native close event arrives', t => {
+  const palette = boundPalette(t);
+  palette.isOpen = true;
+  palette.modal.open = true;
+  palette.modal.dispatchEvent(new Event('close'));
+  assert.equal(palette.isOpen, true);
+  palette.modal.open = false;
+  palette.modal.dispatchEvent(new Event('close'));
+  assert.equal(palette.isOpen, false);
+});
+
+it('toggles once per shortcut press without intercepting text composition', t => {
+  const palette = boundPalette(t);
+  let toggles = 0;
+  palette.toggle = () => { toggles += 1; };
+  const press = options => window.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }),
+    { key: 'k', ctrlKey: true, ...options }));
+  assert.equal(press({ isComposing: true }), true);
+  assert.equal(press({}), false);
+  assert.equal(press({ repeat: true }), false);
+  assert.equal(toggles, 1);
 });
 
 describe('Command Palette i18n', () => {
+  afterEach(() => {
+    switchLanguage('en', null, false);
+    updateProfileDataForLanguage('en');
+  });
+
   it('keeps EN/ES parity for every cmdp_* key', () => {
     const enKeys = Object.keys(I18N_STRINGS.en).filter((k) => k.startsWith('cmdp_')).sort();
     const esKeys = Object.keys(I18N_STRINGS.es).filter((k) => k.startsWith('cmdp_')).sort();
