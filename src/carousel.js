@@ -1,3 +1,12 @@
+const CAROUSEL_CLEANUPS = new WeakMap();
+
+export function formatCarouselStatus(domIndex, total, title = '', spanish = false) {
+  const label = typeof title === 'string' ? title.trim() : '';
+  return spanish
+    ? `Proyecto ${domIndex + 1} de ${total}${label ? `: ${label}` : ''}`
+    : `Project ${domIndex + 1} of ${total}${label ? `: ${label}` : ''}`;
+}
+
 export function updateCarouselLocale(rootEl, spanish) {
   if (!rootEl) return;
   rootEl.setAttribute('aria-roledescription', spanish ? 'carrusel' : 'carousel');
@@ -10,6 +19,8 @@ export function updateCarouselLocale(rootEl, spanish) {
   if (track) track.setAttribute('aria-label', spanish ? 'Diapositivas de proyectos' : 'Project slides');
   const markersNav = rootEl.querySelector('.carousel-markers');
   if (markersNav) markersNav.setAttribute('aria-label', spanish ? 'Elegir un proyecto' : 'Choose a project');
+  const statusEl = rootEl.querySelector('[role="status"]');
+  if (statusEl) statusEl.textContent = '';
 
   const slides = track ? Array.from(track.children) : [];
   const total = slides.length;
@@ -27,24 +38,39 @@ export function updateCarouselLocale(rootEl, spanish) {
 }
 
 export function initCarousel(rootEl) {
-  if (!rootEl) return;
+  if (!rootEl || typeof document === 'undefined') return null;
+
+  CAROUSEL_CLEANUPS.get(rootEl)?.();
+
   const track = rootEl.querySelector('.carousel-track');
   const markersNav = rootEl.querySelector('.carousel-markers');
   const statusEl = rootEl.querySelector('[role="status"]');
   const prevBtn = rootEl.querySelector('[data-direction="previous"]');
   const nextBtn = rootEl.querySelector('[data-direction="next"]');
-  if (!track || !markersNav) return;
+  if (!track || !markersNav) return null;
 
   const slides = Array.from(track.children);
   const total = slides.length;
-  if (total === 0) return;
+  if (total === 0) return null;
 
   if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && !CSS.supports('order: sibling-count()')) {
     track.style.setProperty('--children-count', String(total));
   }
 
-  const reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  const reducedMotion =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : { matches: false };
   const scrollBehavior = () => (reducedMotion.matches ? 'auto' : 'smooth');
+
+  const scheduleFrame =
+    typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame
+      : (cb) => setTimeout(cb, 0);
+  const cancelFrame =
+    typeof cancelAnimationFrame === 'function'
+      ? cancelAnimationFrame
+      : (id) => clearTimeout(id);
 
   markersNav.innerHTML = '';
   const markers = slides.map((slide, idx) => {
@@ -55,17 +81,42 @@ export function initCarousel(rootEl) {
     const title = slide.dataset.markerName || slide.querySelector('h3')?.textContent?.trim() || `Project ${idx + 1}`;
     btn.setAttribute('aria-label', title);
     btn.title = title;
-    if (idx === 0) btn.setAttribute('aria-current', 'true');
     markersNav.appendChild(btn);
     return btn;
   });
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const fallbackRemovers = [];
+  const addListener = (target, type, handler, options) => {
+    if (!target) return;
+    if (controller) {
+      target.addEventListener(type, handler, { ...(options || {}), signal: controller.signal });
+      return;
+    }
+    target.addEventListener(type, handler, options);
+    fallbackRemovers.push(() => target.removeEventListener(type, handler, options));
+  };
+
+  let activeMarkerIndex = -1;
   let lastSettledIndex = 0;
   let pendingTarget = null;
   let ignoreSettleAtScrollLeft = null;
   let queuedDirection = 0;
   let rafId = 0;
   let debounceTimer = 0;
+  let unlockRaf1 = 0;
+  let unlockRaf2 = 0;
+
+  const cancelOverflowUnlock = () => {
+    if (unlockRaf1) {
+      cancelFrame(unlockRaf1);
+      unlockRaf1 = 0;
+    }
+    if (unlockRaf2) {
+      cancelFrame(unlockRaf2);
+      unlockRaf2 = 0;
+    }
+  };
 
   const getVisualOrder = () =>
     slides
@@ -94,6 +145,8 @@ export function initCarousel(rootEl) {
   };
 
   const setActiveMarker = (domIndex) => {
+    if (domIndex === activeMarkerIndex) return;
+    activeMarkerIndex = domIndex;
     for (let i = 0; i < markers.length; i++) {
       if (i === domIndex) markers[i].setAttribute('aria-current', 'true');
       else markers[i].removeAttribute('aria-current');
@@ -105,13 +158,15 @@ export function initCarousel(rootEl) {
     const nextValue = nextCurrent === null ? '' : String(nextCurrent);
     if (prevValue === nextValue) return;
 
+    cancelOverflowUnlock();
+
     const beforeLeft = anchorSlide.getBoundingClientRect().left;
     const prevSnap = track.style.scrollSnapType;
     const prevBehavior = track.style.scrollBehavior;
 
     track.style.scrollSnapType = 'none';
     track.style.scrollBehavior = 'auto';
-    if (!skipOverflowLock) track.style.overflowX = 'hidden';
+    track.style.overflowX = skipOverflowLock ? '' : 'hidden';
 
     if (nextCurrent === null) track.style.removeProperty('--current');
     else track.style.setProperty('--current', nextValue);
@@ -126,8 +181,10 @@ export function initCarousel(rootEl) {
     track.style.scrollSnapType = prevSnap;
 
     if (!skipOverflowLock) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
+      unlockRaf1 = scheduleFrame(() => {
+        unlockRaf1 = 0;
+        unlockRaf2 = scheduleFrame(() => {
+          unlockRaf2 = 0;
           track.style.overflowX = '';
         });
       });
@@ -137,18 +194,16 @@ export function initCarousel(rootEl) {
   const announceSlide = (domIndex) => {
     if (!statusEl) return;
     const title = slides[domIndex]?.dataset.markerName || slides[domIndex]?.querySelector('h3')?.textContent?.trim() || '';
-    const spanish = document.documentElement.lang === 'es';
-    statusEl.textContent = spanish
-      ? `Proyecto ${domIndex + 1} de ${total}${title ? `: ${title}` : ''}`
-      : `Project ${domIndex + 1} of ${total}${title ? `: ${title}` : ''}`;
+    const spanish = typeof document !== 'undefined' && document.documentElement?.lang === 'es';
+    statusEl.textContent = formatCarouselStatus(domIndex, total, title, spanish);
   };
 
   const scrollToSlide = (targetDomIndex, { fromMarker = false } = {}) => {
     const targetSlide = slides[targetDomIndex];
     if (!targetSlide) return;
 
-    if (fromMarker && total >= 3) {
-      const currentDom = getNearestDomIndex();
+    const currentDom = getNearestDomIndex();
+    if (fromMarker && total >= 3 && targetDomIndex !== currentDom) {
       applyParkedCurrent(null, slides[currentDom], { skipOverflowLock: true });
     }
 
@@ -207,26 +262,40 @@ export function initCarousel(rootEl) {
     }
   };
 
-  track.addEventListener('scroll', () => {
-    if (pendingTarget !== null || rafId) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = 0;
-      if (pendingTarget !== null) return;
-      setActiveMarker(getNearestDomIndex());
-    });
-  }, { passive: true });
+  addListener(
+    track,
+    'scroll',
+    () => {
+      if (pendingTarget !== null || rafId) return;
+      rafId = scheduleFrame(() => {
+        rafId = 0;
+        if (pendingTarget !== null) return;
+        setActiveMarker(getNearestDomIndex());
+      });
+    },
+    { passive: true }
+  );
 
-  if ('onscrollend' in window) {
-    track.addEventListener('scrollend', () => handleSettle(true), { passive: true });
+  const hasScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window;
+  if (hasScrollEnd) {
+    addListener(track, 'scrollend', () => handleSettle(true), { passive: true });
   } else {
-    track.addEventListener('scroll', () => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => handleSettle(true), 120);
-    }, { passive: true });
+    addListener(
+      track,
+      'scroll',
+      () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          debounceTimer = 0;
+          handleSettle(true);
+        }, 120);
+      },
+      { passive: true }
+    );
   }
 
   // Keep the page's own keys available when a link inside a project has focus.
-  track.addEventListener('keydown', (event) => {
+  addListener(track, 'keydown', (event) => {
     if (event.target !== track || event.defaultPrevented || event.altKey ||
         event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -235,14 +304,16 @@ export function initCarousel(rootEl) {
       queuedDirection = 0;
       scrollToSlide(event.key === 'Home' ? 0 : total - 1, { fromMarker: true });
     } else {
-      stepByDirection(event.key === 'ArrowLeft' ? -1 : 1);
+      const isRtl = typeof getComputedStyle === 'function' && getComputedStyle(track)?.direction === 'rtl';
+      const dir = event.key === 'ArrowLeft' ? (isRtl ? 1 : -1) : (isRtl ? -1 : 1);
+      stepByDirection(dir);
     }
   });
 
-  prevBtn?.addEventListener('click', () => stepByDirection(-1));
-  nextBtn?.addEventListener('click', () => stepByDirection(1));
+  addListener(prevBtn, 'click', () => stepByDirection(-1));
+  addListener(nextBtn, 'click', () => stepByDirection(1));
 
-  markersNav.addEventListener('click', (e) => {
+  addListener(markersNav, 'click', (e) => {
     const btn = e.target.closest('button[data-slide-index]');
     if (!btn) return;
     const targetIdx = Number(btn.dataset.slideIndex);
@@ -254,4 +325,27 @@ export function initCarousel(rootEl) {
     applyParkedCurrent(0, slides[0], { skipOverflowLock: true });
   }
   setActiveMarker(0);
+
+  const destroy = () => {
+    controller?.abort();
+    while (fallbackRemovers.length) {
+      fallbackRemovers.pop()();
+    }
+    if (rafId) {
+      cancelFrame(rafId);
+      rafId = 0;
+    }
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      debounceTimer = 0;
+    }
+    cancelOverflowUnlock();
+    track.style.overflowX = '';
+    if (CAROUSEL_CLEANUPS.get(rootEl) === destroy) {
+      CAROUSEL_CLEANUPS.delete(rootEl);
+    }
+  };
+
+  CAROUSEL_CLEANUPS.set(rootEl, destroy);
+  return { destroy };
 }

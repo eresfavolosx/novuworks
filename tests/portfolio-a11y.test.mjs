@@ -328,6 +328,31 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*\.skip:focus\s*\{[^}]*LinkText[\s\S]*#streams path\s*\{[^}]*CanvasText[\s\S]*#amount:focus-visible[^}]*outline:\s*3px solid Highlight/
     );
 
+    assert.match(portfolioCss, /summary::before\s*\{\s*content:"\+";\s*content:"\+" \/ "";/);
+    assert.match(portfolioCss, /details\[open\] summary::before\s*\{\s*content:"−";\s*content:"−" \/ ""\s*\}/);
+    assert.match(portfolioCss, /\.project-links a::after\s*\{\s*content:"↗";\s*content:"↗" \/ "";/);
+    assert.match(portfolioCss, /\.press-list a::after\s*\{\s*content:"↗";\s*content:"↗" \/ "";/);
+
+    assert.match(portfolioCss, /@media\s*\(prefers-reduced-motion:no-preference\)\s*\{[^}]*\.carousel-track\s*\{[^}]*\}[^}]*\.carousel-marker\s*\{\s*transition:/);
+    assert.match(portfolioCss, /@media\s*\(hover:hover\)\s*\{\s*\.carousel-btn:hover\s*\{/);
+    assert.match(portfolioCss, /\.carousel-marker\s*\{[^}]*background:#50749f;\s*background-clip:content-box/);
+    assert.doesNotMatch(portfolioCss, /#50749f80|#a0c6ff55/);
+    assert.match(portfolioCss, /@media\s*\(prefers-color-scheme:dark\)\s*\{[\s\S]*\.carousel-marker\s*\{\s*background:#8bb4ec/);
+
+    assert.ok(
+      portfolioCss.lastIndexOf('@media (forced-colors:active)') > portfolioCss.lastIndexOf('.press-list {'),
+      '@media (forced-colors:active) must appear after .press-list base styles'
+    );
+    assert.ok(
+      portfolioCss.lastIndexOf('@media (forced-colors:active)') > portfolioCss.lastIndexOf('.carousel-marker {\n  box-sizing:border-box'),
+      '@media (forced-colors:active) must appear after .carousel-marker base styles'
+    );
+    assert.match(
+      portfolioCss,
+      /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.carousel-marker\s*\{[^}]*min-inline-size:24px;\s*min-block-size:24px/
+    );
+    assert.doesNotMatch(portfolioCss, /\.carousel-marker\s*\{[^}]*width:12px/);
+
     assert.match(chooserCss, /\.choices input\s*\{[^}]*overflow:\s*hidden[^}]*white-space:\s*nowrap[^}]*clip-path:\s*inset\(50%\)/);
     assert.match(chooserCss, /#resume-dialog h2:focus:not\(:focus-visible\)\s*\{\s*outline:\s*none\s*\}/);
     assert.doesNotMatch(chooserCss, /#resume-dialog h2:focus\s*\{/);
@@ -341,11 +366,13 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
 
     for (const relPath of [
       'index.html',
+      'src/carousel.js',
       'src/decisions.js',
       'src/portfolio.js',
       'src/resume-chooser.js',
       'src/portfolio.css',
       'src/resume-chooser.css',
+      'tests/carousel.test.mjs',
       'tests/decisions.test.mjs',
       'tests/portfolio-a11y.test.mjs',
     ]) {

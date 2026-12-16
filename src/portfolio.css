@@ -72,8 +72,8 @@ h3 { font-size:1.3rem; letter-spacing:-.014em }
 details { margin-top:.35rem }
 summary { list-style:none; font-size:.96rem; gap:.6em }
 summary::-webkit-details-marker { display:none }
-summary::before { content:"+"; font-size:1.3em }
-details[open] summary::before { content:"−" }
+summary::before { content:"+"; content:"+" / ""; font-size:1.3em }
+details[open] summary::before { content:"−"; content:"−" / "" }
 details p { margin:.35rem 0 .75rem; color:var(--muted) }
 .story a { font-size:.96rem; margin-top:.25rem }
 .quote { background:linear-gradient(120deg,#102342,#1c3969); padding-block:3.4rem }
@@ -98,7 +98,7 @@ figcaption span { color:#c6dbfb; font-weight:400; display:block; font-size:.92re
 .project-links { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1.4rem; margin-top:auto }
 .project-links a { display:inline-flex; min-height:44px; align-items:center }
 .samples a,.feature a { color:white }
-.project-links a::after { content:"↗"; margin-left:.4em; font-size:.88em }
+.project-links a::after { content:"↗"; content:"↗" / ""; margin-left:.4em; font-size:.88em }
 .project-links .drive { background:#ff91a9; color:var(--navy); padding:.6rem 1rem; border-radius:.5rem; text-decoration:none; font-weight:700 }
 .drive:focus-visible { outline-color:white }
 .drive:hover { background:#ffb0c1 }
@@ -345,30 +345,6 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .diagram span { font-size:.72rem }
   .instrument { padding-inline:.8rem }
 }
-@media (forced-colors:active) {
-  .skip:focus { border:2px solid LinkText }
-  .actions .download,.drive { border:1px solid LinkText }
-  .samples article,.feature { border:1px solid CanvasText }
-  .dial { display:none }
-  .instrument,.mark { border:1px solid CanvasText }
-  .demo-head :checked + span { border-bottom-color:Highlight }
-  nav a:not(.brand)::after { border-block-end-color:Highlight }
-  .kicker::before,h2::before { background:none; border:2px solid CanvasText }
-  #answer,#report-check dl div:last-child { border-inline-start-color:Highlight }
-  #report-check dl div { border-inline-start-color:CanvasText }
-  #streams path { stroke:CanvasText }
-  #streams g:first-child path:first-child { fill:Highlight; fill-opacity:.35; stroke:none }
-  #streams g:last-child path:first-child { fill:CanvasText; fill-opacity:.22; stroke:none }
-  #amount:focus-visible,.download:focus-visible,.drive:focus-visible,:focus-visible { outline:3px solid Highlight }
-  .carousel-btn,.carousel-marker { border:1px solid ButtonText }
-  .carousel-marker { padding:0; width:12px; height:12px }
-  .carousel-marker[aria-current="true"] { width:26px; background:Highlight; border:2px solid Highlight }
-  .role-visual { border:1px solid CanvasText; background:Canvas }
-  .role-visual svg line,.role-visual svg path,.role-visual svg rect,.role-visual svg circle { stroke:CanvasText }
-  .role-visual svg .rv-badge,.role-visual svg .rv-check,.role-visual svg .rv-stream-b,.role-visual svg .rv-lift,.role-visual svg .rv-circuit { stroke:Highlight }
-  .role-visual svg .rv-hub,.role-visual svg .rv-dot,.role-visual svg .rv-spark { fill:Highlight }
-  .press-list li { border:1px solid CanvasText; background:Canvas }
-}
 
 /* Featured Projects Carousel */
 .project-carousel { position:relative; margin-bottom:1.25rem }
@@ -379,6 +355,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .carousel-track::-webkit-scrollbar { display:none }
 @media (prefers-reduced-motion:no-preference) {
   .carousel-track { scroll-behavior:smooth }
+  .carousel-marker { transition:width .18s ease, background-color .18s ease }
 }
 .carousel-track > .feature {
   flex:0 0 100%; scroll-snap-align:center; margin-bottom:0; box-sizing:border-box;
@@ -400,7 +377,9 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   display:inline-flex; align-items:center; justify-content:center;
   cursor:pointer; touch-action:manipulation;
 }
-.carousel-btn:hover { border-color:#fff; background:#14305e }
+@media (hover:hover) {
+  .carousel-btn:hover { border-color:#fff; background:#14305e }
+}
 .carousel-btn:focus-visible,.carousel-marker:focus-visible,.carousel-track:focus-visible {
   outline:3px solid var(--link); outline-offset:3px;
 }
@@ -409,8 +388,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 }
 .carousel-marker {
   box-sizing:border-box; width:30px; height:30px; padding:10px; border:0; border-radius:999px;
-  background:#50749f80; background-clip:content-box; cursor:pointer; touch-action:manipulation;
-  transition:width .18s ease, background-color .18s ease;
+  background:#50749f; background-clip:content-box; cursor:pointer; touch-action:manipulation;
 }
 .carousel-marker[aria-current="true"] {
   width:44px; padding:10px 9px; background:var(--coral); background-clip:content-box;
@@ -418,7 +396,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .slide-meta { color:#b7d4ff; font-size:.93rem; align-self:center }
 .samples.single-sample { grid-template-columns:1fr }
 @media (prefers-color-scheme:dark) {
-  .carousel-marker { background:#a0c6ff55; background-clip:content-box }
+  .carousel-marker { background:#8bb4ec; background-clip:content-box }
   .carousel-marker[aria-current="true"] { background:#ff6584; background-clip:content-box }
 }
 @media(max-width:760px) {
@@ -637,11 +615,35 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   margin-top:auto;
   font-size:.95rem;
 }
-.press-list a::after { content:"↗"; margin-left:.35em; font-size:.88em }
+.press-list a::after { content:"↗"; content:"↗" / ""; margin-left:.35em; font-size:.88em }
 @media (max-width:850px) {
   .press-list { grid-template-columns:1fr }
 }
 @media (prefers-reduced-motion:no-preference) {
   .press-list li { transition:transform .24s ease-out }
   .press-list li:is(:hover,:focus-within) { transform:translateY(-2px) }
+}
+@media (forced-colors:active) {
+  .skip:focus { border:2px solid LinkText }
+  .actions .download,.drive { border:1px solid LinkText }
+  .samples article,.feature { border:1px solid CanvasText }
+  .dial { display:none }
+  .instrument,.mark { border:1px solid CanvasText }
+  .demo-head :checked + span { border-bottom-color:Highlight }
+  nav a:not(.brand)::after { border-block-end-color:Highlight }
+  .kicker::before,h2::before { background:none; border:2px solid CanvasText }
+  #answer,#report-check dl div:last-child { border-inline-start-color:Highlight }
+  #report-check dl div { border-inline-start-color:CanvasText }
+  #streams path { stroke:CanvasText }
+  #streams g:first-child path:first-child { fill:Highlight; fill-opacity:.35; stroke:none }
+  #streams g:last-child path:first-child { fill:CanvasText; fill-opacity:.22; stroke:none }
+  #amount:focus-visible,.download:focus-visible,.drive:focus-visible,:focus-visible { outline:3px solid Highlight }
+  .carousel-btn,.carousel-marker { border:1px solid ButtonText }
+  .carousel-marker { padding:0; min-inline-size:24px; min-block-size:24px; width:24px; height:24px }
+  .carousel-marker[aria-current="true"] { width:38px; background:Highlight; border:2px solid Highlight }
+  .role-visual { border:1px solid CanvasText; background:Canvas }
+  .role-visual svg line,.role-visual svg path,.role-visual svg rect,.role-visual svg circle { stroke:CanvasText }
+  .role-visual svg .rv-badge,.role-visual svg .rv-check,.role-visual svg .rv-stream-b,.role-visual svg .rv-lift,.role-visual svg .rv-circuit { stroke:Highlight }
+  .role-visual svg .rv-hub,.role-visual svg .rv-dot,.role-visual svg .rv-spark { fill:Highlight }
+  .press-list li { border:1px solid CanvasText; background:Canvas }
 }
