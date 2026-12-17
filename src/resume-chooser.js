@@ -4,21 +4,54 @@ import { bindDialogLightDismissFallback } from './utils.js';
 import './resume-chooser.css';
 
 // Array positions correspond to the role and sector IDs in scripts/resume-options.cjs.
-const roles = [
+export const RESUME_ROLES = [
   ['Any', 'Todos'], ['Strategy & operations', 'Estrategia y operaciones'],
   ['Analytics', 'Analítica'], ['Marketing', 'Marketing'], ['Product', 'Producto'],
   ['AI & automation', 'IA y automatización']
 ];
-const sectors = [
+export const RESUME_SECTORS = [
   ['Any', 'Todas'], ['Financial services', 'Servicios financieros'],
   ['Education', 'Educación'], ['Technology', 'Tecnología'],
   ['Advertising & media', 'Publicidad y medios'], ['Nonprofit & civic tech', 'ONG y tecnología cívica']
 ];
-const id = key => document.getElementById(key);
-const isSpanish = () => document.documentElement.lang === 'es';
 
-function choices(group, options, selected) {
-  id(group).replaceChildren(...options.flatMap((text, index) => {
+const CHOOSER_CLEANUPS = new WeakMap();
+const id = key => (typeof document === 'undefined' ? null : document.getElementById(key));
+const isSpanish = () => typeof document !== 'undefined' && document.documentElement?.lang === 'es';
+
+/** Clamps a role or sector index to valid option bounds. */
+export function clampSelectionIndex(value, length) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || length <= 0) return 0;
+  return Math.max(0, Math.min(length - 1, Math.round(parsed)));
+}
+
+/** Computes localized display copy and download metadata for a chooser selection. */
+export function buildResumeSelection(roleIndex, sectorIndex, spanish = false, general = { href: '', download: '' }) {
+  const role = clampSelectionIndex(roleIndex, RESUME_ROLES.length);
+  const sector = clampSelectionIndex(sectorIndex, RESUME_SECTORS.length);
+  const lang = Number(Boolean(spanish));
+  const focusLabel = [role && RESUME_ROLES[role][lang], sector && RESUME_SECTORS[sector][lang]].filter(Boolean).join(' · ');
+  const matchLabel = focusLabel || (lang ? 'Résumé general' : 'General résumé');
+  const href = focusLabel ? '/assets/resumes/tailored/' + role + '-' + sector + '.pdf' : (general?.href || '');
+  const download = focusLabel
+    ? 'Fabian_Velez_Vicente_' + [role && RESUME_ROLES[role][0], sector && RESUME_SECTORS[sector][0]].filter(Boolean).join('_').replace(/[^A-Za-z]+/g, '_') + '.pdf'
+    : (general?.download || '');
+  return { role, sector, focusLabel, matchLabel, href, download };
+}
+
+function noopChooser() {
+  const noop = () => {};
+  noop.updateLocale = () => {};
+  noop.destroy = () => {};
+  return noop;
+}
+
+function choices(group, options, selected, spanish = isSpanish()) {
+  const container = id(group);
+  if (!container) return;
+  const lang = Number(Boolean(spanish));
+  container.replaceChildren(...options.flatMap((text, index) => {
     const input = document.createElement('input');
     input.type = 'radio';
     input.name = group;
@@ -27,100 +60,170 @@ function choices(group, options, selected) {
     input.checked = index === selected;
     const label = document.createElement('label');
     label.htmlFor = input.id;
-    label.textContent = text[Number(isSpanish())];
+    label.textContent = text[lang];
     return [input, label];
   }));
 }
 
+/** Idempotently initializes the resume chooser dialog with teardown and locale sync. */
 export function initChooser() {
+  if (typeof document === 'undefined') return noopChooser();
   const dialog = id('resume-dialog');
-  if (!dialog?.showModal) return () => {};
-  bindDialogLightDismissFallback(dialog);
-  dialog.addEventListener('close', () => {
-    dialog.returnValue = '';
-  });
   const general = document.querySelector('.download');
   const form = id('preferences');
   const save = id('save-pdf');
   const skip = id('skip-survey');
+  if (!dialog?.showModal || !general || !form || !save || !skip) return noopChooser();
+
+  CHOOSER_CLEANUPS.get(dialog)?.();
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const fallbackRemovers = [];
+  const addListener = (target, type, handler, options) => {
+    if (!target) return;
+    if (controller) {
+      target.addEventListener(type, handler, { ...(options || {}), signal: controller.signal });
+      return;
+    }
+    target.addEventListener(type, handler, options);
+    fallbackRemovers.push(() => target.removeEventListener?.(type, handler, options));
+  };
+
+  let currentRole = 0;
+  let currentSector = 0;
+  let showingPostcard = false;
+  let hasRenderedChoices = false;
+  let postcardRole = 0;
+  let postcardSector = 0;
+
+  bindDialogLightDismissFallback(dialog);
+  addListener(dialog, 'close', () => {
+    dialog.returnValue = '';
+    showingPostcard = false;
+  });
+
   skip.href = general.href;
   skip.download = general.download;
 
-  function focusLabel(role, sector) {
-    const lang = Number(isSpanish());
-    return [role && roles[role][lang], sector && sectors[sector][lang]].filter(Boolean).join(' · ');
-  }
-
-  function select() {
-    const role = Number(form.elements.roles.value);
-    const sector = Number(form.elements.sectors.value);
-    const lang = Number(isSpanish());
-    const title = focusLabel(role, sector);
-    id('match').textContent = title || (lang ? 'Résumé general' : 'General résumé');
-    save.href = title ? '/assets/resumes/tailored/' + role + '-' + sector + '.pdf' : general.href;
-    save.download = title ? 'Fabian_Velez_Vicente_' + [role && roles[role][0], sector && sectors[sector][0]].filter(Boolean).join('_').replace(/[^A-Za-z]+/g, '_') + '.pdf' : general.download;
-    id('preview-pdf').href = save.href;
-    return [role, sector];
+  function select(spanishOverride = isSpanish()) {
+    const rawRole = form.elements?.roles?.value ?? form.querySelector?.('input[name="roles"]:checked')?.value ?? currentRole;
+    const rawSector = form.elements?.sectors?.value ?? form.querySelector?.('input[name="sectors"]:checked')?.value ?? currentSector;
+    const selection = buildResumeSelection(rawRole, rawSector, spanishOverride, general);
+    currentRole = selection.role;
+    currentSector = selection.sector;
+    const match = id('match');
+    if (match) match.textContent = selection.matchLabel;
+    save.href = selection.href;
+    save.download = selection.download;
+    const preview = id('preview-pdf');
+    if (preview) preview.href = save.href;
+    return [selection.role, selection.sector];
   }
 
   function show(note) {
-    const heading = note ? id('thanks') : id('chooser-title');
-    id('postcard').hidden = !note;
-    id('chooser').hidden = note;
-    dialog.setAttribute('aria-labelledby', heading.id);
+    showingPostcard = Boolean(note);
+    const heading = id(showingPostcard ? 'thanks' : 'chooser-title');
+    const postcardEl = id('postcard');
+    const chooserEl = id('chooser');
+    if (postcardEl) postcardEl.hidden = !showingPostcard;
+    if (chooserEl) chooserEl.hidden = showingPostcard;
+    if (heading) dialog.setAttribute('aria-labelledby', heading.id);
     if (!dialog.open) dialog.showModal();
-    heading.focus({ preventScroll:true });
+    heading?.focus?.({ preventScroll: true });
     dialog.scrollTop = 0;
   }
 
+  function renderPostcard(role, sector, spanishOverride = isSpanish()) {
+    const useEs = Boolean(spanishOverride);
+    const { focusLabel } = buildResumeSelection(role, sector, useEs, general);
+    const note = postcard(role, sector, useEs, focusLabel);
+    const personal = id('personal');
+    const example = id('example');
+    const schedule = id('schedule');
+    if (personal) personal.textContent = note.story;
+    if (example) example.href = note.example;
+    if (schedule) schedule.href = note.schedule;
+  }
+
   function open(role = 0, sector = 0) {
-    choices('roles', roles, role);
-    choices('sectors', sectors, sector);
+    const initialRole = clampSelectionIndex(role, RESUME_ROLES.length);
+    const initialSector = clampSelectionIndex(sector, RESUME_SECTORS.length);
+    choices('roles', RESUME_ROLES, initialRole);
+    choices('sectors', RESUME_SECTORS, initialSector);
+    hasRenderedChoices = true;
     select();
     show(false);
   }
 
   function thank(link, role, sector) {
-    const note = postcard(role, sector, isSpanish(), focusLabel(role, sector));
-    id('personal').textContent = note.story;
-    id('example').href = note.example;
-    id('schedule').href = note.schedule;
-    id('retry-pdf').href = link.href;
-    id('retry-pdf').download = link.download;
+    postcardRole = clampSelectionIndex(role, RESUME_ROLES.length);
+    postcardSector = clampSelectionIndex(sector, RESUME_SECTORS.length);
+    renderPostcard(postcardRole, postcardSector, isSpanish());
+    const retry = id('retry-pdf');
+    if (retry) {
+      retry.href = link.href;
+      retry.download = link.download;
+    }
     // The browser owns the transfer. The card acknowledges the visit, not a successful save.
     show(true);
-    logCandidateEvent('resume_download', { language: document.documentElement.lang });
+    logCandidateEvent('resume_download', { language: document.documentElement?.lang || 'en' });
   }
 
   const plainClick = event => !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !event.button;
   document.querySelectorAll('[data-chooser]').forEach(trigger => {
     trigger.hidden = false;
     trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.addEventListener('click', event => {
+    addListener(trigger, 'click', event => {
       if (!plainClick(event)) return;
       event.preventDefault();
       open();
     });
   });
-  form.addEventListener('change', select);
-  id('dismiss').addEventListener('click', () => dialog.close());
-  id('choose-again').addEventListener('click', () => show(false));
-  save.addEventListener('click', event => {
+  addListener(form, 'change', () => select());
+  addListener(id('dismiss'), 'click', () => dialog.close());
+  addListener(id('choose-again'), 'click', () => show(false));
+  addListener(save, 'click', event => {
     if (plainClick(event)) thank(save, ...select());
   });
-  skip.addEventListener('click', event => {
+  addListener(skip, 'click', event => {
     if (plainClick(event)) thank(skip, 0, 0);
   });
   // Keep the three established shortcuts as direct downloads.
   document.querySelectorAll('.resume-links a').forEach((link, i) => {
-    link.addEventListener('click', event => {
+    addListener(link, 'click', event => {
       if (!plainClick(event)) return;
       const role = i + 1;
-      choices('roles', roles, role);
-      choices('sectors', sectors, 0);
+      choices('roles', RESUME_ROLES, role);
+      choices('sectors', RESUME_SECTORS, 0);
+      hasRenderedChoices = true;
       select();
       thank(link, role, 0);
     });
   });
+
+  open.updateLocale = (spanishOverride = isSpanish()) => {
+    const useEs = Boolean(spanishOverride);
+    if (hasRenderedChoices) {
+      choices('roles', RESUME_ROLES, currentRole, useEs);
+      choices('sectors', RESUME_SECTORS, currentSector, useEs);
+      select(useEs);
+    }
+    if (showingPostcard) {
+      renderPostcard(postcardRole, postcardSector, useEs);
+    }
+  };
+
+  open.destroy = () => {
+    if (controller) {
+      controller.abort();
+    } else {
+      for (const remove of fallbackRemovers) remove();
+    }
+    fallbackRemovers.length = 0;
+    showingPostcard = false;
+    CHOOSER_CLEANUPS.delete(dialog);
+  };
+
+  CHOOSER_CLEANUPS.set(dialog, open.destroy);
   return open;
 }

@@ -235,6 +235,9 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
 
     assert.match(html, /<button id="btn-lang-toggle"[^>]*\btype="button"/);
     assert.match(html, /<main id="main"[^>]*\btabindex="-1"/);
+    assert.match(html, /<header class="mast">\s*<nav class="wrap" aria-label="Primary">/);
+    assert.match(html, /<ul class="code-list" role="list">/);
+    assert.match(html, /<ul class="press-list" role="list">/);
 
     for (const index of ['0', '1', '2']) {
       assert.match(
@@ -287,6 +290,39 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
 
     assert.match(html, /<dialog id="resume-dialog"[^>]*\baria-labelledby="chooser-title"[^>]*\bclosedby="any"/);
     assert.match(html, /<output id="match"[^>]*\bform="preferences"[^>]*\baria-live="polite"[^>]*\baria-atomic="true"/);
+
+    assert.match(
+      html,
+      /<a href="https:\/\/www\.elnuevodia\.com\/[^"]+" target="_blank" rel="noopener noreferrer"><span data-es="Leer en El Nuevo Día">Read in El Nuevo Día<\/span><span class="sr" lang="es"> · Los hackers buscan cómo optimizar la democracia<\/span><span class="sr" data-es=" \(se abre en una nueva pestaña\)"> \(opens in a new tab\)<\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /<a href="https:\/\/www\.primerahora\.com\/[^"]+" target="_blank" rel="noopener noreferrer"><span data-es="Leer en Primera Hora">Read in Primera Hora<\/span><span class="sr" lang="es"> · Estudiantes boricuas brillan en Silicon Valley<\/span><span class="sr" data-es=" \(se abre en una nueva pestaña\)"> \(opens in a new tab\)<\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /<a href="https:\/\/www\.us-ignite\.org\/[^"]+" target="_blank" rel="noopener noreferrer"><span data-es="Leer en US Ignite">Read on US Ignite<\/span><span class="sr"> · <span lang="es">De Puente a Puente<\/span><\/span><span class="sr" data-es=" \(se abre en una nueva pestaña\)"> \(opens in a new tab\)<\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /<a id="preview-pdf" target="_blank" rel="noopener noreferrer"><span data-es="Vista previa">Preview PDF<\/span><span aria-hidden="true">&nbsp;↗<\/span><span class="sr" data-es=" \(se abre en una nueva pestaña\)"> \(opens in a new tab\)<\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /<a class="back" href="#top"><span data-es="Volver arriba">Back to top<\/span><span aria-hidden="true">&nbsp;↑<\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /<a href="\/Fabian-Velez-Vicente\.vcf" download><span data-es="Guardar contacto">Save contact<\/span><span aria-hidden="true">&nbsp;↓<\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /<a id="example"><span data-es="Pedir detalles">Ask for details<\/span><span aria-hidden="true">&nbsp;↗<\/span><\/a>/
+    );
+    assert.match(
+      html,
+      /<a id="schedule"><span data-es="Coordinar llamada">Set up a call<\/span><span aria-hidden="true">&nbsp;↗<\/span><\/a>/
+    );
   });
 
   it('wires dialog light-dismiss fallback, scroll containment, and forced-colors parity across chooser and portfolio', () => {
@@ -317,6 +353,9 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(portfolioJs, /revealCase\(hash\)/);
     assert.match(portfolioJs, /if\s*\(!panel\)\s*return;/);
     assert.match(portfolioJs, /document\.getElementById\(dest\)\?\.scrollIntoView\(\)/);
+    assert.match(portfolioJs, /primaryNav\.setAttribute\('aria-label',\s*spanish \? 'Principal' : 'Primary'\)/);
+    assert.doesNotMatch(portfolioJs, /setAttribute\('aria-label',\s*spanish \? 'Navegación principal' : 'Primary navigation'\)/);
+    assert.match(portfolioJs, /openChooser\?\.updateLocale\?\.\(spanish\)/);
 
     assert.match(chooserJs, /dialog\.returnValue\s*=\s*''/);
 
@@ -359,6 +398,8 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(chooserCss, /#resume-dialog #dismiss:focus-visible\s*\{[^}]*outline:\s*3px solid #ff8eaa/);
     assert.match(chooserCss, /#resume-dialog:has\(#postcard:not\(\[hidden\]\)\)\s+#dismiss:focus-visible\s*\{\s*outline-color:\s*#b51a48\s*\}/);
     assert.match(chooserCss, /#resume-dialog #postcard :is\(a,button\):focus-visible\s*\{[^}]*outline:\s*3px solid #b51a48/);
+    assert.match(chooserCss, /@media\s*\(hover:hover\)\s*\{\s*\.choices label:hover\s*\{\s*border-color:white\s*\}\s*\}/);
+    assert.match(chooserCss, /@media\s*\(hover:hover\)\s*\{\s*#resume-dialog #postcard \.options a:hover\s*\{\s*text-decoration:underline\s*\}\s*\}/);
     assert.match(
       chooserCss,
       /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*#resume-dialog #choose-again[\s\S]*outline:\s*2px solid Highlight/
@@ -375,6 +416,7 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       'tests/carousel.test.mjs',
       'tests/decisions.test.mjs',
       'tests/portfolio-a11y.test.mjs',
+      'tests/resume-chooser.test.mjs',
     ]) {
       const text = fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8');
       assert.equal(/[\u201c\u201d]/.test(text), false, `${relPath} must use straight double quotes`);

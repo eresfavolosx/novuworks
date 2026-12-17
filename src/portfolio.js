@@ -5,18 +5,22 @@ import { initFirebase } from './firebase.js';
 
 const url = new URL(location.href);
 const params = url.searchParams;
+const primaryNav = document.querySelector('header.mast nav');
 const language = document.querySelector('#btn-lang-toggle');
 const translations = Array.from(document.querySelectorAll('[data-es]'), node => [node, node.textContent]);
 
 const projectCarousel = document.querySelector('#project-carousel');
 initCarousel(projectCarousel);
+const openChooser = initChooser();
 
 function localize(lang) {
   const spanish = lang === 'es';
   document.documentElement.lang = spanish ? 'es' : 'en';
   for (const [node, english] of translations) node.textContent = spanish ? node.dataset.es : english;
+  if (primaryNav) primaryNav.setAttribute('aria-label', spanish ? 'Principal' : 'Primary');
   showExamples(spanish);
   updateCarouselLocale(projectCarousel, spanish);
+  openChooser?.updateLocale?.(spanish);
   language.lang = spanish ? 'en' : 'es';
   language.textContent = spanish ? 'EN' : 'ES';
   language.setAttribute('aria-label', spanish ? 'View in English' : 'Ver en español');
@@ -35,8 +39,6 @@ language.addEventListener('click', () => {
   current.searchParams.set('lang', lang);
   history.replaceState(null, '', current);
 });
-
-const openChooser = initChooser();
 
 const toggleRoles = document.querySelector('#toggle-roles');
 const roles = [...document.querySelectorAll('#experience details')];

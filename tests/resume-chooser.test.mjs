@@ -1,0 +1,395 @@
+import { afterEach, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+
+registerHooks({
+  load(url, context, nextLoad) {
+    if (url.endsWith('.css')) {
+      return { format: 'module', shortCircuit: true, source: '' };
+    }
+    return nextLoad(url, context);
+  },
+});
+
+const {
+  RESUME_ROLES,
+  RESUME_SECTORS,
+  buildResumeSelection,
+  clampSelectionIndex,
+  initChooser,
+} = await import('../src/resume-chooser.js');
+
+const savedDocDesc = Object.getOwnPropertyDescriptor(globalThis, 'document');
+
+function restoreDocument() {
+  if (savedDocDesc) {
+    Object.defineProperty(globalThis, 'document', savedDocDesc);
+  } else {
+    delete globalThis.document;
+  }
+}
+
+function createMockElement(tagName, { id = '', href = '', download = '', text = '' } = {}) {
+  const listeners = new Map();
+  const attrs = new Map();
+  const children = [];
+
+  return {
+    tagName: tagName.toUpperCase(),
+    id,
+    href,
+    download,
+    textContent: text,
+    hidden: false,
+    open: false,
+    returnValue: '',
+    scrollTop: 120,
+    type: '',
+    name: '',
+    value: '',
+    htmlFor: '',
+    checked: false,
+    children,
+    focusCalls: 0,
+    showModalCalls: 0,
+    closeCalls: 0,
+    addEventListener(type, fn, options) {
+      if (options?.signal?.aborted) return;
+      if (!listeners.has(type)) listeners.set(type, []);
+      const list = listeners.get(type);
+      list.push(fn);
+      options?.signal?.addEventListener(
+        'abort',
+        () => {
+          const idx = list.indexOf(fn);
+          if (idx >= 0) list.splice(idx, 1);
+        },
+        { once: true }
+      );
+    },
+    removeEventListener(type, fn) {
+      const list = listeners.get(type);
+      if (!list) return;
+      const idx = list.indexOf(fn);
+      if (idx >= 0) list.splice(idx, 1);
+    },
+    dispatch(type, event = {}) {
+      const evt = {
+        type,
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+        altKey: false,
+        button: 0,
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+        ...event,
+      };
+      for (const fn of [...(listeners.get(type) ?? [])]) {
+        fn(evt);
+      }
+      return evt;
+    },
+    listenerCount(type) {
+      return (listeners.get(type) ?? []).length;
+    },
+    setAttribute(name, value) {
+      attrs.set(name, String(value));
+    },
+    getAttribute(name) {
+      return attrs.get(name) ?? null;
+    },
+    focus() {
+      this.focusCalls += 1;
+    },
+    showModal() {
+      this.open = true;
+      this.showModalCalls += 1;
+    },
+    close() {
+      this.open = false;
+      this.closeCalls += 1;
+      this.dispatch('close');
+    },
+    replaceChildren(...nodes) {
+      children.length = 0;
+      children.push(...nodes);
+    },
+  };
+}
+
+function createChooserFixture({ lang = 'en' } = {}) {
+  const byId = new Map();
+  const ids = [
+    'resume-dialog',
+    'preferences',
+    'roles',
+    'sectors',
+    'match',
+    'preview-pdf',
+    'save-pdf',
+    'skip-survey',
+    'chooser',
+    'chooser-title',
+    'postcard',
+    'thanks',
+    'personal',
+    'example',
+    'schedule',
+    'retry-pdf',
+    'dismiss',
+    'choose-again',
+  ];
+  for (const id of ids) {
+    byId.set(id, createMockElement('div', { id }));
+  }
+
+  const dialog = byId.get('resume-dialog');
+  const form = byId.get('preferences');
+  const rolesGroup = byId.get('roles');
+  const sectorsGroup = byId.get('sectors');
+
+  form.elements = {
+    roles: {
+      get value() {
+        return rolesGroup.children.find((node) => node.tagName === 'INPUT' && node.checked)?.value ?? '0';
+      },
+    },
+    sectors: {
+      get value() {
+        return sectorsGroup.children.find((node) => node.tagName === 'INPUT' && node.checked)?.value ?? '0';
+      },
+    },
+  };
+
+  const general = createMockElement('a', {
+    href: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=test',
+    download: 'Fabian_Velez_Vicente_Resume.pdf',
+  });
+  const triggerBtn = createMockElement('button');
+  triggerBtn.hidden = true;
+  const directLinks = [0, 1, 2].map((i) =>
+    createMockElement('a', {
+      href: `/assets/resumes/direct-${i + 1}.pdf`,
+      download: `Direct_${i + 1}.pdf`,
+    })
+  );
+
+  const doc = {
+    documentElement: { lang },
+    getElementById: (key) => byId.get(key) ?? null,
+    querySelector: (selector) => (selector === '.download' ? general : null),
+    querySelectorAll: (selector) => {
+      if (selector === '[data-chooser]') return [triggerBtn];
+      if (selector === '.resume-links a') return directLinks;
+      return [];
+    },
+    createElement: (tag) => createMockElement(tag),
+  };
+
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    writable: true,
+    value: doc,
+  });
+
+  return {
+    doc,
+    byId,
+    dialog,
+    form,
+    rolesGroup,
+    sectorsGroup,
+    general,
+    triggerBtn,
+    directLinks,
+    setRadioChoice(groupName, index) {
+      const group = groupName === 'roles' ? rolesGroup : sectorsGroup;
+      for (const node of group.children) {
+        if (node.tagName === 'INPUT') {
+          node.checked = node.value === String(index);
+        }
+      }
+      form.dispatch('change');
+    },
+  };
+}
+
+afterEach(() => {
+  restoreDocument();
+});
+
+describe('resume-chooser helpers and lifecycle', () => {
+  it('clamps selection indices safely across bounds and non-finite inputs', () => {
+    assert.equal(clampSelectionIndex(0, 6), 0);
+    assert.equal(clampSelectionIndex('4', 6), 4);
+    assert.equal(clampSelectionIndex(2.6, 6), 3);
+    assert.equal(clampSelectionIndex(-3, 6), 0);
+    assert.equal(clampSelectionIndex(99, 6), 5);
+    assert.equal(clampSelectionIndex(Number.NaN, 6), 0);
+    assert.equal(clampSelectionIndex(undefined, 6), 0);
+    assert.equal(clampSelectionIndex(2, 0), 0);
+  });
+
+  it('builds localized selection metadata and ASCII download names in EN and ES', () => {
+    const general = {
+      href: '/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf',
+      download: 'Fabian_Velez_Vicente_Resume.pdf',
+    };
+
+    const enGeneral = buildResumeSelection(0, 0, false, general);
+    assert.deepEqual(enGeneral, {
+      role: 0,
+      sector: 0,
+      focusLabel: '',
+      matchLabel: 'General résumé',
+      href: general.href,
+      download: general.download,
+    });
+
+    const esGeneral = buildResumeSelection(0, 0, true, general);
+    assert.equal(esGeneral.matchLabel, 'Résumé general');
+    assert.equal(esGeneral.href, general.href);
+    assert.equal(esGeneral.download, general.download);
+
+    const roleOnly = buildResumeSelection(1, 0, true, general);
+    assert.equal(roleOnly.focusLabel, RESUME_ROLES[1][1]);
+    assert.equal(roleOnly.href, '/assets/resumes/tailored/1-0.pdf');
+    assert.equal(roleOnly.download, 'Fabian_Velez_Vicente_Strategy_operations.pdf');
+
+    const sectorOnly = buildResumeSelection(0, 5, false, general);
+    assert.equal(sectorOnly.focusLabel, RESUME_SECTORS[5][0]);
+    assert.equal(sectorOnly.href, '/assets/resumes/tailored/0-5.pdf');
+    assert.equal(sectorOnly.download, 'Fabian_Velez_Vicente_Nonprofit_civic_tech.pdf');
+
+    const enPair = buildResumeSelection(4, 2, false, general);
+    assert.equal(enPair.focusLabel, 'Product · Education');
+    assert.equal(enPair.href, '/assets/resumes/tailored/4-2.pdf');
+    assert.equal(enPair.download, 'Fabian_Velez_Vicente_Product_Education.pdf');
+
+    const esPair = buildResumeSelection(4, 2, true, general);
+    assert.equal(esPair.focusLabel, 'Producto · Educación');
+    assert.equal(esPair.href, '/assets/resumes/tailored/4-2.pdf');
+    assert.equal(esPair.download, 'Fabian_Velez_Vicente_Product_Education.pdf');
+
+    const clamped = buildResumeSelection(99, -2, false, general);
+    assert.equal(clamped.role, RESUME_ROLES.length - 1);
+    assert.equal(clamped.sector, 0);
+  });
+
+  it('returns an SSR-safe no-op chooser when document is unavailable', () => {
+    delete globalThis.document;
+    const chooser = initChooser();
+    assert.equal(typeof chooser, 'function');
+    assert.equal(typeof chooser.updateLocale, 'function');
+    assert.equal(typeof chooser.destroy, 'function');
+    chooser();
+    chooser.updateLocale(true);
+    chooser.destroy();
+  });
+
+  it('manages trigger, form selection, postcard transitions, shortcuts, and close resets', () => {
+    const fixture = createChooserFixture({ lang: 'en' });
+    const chooser = initChooser();
+
+    assert.equal(fixture.triggerBtn.hidden, false);
+    assert.equal(fixture.triggerBtn.getAttribute('aria-haspopup'), 'dialog');
+
+    const openEvent = fixture.triggerBtn.dispatch('click');
+    assert.equal(openEvent.defaultPrevented, true);
+    assert.equal(fixture.dialog.open, true);
+    assert.equal(fixture.dialog.showModalCalls, 1);
+    assert.equal(fixture.dialog.getAttribute('aria-labelledby'), 'chooser-title');
+    assert.equal(fixture.dialog.scrollTop, 0);
+    assert.equal(fixture.byId.get('chooser-title').focusCalls, 1);
+    assert.equal(fixture.rolesGroup.children.filter((n) => n.tagName === 'INPUT').length, RESUME_ROLES.length);
+    assert.equal(fixture.sectorsGroup.children.filter((n) => n.tagName === 'INPUT').length, RESUME_SECTORS.length);
+    assert.equal(fixture.byId.get('match').textContent, 'General résumé');
+
+    fixture.setRadioChoice('roles', 4);
+    fixture.setRadioChoice('sectors', 2);
+    assert.equal(fixture.byId.get('match').textContent, 'Product · Education');
+    assert.equal(fixture.byId.get('save-pdf').href, '/assets/resumes/tailored/4-2.pdf');
+    assert.equal(fixture.byId.get('preview-pdf').href, '/assets/resumes/tailored/4-2.pdf');
+    assert.equal(fixture.byId.get('save-pdf').download, 'Fabian_Velez_Vicente_Product_Education.pdf');
+
+    fixture.byId.get('save-pdf').dispatch('click');
+    assert.equal(fixture.byId.get('chooser').hidden, true);
+    assert.equal(fixture.byId.get('postcard').hidden, false);
+    assert.equal(fixture.dialog.getAttribute('aria-labelledby'), 'thanks');
+    assert.equal(fixture.byId.get('thanks').focusCalls, 1);
+    assert.match(fixture.byId.get('personal').textContent, /edX Degree Hub/);
+    assert.match(decodeURIComponent(fixture.byId.get('example').href), /About your project · Product · Education/);
+    assert.match(decodeURIComponent(fixture.byId.get('schedule').href), /Scheduling a conversation · Product · Education/);
+    assert.equal(fixture.byId.get('retry-pdf').href, '/assets/resumes/tailored/4-2.pdf');
+
+    fixture.byId.get('choose-again').dispatch('click');
+    assert.equal(fixture.byId.get('chooser').hidden, false);
+    assert.equal(fixture.byId.get('postcard').hidden, true);
+    assert.equal(fixture.dialog.getAttribute('aria-labelledby'), 'chooser-title');
+
+    fixture.dialog.returnValue = 'stale-value';
+    fixture.byId.get('dismiss').dispatch('click');
+    assert.equal(fixture.dialog.open, false);
+    assert.equal(fixture.dialog.returnValue, '');
+
+    fixture.directLinks[1].dispatch('click');
+    assert.equal(fixture.dialog.open, true);
+    assert.equal(fixture.byId.get('postcard').hidden, false);
+    assert.equal(fixture.byId.get('retry-pdf').href, '/assets/resumes/direct-2.pdf');
+    assert.equal(fixture.byId.get('retry-pdf').download, 'Direct_2.pdf');
+
+    chooser.destroy();
+  });
+
+  it('preserves active selection and re-localizes chooser and postcard on updateLocale()', () => {
+    const fixture = createChooserFixture({ lang: 'en' });
+    const chooser = initChooser();
+
+    chooser(4, 2);
+    assert.equal(fixture.byId.get('match').textContent, 'Product · Education');
+
+    fixture.doc.documentElement.lang = 'es';
+    chooser.updateLocale(true);
+    assert.equal(fixture.byId.get('match').textContent, 'Producto · Educación');
+    const esRoleLabels = fixture.rolesGroup.children.filter((n) => n.tagName === 'LABEL').map((n) => n.textContent);
+    assert.deepEqual(esRoleLabels, RESUME_ROLES.map((pair) => pair[1]));
+    assert.equal(fixture.rolesGroup.children.find((n) => n.tagName === 'INPUT' && n.value === '4').checked, true);
+    assert.equal(fixture.sectorsGroup.children.find((n) => n.tagName === 'INPUT' && n.value === '2').checked, true);
+
+    fixture.byId.get('save-pdf').dispatch('click');
+    assert.match(decodeURIComponent(fixture.byId.get('example').href), /Sobre tu proyecto · Producto · Educación/);
+    assert.match(decodeURIComponent(fixture.byId.get('schedule').href), /Coordinemos una llamada · Producto · Educación/);
+
+    fixture.doc.documentElement.lang = 'en';
+    chooser.updateLocale(false);
+    assert.match(decodeURIComponent(fixture.byId.get('example').href), /About your project · Product · Education/);
+    assert.match(decodeURIComponent(fixture.byId.get('schedule').href), /Scheduling a conversation · Product · Education/);
+
+    chooser.destroy();
+  });
+
+  it('is idempotent across repeated initChooser() calls and detaches listeners on destroy()', () => {
+    const fixture = createChooserFixture({ lang: 'en' });
+    const first = initChooser();
+    const second = initChooser();
+
+    assert.equal(fixture.dialog.listenerCount('close'), 1);
+    assert.equal(fixture.triggerBtn.listenerCount('click'), 1);
+    assert.equal(fixture.form.listenerCount('change'), 1);
+    assert.equal(fixture.byId.get('save-pdf').listenerCount('click'), 1);
+
+    fixture.triggerBtn.dispatch('click');
+    assert.equal(fixture.dialog.showModalCalls, 1);
+
+    first.destroy();
+    second.destroy();
+    assert.equal(fixture.dialog.listenerCount('close'), 0);
+    assert.equal(fixture.triggerBtn.listenerCount('click'), 0);
+    assert.equal(fixture.form.listenerCount('change'), 0);
+    assert.equal(fixture.byId.get('save-pdf').listenerCount('click'), 0);
+    assert.equal(fixture.byId.get('skip-survey').listenerCount('click'), 0);
+  });
+});
