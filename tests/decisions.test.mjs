@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 import {
   DECISION_EXAMPLES,
+  destroyDecisions,
   evaluateDecision,
   formatSliderValueText,
   initDecisions,
+  resetDecisionValues,
   showExamples,
 } from '../src/decisions.js';
 
@@ -70,9 +72,20 @@ function createMockDom() {
       this.children.length = 0;
       this.children.push(...nodes);
     }
-    addEventListener(type, fn) {
+    addEventListener(type, fn, options) {
+      if (options?.signal?.aborted) return;
       if (!this.listeners.has(type)) this.listeners.set(type, []);
       this.listeners.get(type).push(fn);
+      options?.signal?.addEventListener(
+        'abort',
+        () => this.removeEventListener(type, fn),
+        { once: true }
+      );
+    }
+    removeEventListener(type, fn) {
+      const list = this.listeners.get(type);
+      if (!list) return;
+      this.listeners.set(type, list.filter((entry) => entry !== fn));
     }
     dispatch(type, event = {}) {
       for (const fn of this.listeners.get(type) ?? []) {
@@ -120,6 +133,8 @@ function createMockDom() {
 }
 
 afterEach(() => {
+  destroyDecisions();
+  resetDecisionValues();
   if (savedDocumentDesc) {
     Object.defineProperty(globalThis, 'document', savedDocumentDesc);
   } else {
@@ -203,12 +218,35 @@ describe('decisions interactive explorer', () => {
     assert.match(byId.get('answer').textContent, /Both steps lost 30/);
     assert.equal(byId.get('pass').textContent, 40);
     assert.equal(byId.get('rest').textContent, 30);
+    assert.equal(DECISION_EXAMPLES[1].value, 32);
 
     showExamples(true);
     assert.equal(streams.children[0], firstBranch);
     assert.equal(streams.children[1], secondBranch);
     assert.match(byId.get('answer').textContent, /Perdimos 30/);
-    assert.equal(byId.get('related').textContent, 'Mi trabajo en Red Ventures Puerto Rico →');
+    assert.equal(byId.get('related').textContent, 'Mi trabajo en Red Ventures Puerto Rico');
     assert.equal(slider.getAttribute('aria-valuetext'), '40 terminaron, 30 salieron');
+  });
+
+  it('detaches input and change listeners cleanly on destroyDecisions() and allows re-init', () => {
+    const { doc, picker, fieldset, checkedRadio, slider, byId } = createMockDom();
+    setDocument(doc);
+
+    assert.equal(initDecisions(), true);
+    showExamples(false);
+    assert.equal(destroyDecisions(picker), true);
+    assert.equal(destroyDecisions(picker), false);
+
+    slider.value = '10';
+    slider.dispatch('input');
+    assert.equal(byId.get('pass').textContent, 48);
+
+    checkedRadio.value = '1';
+    fieldset.dispatch('change');
+    assert.equal(byId.get('sequence').textContent, '01 / 03');
+
+    assert.equal(initDecisions(), true);
+    fieldset.dispatch('change');
+    assert.equal(byId.get('sequence').textContent, '02 / 03');
   });
 });

@@ -364,7 +364,43 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(portfolioCss, /nav a:not\(\.brand\)::after\s*\{[^}]*border-block-end:\s*2px solid var\(--coral\)/);
     assert.match(
       portfolioCss,
-      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*\.skip:focus\s*\{[^}]*LinkText[\s\S]*#streams path\s*\{[^}]*CanvasText[\s\S]*#amount:focus-visible[^}]*outline:\s*3px solid Highlight/
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*\.skip:focus\s*\{[^}]*LinkText[\s\S]*#streams path\s*\{[^}]*CanvasText[\s\S]*#amount:focus-visible,\.skip:focus-visible,\.download:focus-visible,\.drive:focus-visible,\.carousel-btn:focus-visible,:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight/
+    );
+
+    assert.match(portfolioCss, /body\s*\{\s*overflow-wrap:\s*break-word\s*\}/);
+    assert.match(
+      portfolioCss,
+      /@media\s*\(hover:hover\)\s*\{\s*a:hover,summary:hover\s*\{\s*text-decoration:underline 2px;\s*text-underline-offset:\.25em\s*\}\s*\}/
+    );
+    assert.match(
+      portfolioCss,
+      /@media\s*\(hover:hover\)\s*\{\s*\.drive:hover\s*\{\s*background:#ffb0c1\s*\}\s*\}/
+    );
+    assert.match(
+      portfolioCss,
+      /@media\s*\(hover:hover\)\s*\{\s*\.demo-head label:hover :not\(:checked\) \+ span\s*\{\s*border-color:var\(--sky\)\s*\}\s*\}/
+    );
+    assert.match(
+      portfolioCss,
+      /\.skip:where\(:not\(:focus, :focus-visible\)\)\s*\{[^}]*clip-path:inset\(50%\)/
+    );
+    assert.match(portfolioCss, /\.skip:focus-visible\s*\{\s*outline:3px solid #fff;\s*outline-offset:3px\s*\}/);
+    assert.match(portfolioCss, /#related::after\s*\{\s*content:"→";\s*content:"→" \/ "";\s*margin-left:\.35em\s*\}/);
+    assert.match(portfolioCss, /\.carousel-btn:focus-visible\s*\{\s*outline:3px solid #fff;\s*outline-offset:3px\s*\}/);
+    assert.match(
+      portfolioCss,
+      /@media\(max-width:760px\)\s*\{[\s\S]*\.carousel-btn:focus-visible\s*\{\s*outline-color:var\(--link\)\s*\}/
+    );
+    assert.match(portfolioCss, /\.role-visual\s*\{[^}]*--rv-accent:#a3163b/);
+    assert.doesNotMatch(portfolioCss, /--rv-accent:#d92b52/);
+    assert.match(
+      portfolioCss,
+      /@media\s*\(prefers-color-scheme:dark\)\s*\{[\s\S]*\.role-visual\s*\{[^}]*--rv-accent:#ff8da4/
+    );
+    assert.match(portfolioCss, /\.press-list\s*\{[^}]*--press-accent:#a3163b/);
+    assert.match(
+      portfolioCss,
+      /@media\s*\(prefers-color-scheme:dark\)\s*\{[\s\S]*\.press-list\s*\{[^}]*--press-accent:#ff8da4/
     );
 
     assert.match(portfolioCss, /summary::before\s*\{\s*content:"\+";\s*content:"\+" \/ "";/);
@@ -416,6 +452,7 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       'tests/carousel.test.mjs',
       'tests/decisions.test.mjs',
       'tests/portfolio-a11y.test.mjs',
+      'tests/portfolio.test.mjs',
       'tests/resume-chooser.test.mjs',
     ]) {
       const text = fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8');

@@ -47,10 +47,16 @@ export const DECISION_EXAMPLES = [
 ];
 
 const byId = id => (typeof document === 'undefined' ? null : document.getElementById(id));
-const initializedPickers = new WeakSet();
+const DECISION_CLEANUPS = new WeakMap();
 let spanish = false;
 let activeIndex = 0;
 let active = DECISION_EXAMPLES[0];
+let exampleValues = DECISION_EXAMPLES.map(example => example.value);
+
+/** Restores each interactive example slider to its initial value. */
+export function resetDecisionValues() {
+  exampleValues = DECISION_EXAMPLES.map(example => example.value);
+}
 
 /** Formats the range slider's accessible live value readout. */
 export function formatSliderValueText(passCount, restCount, labels) {
@@ -118,7 +124,7 @@ function update() {
     Number.isFinite(raw) ? raw : slider.value,
     spanish
   );
-  active.value = n;
+  exampleValues[activeIndex] = n;
   const pass = byId('pass');
   const rest = byId('rest');
   const answerEl = byId('answer');
@@ -180,14 +186,14 @@ export function showExamples(es) {
   const related = byId('related');
   if (related) {
     related.href = '#' + active.role;
-    related.textContent = (spanish ? 'Mi trabajo en ' : 'My work at ') + employer + ' →';
+    related.textContent = (spanish ? 'Mi trabajo en ' : 'My work at ') + employer;
   }
   ['unit', 'positive', 'negative', 'adjust'].forEach((id, i) => {
     const el = byId(id);
     if (el) el.textContent = active.labels[lang][i];
   });
   slider.max = active.total;
-  slider.value = active.value;
+  slider.value = exampleValues[activeIndex];
   if (streams.children.length !== 2) {
     streams.replaceChildren(makeBranch('#90c5ff'), makeBranch('#ff738d'));
   }
@@ -200,11 +206,42 @@ export function initDecisions() {
   if (typeof document === 'undefined') return false;
   const picker = byId('decisions');
   const slider = byId('amount');
-  if (!picker || !slider || initializedPickers.has(picker)) return false;
-  initializedPickers.add(picker);
+  if (!picker || !slider || DECISION_CLEANUPS.has(picker)) return false;
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const fallbackRemovers = [];
+  const addListener = (target, type, handler) => {
+    if (!target) return;
+    if (controller) {
+      target.addEventListener(type, handler, { signal: controller.signal });
+      return;
+    }
+    target.addEventListener(type, handler);
+    fallbackRemovers.push(() => target.removeEventListener(type, handler));
+  };
+
   drawSignature();
-  slider.addEventListener('input', update);
-  picker.querySelector('fieldset')?.addEventListener('change', () => showExamples(spanish));
+  addListener(slider, 'input', update);
+  addListener(picker.querySelector('fieldset'), 'change', () => showExamples(spanish));
+
+  DECISION_CLEANUPS.set(picker, () => {
+    if (controller) {
+      controller.abort();
+    } else {
+      for (const remove of fallbackRemovers) remove();
+    }
+    fallbackRemovers.length = 0;
+    DECISION_CLEANUPS.delete(picker);
+  });
+  return true;
+}
+
+/** Detaches decision-explorer listeners and clears lifecycle state for a picker element. */
+export function destroyDecisions(picker = byId('decisions')) {
+  if (!picker) return false;
+  const cleanup = DECISION_CLEANUPS.get(picker);
+  if (!cleanup) return false;
+  cleanup();
   return true;
 }
 
