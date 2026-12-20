@@ -2,7 +2,11 @@
 //  Novu Works — Shared DOM Dialog & Clipboard Utilities
 // ─────────────────────────────────────────────────────────────
 
-const boundOutsideDismissDialogs = new WeakSet();
+const dialogLightDismissCleanups = new WeakMap();
+
+function isPrimaryPointer(e) {
+  return e?.isPrimary !== false && (typeof e?.button !== 'number' || e.button === 0);
+}
 
 function isPointerOutsideElementRect(el, e) {
   if (!el || typeof e.clientX !== 'number' || typeof e.clientY !== 'number') return false;
@@ -23,31 +27,47 @@ function isPointerOutsideElementRect(el, e) {
  * Tests pointerdown + pointerup coordinates outside the dialog bounding rect
  * so padding/gap clicks or text-selection drags never accidentally dismiss.
  */
-export function bindDialogLightDismissFallback(dialogEl, onDismiss = null) {
-  if (!dialogEl || typeof dialogEl.addEventListener !== 'function' || boundOutsideDismissDialogs.has(dialogEl)) return;
-  boundOutsideDismissDialogs.add(dialogEl);
+export function bindDialogLightDismissFallback(dialogEl, onDismiss = null, options = {}) {
+  if (!dialogEl || typeof dialogEl.addEventListener !== 'function') return () => {};
+  if (dialogLightDismissCleanups.has(dialogEl)) return dialogLightDismissCleanups.get(dialogEl);
+  if (options?.signal?.aborted) return () => {};
 
   if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
-    return;
+    const noopCleanup = () => {
+      if (dialogLightDismissCleanups.get(dialogEl) === noopCleanup) {
+        dialogLightDismissCleanups.delete(dialogEl);
+      }
+    };
+    dialogLightDismissCleanups.set(dialogEl, noopCleanup);
+    return noopCleanup;
   }
 
   let startedOutside = false;
+  let activePointerId = null;
+  let cleaned = false;
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const listenerOpts = controller ? { signal: controller.signal } : undefined;
 
-  dialogEl.addEventListener('pointerdown', (e) => {
-    if (!dialogEl.open) {
+  const onPointerDown = (e) => {
+    if (!dialogEl.open || !isPrimaryPointer(e)) {
       startedOutside = false;
+      activePointerId = null;
       return;
     }
     startedOutside = isPointerOutsideElementRect(dialogEl, e);
-  });
+    activePointerId = startedOutside && typeof e.pointerId === 'number' ? e.pointerId : null;
+  };
 
-  dialogEl.addEventListener('pointercancel', () => {
+  const onPointerCancel = () => {
     startedOutside = false;
-  });
+    activePointerId = null;
+  };
 
-  dialogEl.addEventListener('pointerup', (e) => {
-    if (!dialogEl.open || !startedOutside) return;
+  const onPointerUp = (e) => {
+    if (!dialogEl.open || !startedOutside || !isPrimaryPointer(e)) return;
+    if (activePointerId !== null && typeof e.pointerId === 'number' && e.pointerId !== activePointerId) return;
     startedOutside = false;
+    activePointerId = null;
     if (isPointerOutsideElementRect(dialogEl, e)) {
       if (typeof onDismiss === 'function') {
         onDismiss();
@@ -55,7 +75,30 @@ export function bindDialogLightDismissFallback(dialogEl, onDismiss = null) {
         dialogEl.close();
       }
     }
-  });
+  };
+
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    startedOutside = false;
+    activePointerId = null;
+    controller?.abort();
+    dialogEl.removeEventListener?.('pointerdown', onPointerDown);
+    dialogEl.removeEventListener?.('pointercancel', onPointerCancel);
+    dialogEl.removeEventListener?.('pointerup', onPointerUp);
+    options?.signal?.removeEventListener?.('abort', cleanup);
+    if (dialogLightDismissCleanups.get(dialogEl) === cleanup) {
+      dialogLightDismissCleanups.delete(dialogEl);
+    }
+  };
+
+  dialogEl.addEventListener('pointerdown', onPointerDown, listenerOpts);
+  dialogEl.addEventListener('pointercancel', onPointerCancel, listenerOpts);
+  dialogEl.addEventListener('pointerup', onPointerUp, listenerOpts);
+  options?.signal?.addEventListener?.('abort', cleanup, { once: true });
+
+  dialogLightDismissCleanups.set(dialogEl, cleanup);
+  return cleanup;
 }
 
 /**
@@ -63,7 +106,7 @@ export function bindDialogLightDismissFallback(dialogEl, onDismiss = null) {
  * and consistent Promise resolution even when Clipboard API is restricted.
  */
 export async function copyTextToClipboard(text) {
-  if (!text) return false;
+  if (typeof text !== 'string' || !text) return false;
   if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     try {
       await navigator.clipboard.writeText(text);
@@ -72,7 +115,7 @@ export async function copyTextToClipboard(text) {
       // Fall through to legacy textarea fallback
     }
   }
-  if (typeof document === 'undefined') return false;
+  if (typeof document === 'undefined' || !document.body) return false;
   const previousFocus = document.activeElement;
   const ta = document.createElement('textarea');
   ta.value = text;
@@ -91,7 +134,7 @@ export async function copyTextToClipboard(text) {
   } catch (_) {
     return false;
   } finally {
-    ta.remove();
+    ta.remove?.();
     previousFocus?.focus?.({ preventScroll: true });
   }
 }

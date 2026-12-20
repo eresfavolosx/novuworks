@@ -36,7 +36,7 @@
 .choices { display:flex; flex-wrap:wrap; gap:.42rem }
 .choices input { position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; overflow:hidden; white-space:nowrap; clip-path:inset(50%) }
 .choices label {
-  border-radius:.58rem; border:1px solid #6d88ae; font-size:.9rem; padding:.5rem .7rem;
+  border-radius:.58rem; border:1px solid #85a2ca; font-size:.9rem; padding:.5rem .7rem;
   min-height:44px; display:inline-flex; align-items:center; font-weight:550; cursor:pointer;
 }
 @media (hover:hover) {
@@ -56,7 +56,7 @@
 #resume-dialog #skip-survey { margin:.45rem 0 -.6rem }
 #postcard { color-scheme:light; background:#fffaf0; color:#11284a }
 #postcard svg { width:100%; height:auto; display:block; background:#ffe9d4 }
-#postcard .origin { font:650 .76rem ui-monospace,monospace; text-transform:uppercase; letter-spacing:.13em; color:#3e6184 }
+#postcard .origin { font:650 .76rem ui-monospace,monospace; text-transform:uppercase; letter-spacing:.13em; color:#2e4d6f }
 #thanks { font:italic 2rem/1.12 Georgia,serif; letter-spacing:-.03em; margin:.85rem 0 }
 #prompt { margin:.85rem 0 0; padding-left:.85rem; border-left:3px solid #ee5470; line-height:1.35; font-weight:700; font-size:1.07rem; text-wrap:pretty }
 .signature { font:italic 1.72rem/1.2 Georgia,serif; color:#184777; margin:.85rem 0 }

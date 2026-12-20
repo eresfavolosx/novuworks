@@ -391,6 +391,19 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       portfolioCss,
       /@media\(max-width:760px\)\s*\{[\s\S]*\.carousel-btn:focus-visible\s*\{\s*outline-color:var\(--link\)\s*\}/
     );
+    assert.match(portfolioCss, /@media\(prefers-reduced-motion:no-preference\)\s*\{\s*\.needle\s*\{[^}]*\}\s*\.feature:focus-within \.needle\s*\{\s*transform:rotate\(0deg\)\s*\}\s*@media \(hover:hover\)\s*\{\s*\.feature:hover \.needle\s*\{\s*transform:rotate\(0deg\)\s*\}\s*\}/);
+    assert.match(portfolioCss, /nav a:not\(\.brand\):focus-visible\s*\{\s*text-decoration:none\s*\}/);
+    assert.match(portfolioCss, /nav a:not\(\.brand\):focus-visible::after\s*\{\s*transform:scaleX\(1\)\s*\}/);
+    assert.match(portfolioCss, /\.download:focus-visible svg\s*\{\s*animation:download-cue \.42s ease-out\s*\}/);
+    assert.match(portfolioCss, /\.samples article:focus-within svg\s*\{\s*transform:translateX\(\.45rem\)\s*\}/);
+    assert.match(portfolioCss, /@media \(hover:hover\)\s*\{[\s\S]*nav a:not\(\.brand\):hover\s*\{\s*text-decoration:none\s*\}[\s\S]*\.download:hover svg\s*\{[\s\S]*\.samples article:hover svg\s*\{/);
+    assert.match(portfolioCss, /\.press-list li:focus-within\s*\{\s*transform:translateY\(-2px\)\s*\}\s*@media \(hover:hover\)\s*\{\s*\.press-list li:hover\s*\{\s*transform:translateY\(-2px\)\s*\}\s*\}/);
+    assert.match(portfolioCss, /\.kicker\s*\{[^}]*color:#cfe4ff/);
+    assert.match(portfolioCss, /\.meta\s*\{[^}]*color:#d4e5fc/);
+    assert.match(portfolioCss, /\.slide-meta\s*\{[^}]*color:#c8dfff/);
+    assert.match(portfolioCss, /#rest\s*\{\s*color:#ffb8c6\s*\}/);
+    assert.match(portfolioCss, /\.carousel-marker\[aria-current="true"\]\s*\{[^}]*background:#c41e45/);
+    assert.doesNotMatch(portfolioCss, /#c0d7f6|#b7d4ff|#ff94a8/);
     assert.match(portfolioCss, /\.role-visual\s*\{[^}]*--rv-accent:#a3163b/);
     assert.doesNotMatch(portfolioCss, /--rv-accent:#d92b52/);
     assert.match(
@@ -435,6 +448,10 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(chooserCss, /#resume-dialog:has\(#postcard:not\(\[hidden\]\)\)\s+#dismiss:focus-visible\s*\{\s*outline-color:\s*#b51a48\s*\}/);
     assert.match(chooserCss, /#resume-dialog #postcard :is\(a,button\):focus-visible\s*\{[^}]*outline:\s*3px solid #b51a48/);
     assert.match(chooserCss, /@media\s*\(hover:hover\)\s*\{\s*\.choices label:hover\s*\{\s*border-color:white\s*\}\s*\}/);
+    assert.match(chooserJs, /unbindLightDismiss\?\.\(\)/);
+    assert.match(chooserCss, /\.choices label\s*\{[^}]*border:1px solid #85a2ca/);
+    assert.match(chooserCss, /#postcard \.origin\s*\{[^}]*color:#2e4d6f/);
+    assert.doesNotMatch(chooserCss, /#3e6184|#6d88ae/);
     assert.match(chooserCss, /@media\s*\(hover:hover\)\s*\{\s*#resume-dialog #postcard \.options a:hover\s*\{\s*text-decoration:underline\s*\}\s*\}/);
     assert.match(
       chooserCss,
@@ -446,14 +463,18 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       'src/carousel.js',
       'src/decisions.js',
       'src/portfolio.js',
+      'src/postcard.js',
       'src/resume-chooser.js',
+      'src/utils.js',
       'src/portfolio.css',
       'src/resume-chooser.css',
       'tests/carousel.test.mjs',
       'tests/decisions.test.mjs',
       'tests/portfolio-a11y.test.mjs',
       'tests/portfolio.test.mjs',
+      'tests/postcard.test.mjs',
       'tests/resume-chooser.test.mjs',
+      'tests/utils.test.mjs',
     ]) {
       const text = fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8');
       assert.equal(/[\u201c\u201d]/.test(text), false, `${relPath} must use straight double quotes`);

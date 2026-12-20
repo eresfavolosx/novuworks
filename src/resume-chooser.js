@@ -96,7 +96,7 @@ export function initChooser() {
   let postcardRole = 0;
   let postcardSector = 0;
 
-  bindDialogLightDismissFallback(dialog);
+  const unbindLightDismiss = bindDialogLightDismissFallback(dialog);
   addListener(dialog, 'close', () => {
     dialog.returnValue = '';
     showingPostcard = false;
@@ -221,6 +221,7 @@ export function initChooser() {
     }
     fallbackRemovers.length = 0;
     showingPostcard = false;
+    unbindLightDismiss?.();
     CHOOSER_CLEANUPS.delete(dialog);
   };
 

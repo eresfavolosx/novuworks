@@ -77,19 +77,29 @@ const selection = [
   ['loiza', 'loiza', 'members', 'members', 'members', 'automation']
 ];
 
+function clampIndex(value, length) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || length <= 0) return 0;
+  return Math.max(0, Math.min(length - 1, Math.round(parsed)));
+}
+
 export function postcard(role, sector, es, focus) {
-  const [story, topic] = examples[selection[sector][role]][Number(es)];
+  const safeSector = clampIndex(sector, selection.length);
+  const safeRole = clampIndex(role, selection[safeSector].length);
+  const useEs = Boolean(es);
+  const cleanFocus = typeof focus === 'string' ? focus.trim() : '';
+  const [story, topic] = examples[selection[safeSector][safeRole]][Number(useEs)];
   function email(subject, message) {
-    const title = [subject, focus].filter(Boolean).join(' · ');
-    const body = (es ? 'Hola Fabián,' : 'Hi Fabián,') + '\n\n' + message + '\n\n';
+    const title = [subject, cleanFocus].filter(Boolean).join(' · ');
+    const body = (useEs ? 'Hola Fabián,' : 'Hi Fabián,') + '\n\n' + message + '\n\n';
     return 'mailto:fabianvvicente1@gmail.com?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
   }
   return {
     story,
-    example: es
+    example: useEs
       ? email('Sobre tu proyecto', `Vi tu ejemplo sobre ${topic}. ¿Me podrías contar cómo lo hiciste y qué aprendiste?`)
       : email('About your project', `I saw your example about ${topic}. Could you tell me more about how you approached it and what you learned?`),
-    schedule: es
+    schedule: useEs
       ? email('Coordinemos una llamada', 'Me gustaría hablar contigo sobre una oportunidad en nuestro equipo. ¿Qué disponibilidad tienes esta semana?')
       : email('Scheduling a conversation', 'I’d like to talk with you about an opening on our team. What times work for you this week?')
   };

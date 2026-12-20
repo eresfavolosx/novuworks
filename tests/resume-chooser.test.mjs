@@ -20,12 +20,18 @@ const {
 } = await import('../src/resume-chooser.js');
 
 const savedDocDesc = Object.getOwnPropertyDescriptor(globalThis, 'document');
+const savedDialogDesc = Object.getOwnPropertyDescriptor(globalThis, 'HTMLDialogElement');
 
 function restoreDocument() {
   if (savedDocDesc) {
     Object.defineProperty(globalThis, 'document', savedDocDesc);
   } else {
     delete globalThis.document;
+  }
+  if (savedDialogDesc) {
+    Object.defineProperty(globalThis, 'HTMLDialogElement', savedDialogDesc);
+  } else {
+    delete globalThis.HTMLDialogElement;
   }
 }
 
@@ -391,5 +397,34 @@ describe('resume-chooser helpers and lifecycle', () => {
     assert.equal(fixture.form.listenerCount('change'), 0);
     assert.equal(fixture.byId.get('save-pdf').listenerCount('click'), 0);
     assert.equal(fixture.byId.get('skip-survey').listenerCount('click'), 0);
+  });
+
+  it('detaches fallback light-dismiss pointer listeners on destroy() and re-binds on re-init', () => {
+    Object.defineProperty(globalThis, 'HTMLDialogElement', {
+      configurable: true,
+      writable: true,
+      value: class {},
+    });
+    const fixture = createChooserFixture({ lang: 'en' });
+    const first = initChooser();
+
+    assert.equal(fixture.dialog.listenerCount('pointerdown'), 1);
+    assert.equal(fixture.dialog.listenerCount('pointercancel'), 1);
+    assert.equal(fixture.dialog.listenerCount('pointerup'), 1);
+
+    first.destroy();
+    assert.equal(fixture.dialog.listenerCount('pointerdown'), 0);
+    assert.equal(fixture.dialog.listenerCount('pointercancel'), 0);
+    assert.equal(fixture.dialog.listenerCount('pointerup'), 0);
+
+    const second = initChooser();
+    assert.equal(fixture.dialog.listenerCount('pointerdown'), 1);
+    assert.equal(fixture.dialog.listenerCount('pointercancel'), 1);
+    assert.equal(fixture.dialog.listenerCount('pointerup'), 1);
+
+    second.destroy();
+    assert.equal(fixture.dialog.listenerCount('pointerdown'), 0);
+    assert.equal(fixture.dialog.listenerCount('pointercancel'), 0);
+    assert.equal(fixture.dialog.listenerCount('pointerup'), 0);
   });
 });

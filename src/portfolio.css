@@ -52,12 +52,12 @@ nav button { padding:0; min-inline-size:44px; min-block-size:44px; justify-conte
 .portrait img { width:72%; height:auto; aspect-ratio:1; object-fit:cover; border:4px solid #dceaff; box-shadow:0 0 0 12px #88b7ff1c; border-radius:50% }
 .portrait svg { position:absolute; width:100%; z-index:-1 }
 .headline { align-self:end }
-.kicker { display:flex; align-items:center; gap:.9em; color:var(--sky); font-size:.82rem; font-weight:750; text-transform:uppercase; letter-spacing:.13em }
+.kicker { display:flex; align-items:center; gap:.9em; color:#cfe4ff; font-size:.82rem; font-weight:750; text-transform:uppercase; letter-spacing:.13em }
 .kicker::before,h2::before { content:""; width:2.15rem; height:.22rem; background:var(--coral); display:inline-block; flex:none }
 h1,h2,h3 { text-wrap:balance; line-height:1.12 }
 h1 { font-size:clamp(2.35rem,5.3vw,4.4rem); letter-spacing:-.036em; margin-block:.26em; font-weight:710 }
 .summary { align-self:start; font-size:clamp(1.08rem,1.55vw,1.32rem); max-width:55ch; color:#e3efff; text-wrap:pretty }
-.meta { margin-block:1rem 1.45rem; color:#c0d7f6; font-size:.94rem }
+.meta { margin-block:1rem 1.45rem; color:#d4e5fc; font-size:.94rem }
 .actions { font-size:1rem; color:white }
 .actions .download { color:var(--navy); background:white; border-radius:.5rem; padding:.78rem 1.15rem; gap:.8rem; font-weight:700 }
 .download:focus-visible { outline-color:white }
@@ -136,7 +136,10 @@ figcaption span { color:#c6dbfb; font-weight:400; display:block; font-size:.92re
 }
 @media(prefers-reduced-motion:no-preference) {
   .needle { transform-origin:160px 158px; transform:rotate(-72deg); transition:transform .55s cubic-bezier(.22,.78,.3,1) }
-  .feature:is(:hover,:focus-within) .needle { transform:rotate(0deg) }
+  .feature:focus-within .needle { transform:rotate(0deg) }
+  @media (hover:hover) {
+    .feature:hover .needle { transform:rotate(0deg) }
+  }
 }
 .more { margin-top:1rem }
 footer { padding-block:2.8rem }
@@ -263,7 +266,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 #streams { width:100%; height:144px }
 .branches { display:grid; align-items:center; grid-template-rows:1fr 1fr; height:100% }
 #pass { color:#a5d2ff }
-#rest { color:#ff94a8 }
+#rest { color:#ffb8c6 }
 #adjust { display:block; font-size:.91rem; border-top:1px solid #ffffff40; padding-top:.85rem; font-weight:600 }
 #amount { display:block; width:100%; height:44px; accent-color:#ff7891; cursor:pointer; margin:0 }
 #amount:focus-visible { outline-color:#fff; outline-offset:0; border-radius:6px }
@@ -298,16 +301,20 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
     height:0; border-block-end:2px solid var(--coral); transform-origin:left;
     transform:scaleX(0); transition:transform .22s ease-out;
   }
-  nav a:not(.brand):is(:hover,:focus-visible) { text-decoration:none }
-  nav a:not(.brand):is(:hover,:focus-visible)::after { transform:scaleX(1) }
-  .download:is(:hover,:focus-visible) svg { animation:download-cue .42s ease-out }
-  @media(hover:hover) {
-    .portrait:hover #signature .pulse { animation-name:trace-again; animation-delay:var(--delay) }
-  }
+  nav a:not(.brand):focus-visible { text-decoration:none }
+  nav a:not(.brand):focus-visible::after { transform:scaleX(1) }
+  .download:focus-visible svg { animation:download-cue .42s ease-out }
   #streams { animation:flow-in .42s ease-out }
   .samples svg,.portrait img { transition:transform .36s ease-out }
-  .samples article:is(:hover,:focus-within) svg { transform:translateX(.45rem) }
-  @media(hover:hover) { .portrait:hover img { transform:scale(1.035) } }
+  .samples article:focus-within svg { transform:translateX(.45rem) }
+  @media (hover:hover) {
+    nav a:not(.brand):hover { text-decoration:none }
+    nav a:not(.brand):hover::after { transform:scaleX(1) }
+    .download:hover svg { animation:download-cue .42s ease-out }
+    .portrait:hover #signature .pulse { animation-name:trace-again; animation-delay:var(--delay) }
+    .samples article:hover svg { transform:translateX(.45rem) }
+    .portrait:hover img { transform:scale(1.035) }
+  }
   @keyframes draw-rule { from { transform:scaleX(0) } }
   @keyframes name-in { from { opacity:.56; transform:translateY(.26em) } }
   @keyframes dot-in {
@@ -404,9 +411,9 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   background:#50749f; background-clip:content-box; cursor:pointer; touch-action:manipulation;
 }
 .carousel-marker[aria-current="true"] {
-  width:44px; padding:10px 9px; background:var(--coral); background-clip:content-box;
+  width:44px; padding:10px 9px; background:#c41e45; background-clip:content-box;
 }
-.slide-meta { color:#b7d4ff; font-size:.93rem; align-self:center }
+.slide-meta { color:#c8dfff; font-size:.93rem; align-self:center }
 .samples.single-sample { grid-template-columns:1fr }
 @media (prefers-color-scheme:dark) {
   .carousel-marker { background:#8bb4ec; background-clip:content-box }
@@ -635,7 +642,10 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 }
 @media (prefers-reduced-motion:no-preference) {
   .press-list li { transition:transform .24s ease-out }
-  .press-list li:is(:hover,:focus-within) { transform:translateY(-2px) }
+  .press-list li:focus-within { transform:translateY(-2px) }
+  @media (hover:hover) {
+    .press-list li:hover { transform:translateY(-2px) }
+  }
 }
 @media (forced-colors:active) {
   .skip:focus { border:2px solid LinkText }
