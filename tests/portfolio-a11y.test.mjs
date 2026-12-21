@@ -233,6 +233,7 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
   it('enforces native controls, skip-link target, radio labels, img dimensions, and disambiguated role permalinks', () => {
     const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
 
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
     assert.match(html, /<button id="btn-lang-toggle"[^>]*\btype="button"/);
     assert.match(html, /<main id="main"[^>]*\btabindex="-1"/);
     assert.match(html, /<header class="mast">\s*<nav class="wrap" aria-label="Primary">/);
@@ -378,8 +379,28 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     );
     assert.match(
       portfolioCss,
-      /@media\s*\(hover:hover\)\s*\{\s*\.demo-head label:hover :not\(:checked\) \+ span\s*\{\s*border-color:var\(--sky\)\s*\}\s*\}/
+      /#report-check\s*\{\s*--report-a:#4c7ec4;\s*--report-b:#c41e45;\s*margin-top:1\.5rem\s*\}/
     );
+    assert.match(
+      portfolioCss,
+      /@media\(prefers-color-scheme:dark\)\s*\{\s*#report-check\s*\{\s*--report-a:var\(--sky\);\s*--report-b:#ff6584\s*\}\s*\}/
+    );
+    assert.match(portfolioCss, /#report-check dl div\s*\{\s*border-inline-start:3px solid var\(--report-a\)/);
+    assert.match(portfolioCss, /#report-check dl div:last-child\s*\{\s*border-color:var\(--report-b\)\s*\}/);
+    assert.match(
+      portfolioCss,
+      /#decisions\s*\{\s*--demo-active:#c41e45;\s*--demo-hover:#4c7ec4;/
+    );
+    assert.match(
+      portfolioCss,
+      /@media\(prefers-color-scheme:dark\)\s*\{\s*#decisions\s*\{\s*--demo-active:#ff6584;\s*--demo-hover:var\(--sky\);/
+    );
+    assert.match(
+      portfolioCss,
+      /@media\s*\(hover:hover\)\s*\{\s*\.demo-head label:hover :not\(:checked\) \+ span\s*\{\s*border-color:var\(--demo-hover\)\s*\}\s*\}/
+    );
+    assert.match(portfolioCss, /\.demo-head :checked \+ span\s*\{\s*color:var\(--ink\);\s*border-color:var\(--demo-active\)\s*\}/);
+    assert.match(portfolioCss, /#answer\s*\{[^}]*border-inline-start:3px solid var\(--demo-active\)/);
     assert.match(
       portfolioCss,
       /\.skip:where\(:not\(:focus, :focus-visible\)\)\s*\{[^}]*clip-path:inset\(50%\)/
@@ -422,7 +443,37 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(portfolioCss, /\.press-list a::after\s*\{\s*content:"↗";\s*content:"↗" \/ "";/);
 
     assert.match(portfolioCss, /@media\s*\(prefers-reduced-motion:no-preference\)\s*\{[^}]*\.carousel-track\s*\{[^}]*\}[^}]*\.carousel-marker\s*\{\s*transition:/);
+    assert.match(portfolioCss, /\.carousel-btn\s*\{[^}]*border:1px solid #93bcf5;/);
+    assert.doesNotMatch(portfolioCss, /#a0c6ff66/);
     assert.match(portfolioCss, /@media\s*\(hover:hover\)\s*\{\s*\.carousel-btn:hover\s*\{/);
+    assert.doesNotMatch(portfolioCss, /:is\(:hover,:focus-within\)/);
+
+    const assertAllHoverGated = (css, name) => {
+      const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      const stack = [];
+      let buf = '';
+      for (let i = 0; i < stripped.length; i++) {
+        const ch = stripped[i];
+        if (ch === '{') {
+          const prelude = buf.trim();
+          const inHoverMedia = stack.some((item) => item.isHoverMedia);
+          if (prelude.includes(':hover') && !prelude.startsWith('@media') && !inHoverMedia) {
+            assert.fail(`${name} has ungated :hover selector: ${prelude}`);
+          }
+          stack.push({ isHoverMedia: /@media\s*\(\s*hover\s*:\s*hover\s*\)/.test(prelude) });
+          buf = '';
+        } else if (ch === '}') {
+          stack.pop();
+          buf = '';
+        } else if (ch === ';') {
+          buf = '';
+        } else {
+          buf += ch;
+        }
+      }
+    };
+    assertAllHoverGated(portfolioCss, 'src/portfolio.css');
+    assertAllHoverGated(chooserCss, 'src/resume-chooser.css');
     assert.match(portfolioCss, /\.carousel-marker\s*\{[^}]*background:#50749f;\s*background-clip:content-box/);
     assert.doesNotMatch(portfolioCss, /#50749f80|#a0c6ff55/);
     assert.match(portfolioCss, /@media\s*\(prefers-color-scheme:dark\)\s*\{[\s\S]*\.carousel-marker\s*\{\s*background:#8bb4ec/);
@@ -444,6 +495,8 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(chooserCss, /\.choices input\s*\{[^}]*overflow:\s*hidden[^}]*white-space:\s*nowrap[^}]*clip-path:\s*inset\(50%\)/);
     assert.match(chooserCss, /#resume-dialog h2:focus:not\(:focus-visible\)\s*\{\s*outline:\s*none\s*\}/);
     assert.doesNotMatch(chooserCss, /#resume-dialog h2:focus\s*\{/);
+    assert.match(chooserCss, /#resume-dialog #dismiss\s*\{[^}]*border:1px solid #85a2ca;/);
+    assert.doesNotMatch(chooserCss, /#ffffff5e/);
     assert.match(chooserCss, /#resume-dialog #dismiss:focus-visible\s*\{[^}]*outline:\s*3px solid #ff8eaa/);
     assert.match(chooserCss, /#resume-dialog:has\(#postcard:not\(\[hidden\]\)\)\s+#dismiss:focus-visible\s*\{\s*outline-color:\s*#b51a48\s*\}/);
     assert.match(chooserCss, /#resume-dialog #postcard :is\(a,button\):focus-visible\s*\{[^}]*outline:\s*3px solid #b51a48/);

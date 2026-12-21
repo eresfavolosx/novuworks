@@ -17,7 +17,7 @@
 #resume-dialog button { font:inherit; background:none; color:inherit; padding:0; border:0 }
 #resume-dialog #dismiss {
   position:absolute; top:.65rem; right:.65rem; width:44px; height:44px; border-radius:50%;
-  background:#0b1c38; color:white; border:1px solid #ffffff5e;
+  background:#0b1c38; color:white; border:1px solid #85a2ca;
   display:grid; place-items:center; font-size:1.65rem; line-height:1;
 }
 #resume-dialog #dismiss:focus-visible { outline:3px solid #ff8eaa; outline-offset:2px }

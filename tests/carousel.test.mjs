@@ -173,6 +173,7 @@ function createMockElement(tagName, { attrs = {}, text = '' } = {}) {
 
 function createCarouselFixture({
   titles = ['Eventiu', 'AI Workflows', 'edX Telemetry', 'JobHelper', 'Gasify'],
+  ids = [],
   lang = 'en',
   reducedMotion = false,
   supportsScrollEnd = true,
@@ -198,8 +199,9 @@ function createCarouselFixture({
   root.appendChild(status);
   root.appendChild(markersNav);
 
-  const slides = titles.map((title) => {
+  const slides = titles.map((title, idx) => {
     const slide = createMockElement('article', { attrs: { role: 'group' } });
+    if (ids[idx]) slide.id = ids[idx];
     const h3 = createMockElement('h3', { text: title });
     slide.appendChild(h3);
     track.appendChild(slide);
@@ -433,5 +435,67 @@ describe('carousel module', () => {
 
     nextBtn.dispatch('click');
     assert.equal(track.scrollByCalls.length, 1);
+  });
+
+  it('exposes localized marker aria-labels without setting mouse-only title tooltips', () => {
+    const { root, markersNav } = createCarouselFixture();
+    const instance = initCarousel(root);
+
+    for (const marker of markersNav.children) {
+      assert.ok(marker.getAttribute('aria-label'));
+      assert.equal(marker.title, '');
+    }
+
+    updateCarouselLocale(root, true);
+    for (const marker of markersNav.children) {
+      assert.ok(marker.getAttribute('aria-label'));
+      assert.equal(marker.title, '');
+    }
+
+    instance.destroy();
+  });
+
+  it('cancels a queued prev/next direction when a marker is clicked during an unparked trip', () => {
+    const { root, track, nextBtn, status, markersNav } = createCarouselFixture({
+      reducedMotion: true,
+    });
+    const instance = initCarousel(root);
+
+    // Start marker jump to slide 3 (unparks track: --current === '')
+    markersNav.dispatch('click', { target: markersNav.children[3] });
+    assert.equal(track.style.getPropertyValue('--current'), '');
+
+    // Queue a next click while unparked, then override with marker 4 before scrollend
+    nextBtn.dispatch('click');
+    markersNav.dispatch('click', { target: markersNav.children[4] });
+    track.dispatch('scrollend');
+
+    assert.equal(track.style.getPropertyValue('--current'), '4');
+    assert.equal(markersNav.children[4].getAttribute('aria-current'), 'true');
+    assert.equal(status.textContent, 'Project 5 of 5: Gasify');
+
+    instance.destroy();
+  });
+
+  it('syncs initial slide from matching location hash or restored scrollLeft silently', () => {
+    const ids = ['eventiu', 'ai-workflows', 'edx-analytics', 'jobhelper', 'teslagas'];
+    setGlobal('location', { hash: '#jobhelper' });
+    const hashed = createCarouselFixture({ ids, reducedMotion: true });
+    const hashedInstance = initCarousel(hashed.root);
+
+    assert.equal(hashed.track.style.getPropertyValue('--current'), '3');
+    assert.equal(hashed.markersNav.children[3].getAttribute('aria-current'), 'true');
+    assert.equal(hashed.status.textContent, '');
+    hashedInstance.destroy();
+
+    setGlobal('location', { hash: '' });
+    const restored = createCarouselFixture({ ids, reducedMotion: true });
+    restored.track.scrollLeft = 2 * 620;
+    const restoredInstance = initCarousel(restored.root);
+
+    assert.equal(restored.track.style.getPropertyValue('--current'), '2');
+    assert.equal(restored.markersNav.children[2].getAttribute('aria-current'), 'true');
+    assert.equal(restored.status.textContent, '');
+    restoredInstance.destroy();
   });
 });

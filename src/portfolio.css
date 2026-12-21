@@ -210,12 +210,13 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 #earlier > div { margin:1.2rem 0 1.6rem; max-width:75ch }
 #earlier h3 { font-size:1.1rem }
 #earlier small,.caption { font-size:.9rem; color:var(--muted) }
-#report-check { margin-top:1.5rem }
+#report-check { --report-a:#4c7ec4; --report-b:#c41e45; margin-top:1.5rem }
+@media(prefers-color-scheme:dark) { #report-check { --report-a:var(--sky); --report-b:#ff6584 } }
 #report-check p { max-width:72ch }
 #report-check .caption { margin-bottom:1rem; font-weight:600 }
 #report-check dl { display:flex; flex-wrap:wrap; gap:1.25rem 3rem; margin-block:1.3rem }
-#report-check dl div { border-inline-start:3px solid var(--sky); padding-inline-start:1rem }
-#report-check dl div:last-child { border-color:var(--coral) }
+#report-check dl div { border-inline-start:3px solid var(--report-a); padding-inline-start:1rem }
+#report-check dl div:last-child { border-color:var(--report-b) }
 #report-check dt { font-size:.93rem; color:var(--muted) }
 #report-check dd { margin:0; font-size:1.3rem; font-variant-numeric:tabular-nums }
 @media(max-width:620px) {
@@ -231,8 +232,8 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 }
 .portrait img { border-width:3px; box-shadow:0 0 0 9px #11284d,0 0 0 10px #91bfff80 }
 #signature .pulse { opacity:0 }
-#decisions { background:#f2f6fc; border-bottom:1px solid var(--rule); padding-block:clamp(2rem,3.6vw,3.25rem) }
-@media(prefers-color-scheme:dark) { #decisions { background:#11233e } }
+#decisions { --demo-active:#c41e45; --demo-hover:#4c7ec4; background:#f2f6fc; border-bottom:1px solid var(--rule); padding-block:clamp(2rem,3.6vw,3.25rem) }
+@media(prefers-color-scheme:dark) { #decisions { --demo-active:#ff6584; --demo-hover:var(--sky); background:#11233e } }
 .demo-head,.demo-head fieldset,.demo-label { display:flex; align-items:center; flex-wrap:wrap }
 .demo-head { justify-content:space-between; gap:1.2rem; margin-bottom:1.65rem }
 .demo-head h2 { margin:0 }
@@ -244,9 +245,9 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .demo-head label { cursor:pointer; position:relative }
 .demo-head label span { display:flex; min-height:44px; align-items:center; font-weight:650; color:var(--muted); border-bottom:3px solid transparent }
 @media (hover:hover) {
-  .demo-head label:hover :not(:checked) + span { border-color:var(--sky) }
+  .demo-head label:hover :not(:checked) + span { border-color:var(--demo-hover) }
 }
-.demo-head :checked + span { color:var(--ink); border-color:var(--coral) }
+.demo-head :checked + span { color:var(--ink); border-color:var(--demo-active) }
 .demo-head :focus-visible + span { outline:3px solid var(--link); outline-offset:3px }
 .scenario { display:grid; grid-template-columns:45% 50%; column-gap:5%; align-items:center }
 .brief { align-self:end }
@@ -272,7 +273,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 #amount:focus-visible { outline-color:#fff; outline-offset:0; border-radius:6px }
 .conclusion { align-self:start }
 @media(min-width:701px) { #answer { min-height:3.1em } .instrument { align-self:start } }
-#answer { display:block; border-inline-start:3px solid var(--coral); padding-inline-start:.8rem; font-weight:650; text-wrap:pretty }
+#answer { display:block; border-inline-start:3px solid var(--demo-active); padding-inline-start:.8rem; font-weight:650; text-wrap:pretty }
 #related { display:inline-flex; align-items:center; min-height:44px; font-size:.95rem; margin-top:.4rem }
 #related::after { content:"→"; content:"→" / ""; margin-left:.35em }
 @media (prefers-reduced-motion:no-preference) {
@@ -392,7 +393,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 }
 .carousel-btn {
   pointer-events:auto; min-width:44px; min-height:44px; border-radius:999px;
-  border:1px solid #a0c6ff66; background:#0c1c37e6; color:#fff;
+  border:1px solid #93bcf5; background:#0c1c37e6; color:#fff;
   display:inline-flex; align-items:center; justify-content:center;
   cursor:pointer; touch-action:manipulation;
 }
@@ -492,45 +493,45 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   }
 
   /* #eventiu: VM Scale Sets migrating to App Service container */
-  .feature:is(:hover,:focus-within) .vm-node { transform:translateX(4px) }
-  .feature:is(:hover,:focus-within) .vm-2 { transition-delay:.05s }
-  .feature:is(:hover,:focus-within) .vm-3 { transition-delay:.1s }
-  .feature:is(:hover,:focus-within) .migrate-arrow { transform:translateX(5px) }
-  .feature:is(:hover,:focus-within) .migrate-shaft { animation:svg-draw .5s ease-out }
-  .feature:is(:hover,:focus-within) .app-bar { animation:svg-draw .55s ease-out backwards }
-  .feature:is(:hover,:focus-within) .app-bar-1 { animation-delay:.06s }
-  .feature:is(:hover,:focus-within) .app-bar-2 { animation-delay:.14s }
-  .feature:is(:hover,:focus-within) .app-bar-3 { animation-delay:.22s }
-  .feature:is(:hover,:focus-within) .status-dot { transform:scale(1.22); transition-delay:.24s }
+  .feature:focus-within .vm-node { transform:translateX(4px) }
+  .feature:focus-within .vm-2 { transition-delay:.05s }
+  .feature:focus-within .vm-3 { transition-delay:.1s }
+  .feature:focus-within .migrate-arrow { transform:translateX(5px) }
+  .feature:focus-within .migrate-shaft { animation:svg-draw .5s ease-out }
+  .feature:focus-within .app-bar { animation:svg-draw .55s ease-out backwards }
+  .feature:focus-within .app-bar-1 { animation-delay:.06s }
+  .feature:focus-within .app-bar-2 { animation-delay:.14s }
+  .feature:focus-within .app-bar-3 { animation-delay:.22s }
+  .feature:focus-within .status-dot { transform:scale(1.22); transition-delay:.24s }
 
   /* #ai-workflows: Source-field verification flow */
-  .feature:is(:hover,:focus-within) .wf-src { transform:scale(1.08) }
-  .feature:is(:hover,:focus-within) .wf-mid-1,
-  .feature:is(:hover,:focus-within) .wf-mid-2 { transform:scale(1.06); transition-delay:.06s }
-  .feature:is(:hover,:focus-within) .flow-link { animation:svg-draw .45s ease-out backwards }
-  .feature:is(:hover,:focus-within) .flow-link-3,
-  .feature:is(:hover,:focus-within) .flow-link-4 { animation-delay:.12s }
-  .feature:is(:hover,:focus-within) .verify-ring { animation:svg-draw .55s .18s ease-out backwards }
-  .feature:is(:hover,:focus-within) .verify-check { animation:svg-draw .42s .32s ease-out backwards }
+  .feature:focus-within .wf-src { transform:scale(1.08) }
+  .feature:focus-within .wf-mid-1,
+  .feature:focus-within .wf-mid-2 { transform:scale(1.06); transition-delay:.06s }
+  .feature:focus-within .flow-link { animation:svg-draw .45s ease-out backwards }
+  .feature:focus-within .flow-link-3,
+  .feature:focus-within .flow-link-4 { animation-delay:.12s }
+  .feature:focus-within .verify-ring { animation:svg-draw .55s .18s ease-out backwards }
+  .feature:focus-within .verify-check { animation:svg-draw .42s .32s ease-out backwards }
 
   /* #edx-analytics: GA4 + Databricks reconciliation */
-  .feature:is(:hover,:focus-within) .trend-ga4 { animation:svg-draw .7s ease-out }
-  .feature:is(:hover,:focus-within) .trend-dbx { animation:svg-draw .7s .08s ease-out backwards }
-  .feature:is(:hover,:focus-within) .trend-dot-1 { transform:scale(1.25); transition-delay:.12s }
-  .feature:is(:hover,:focus-within) .trend-dot-2 { transform:scale(1.28); transition-delay:.2s }
+  .feature:focus-within .trend-ga4 { animation:svg-draw .7s ease-out }
+  .feature:focus-within .trend-dbx { animation:svg-draw .7s .08s ease-out backwards }
+  .feature:focus-within .trend-dot-1 { transform:scale(1.25); transition-delay:.12s }
+  .feature:focus-within .trend-dot-2 { transform:scale(1.28); transition-delay:.2s }
 
   /* #jobhelper: Application pipeline funnel */
-  .feature:is(:hover,:focus-within) .funnel-branch { animation:svg-draw .55s ease-out backwards }
-  .feature:is(:hover,:focus-within) .funnel-branch-2 { animation-delay:.06s }
-  .feature:is(:hover,:focus-within) .funnel-branch-3 { animation-delay:.12s }
-  .feature:is(:hover,:focus-within) .funnel-win { animation:svg-draw .68s .1s ease-out backwards }
-  .feature:is(:hover,:focus-within) .funnel-dot { transform:scale(1.28); transition-delay:.22s }
+  .feature:focus-within .funnel-branch { animation:svg-draw .55s ease-out backwards }
+  .feature:focus-within .funnel-branch-2 { animation-delay:.06s }
+  .feature:focus-within .funnel-branch-3 { animation-delay:.12s }
+  .feature:focus-within .funnel-win { animation:svg-draw .68s .1s ease-out backwards }
+  .feature:focus-within .funnel-dot { transform:scale(1.28); transition-delay:.22s }
 
   /* #teslagas: Redline accent alongside existing .needle */
-  .feature:is(:hover,:focus-within) .redline-arc { opacity:1 }
+  .feature:focus-within .redline-arc { opacity:1 }
 
   /* #loiza: Broadband bridge cable */
-  #loiza:is(:hover,:focus-within) .bridge-cable { animation:svg-draw .7s ease-out }
+  #loiza:focus-within .bridge-cable { animation:svg-draw .7s ease-out }
 
   /* Experience role visual summaries: finite entrance + hover/focus/open replay */
   .role-visual :is(.rv-bar,.rv-node,.rv-badge,.rv-stage,.rv-dot,.rv-peer,.rv-hub,.rv-mod,.rv-spark) {
@@ -552,23 +553,75 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .role-visual .rv-stream-b { animation-delay:.1s }
   .role-visual .rv-lift { animation-delay:.16s }
 
-  #experience article:is(:hover,:focus-within) .rv-bar,
+  #experience article:focus-within .rv-bar,
   .story:has(> details[open]) .rv-bar {
     animation-name:rv-bar-replay;
   }
-  #experience article:is(:hover,:focus-within) :is(.rv-trace,.rv-check,.rv-stream-a,.rv-stream-b,.rv-handoff,.rv-lift,.rv-spoke,.rv-circuit),
+  #experience article:focus-within :is(.rv-trace,.rv-check,.rv-stream-a,.rv-stream-b,.rv-handoff,.rv-lift,.rv-spoke,.rv-circuit),
   .story:has(> details[open]) :is(.rv-trace,.rv-check,.rv-stream-a,.rv-stream-b,.rv-handoff,.rv-lift,.rv-spoke,.rv-circuit) {
     animation-name:svg-draw-replay;
   }
-  #experience article:is(:hover,:focus-within) :is(.rv-node,.rv-dot,.rv-peer,.rv-hub,.rv-spark,.rv-badge),
+  #experience article:focus-within :is(.rv-node,.rv-dot,.rv-peer,.rv-hub,.rv-spark,.rv-badge),
   .story:has(> details[open]) :is(.rv-node,.rv-dot,.rv-peer,.rv-hub,.rv-spark,.rv-badge) {
     transform:scale(1.16);
     transition-delay:calc(.04s * var(--i, 0));
   }
-  #experience article:is(:hover,:focus-within) :is(.rv-stage,.rv-mod),
+  #experience article:focus-within :is(.rv-stage,.rv-mod),
   .story:has(> details[open]) :is(.rv-stage,.rv-mod) {
     transform:translateY(-2px);
     transition-delay:calc(.04s * var(--i, 0));
+  }
+
+  @media (hover:hover) {
+    .feature:hover .vm-node { transform:translateX(4px) }
+    .feature:hover .vm-2 { transition-delay:.05s }
+    .feature:hover .vm-3 { transition-delay:.1s }
+    .feature:hover .migrate-arrow { transform:translateX(5px) }
+    .feature:hover .migrate-shaft { animation:svg-draw .5s ease-out }
+    .feature:hover .app-bar { animation:svg-draw .55s ease-out backwards }
+    .feature:hover .app-bar-1 { animation-delay:.06s }
+    .feature:hover .app-bar-2 { animation-delay:.14s }
+    .feature:hover .app-bar-3 { animation-delay:.22s }
+    .feature:hover .status-dot { transform:scale(1.22); transition-delay:.24s }
+
+    .feature:hover .wf-src { transform:scale(1.08) }
+    .feature:hover .wf-mid-1,
+    .feature:hover .wf-mid-2 { transform:scale(1.06); transition-delay:.06s }
+    .feature:hover .flow-link { animation:svg-draw .45s ease-out backwards }
+    .feature:hover .flow-link-3,
+    .feature:hover .flow-link-4 { animation-delay:.12s }
+    .feature:hover .verify-ring { animation:svg-draw .55s .18s ease-out backwards }
+    .feature:hover .verify-check { animation:svg-draw .42s .32s ease-out backwards }
+
+    .feature:hover .trend-ga4 { animation:svg-draw .7s ease-out }
+    .feature:hover .trend-dbx { animation:svg-draw .7s .08s ease-out backwards }
+    .feature:hover .trend-dot-1 { transform:scale(1.25); transition-delay:.12s }
+    .feature:hover .trend-dot-2 { transform:scale(1.28); transition-delay:.2s }
+
+    .feature:hover .funnel-branch { animation:svg-draw .55s ease-out backwards }
+    .feature:hover .funnel-branch-2 { animation-delay:.06s }
+    .feature:hover .funnel-branch-3 { animation-delay:.12s }
+    .feature:hover .funnel-win { animation:svg-draw .68s .1s ease-out backwards }
+    .feature:hover .funnel-dot { transform:scale(1.28); transition-delay:.22s }
+
+    .feature:hover .redline-arc { opacity:1 }
+
+    #loiza:hover .bridge-cable { animation:svg-draw .7s ease-out }
+
+    #experience article:hover .rv-bar {
+      animation-name:rv-bar-replay;
+    }
+    #experience article:hover :is(.rv-trace,.rv-check,.rv-stream-a,.rv-stream-b,.rv-handoff,.rv-lift,.rv-spoke,.rv-circuit) {
+      animation-name:svg-draw-replay;
+    }
+    #experience article:hover :is(.rv-node,.rv-dot,.rv-peer,.rv-hub,.rv-spark,.rv-badge) {
+      transform:scale(1.16);
+      transition-delay:calc(.04s * var(--i, 0));
+    }
+    #experience article:hover :is(.rv-stage,.rv-mod) {
+      transform:translateY(-2px);
+      transition-delay:calc(.04s * var(--i, 0));
+    }
   }
 
   @keyframes svg-draw {

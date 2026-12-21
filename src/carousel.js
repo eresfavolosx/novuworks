@@ -32,7 +32,6 @@ export function updateCarouselLocale(rootEl, spanish) {
     slide.dataset.markerName = title;
     if (markers[idx]) {
       markers[idx].setAttribute('aria-label', title);
-      markers[idx].title = title;
     }
   });
 }
@@ -80,7 +79,6 @@ export function initCarousel(rootEl) {
     btn.dataset.slideIndex = String(idx);
     const title = slide.dataset.markerName || slide.querySelector('h3')?.textContent?.trim() || `Project ${idx + 1}`;
     btn.setAttribute('aria-label', title);
-    btn.title = title;
     markersNav.appendChild(btn);
     return btn;
   });
@@ -318,13 +316,30 @@ export function initCarousel(rootEl) {
     if (!btn) return;
     const targetIdx = Number(btn.dataset.slideIndex);
     if (!Number.isInteger(targetIdx) || targetIdx < 0 || targetIdx >= total) return;
+    queuedDirection = 0;
     scrollToSlide(targetIdx, { fromMarker: true });
   });
 
-  if (total >= 3) {
-    applyParkedCurrent(0, slides[0], { skipOverflowLock: true });
+  const hashId =
+    typeof location !== 'undefined' && typeof location.hash === 'string'
+      ? location.hash.slice(1)
+      : '';
+  const hashIndex = hashId ? slides.findIndex((slide) => slide.id === hashId) : -1;
+  const hasGeometry =
+    typeof track.getBoundingClientRect === 'function' &&
+    slides.every((slide) => typeof slide.getBoundingClientRect === 'function');
+  const initialIndex = hashIndex >= 0 ? hashIndex : hasGeometry ? getNearestDomIndex() : 0;
+  if (hashIndex >= 0 && hasGeometry) {
+    const delta = getCenterOffset(slides[initialIndex]);
+    if (Math.abs(delta) >= 1) {
+      track.scrollLeft += delta;
+    }
   }
-  setActiveMarker(0);
+  if (total >= 3) {
+    applyParkedCurrent(initialIndex, slides[initialIndex], { skipOverflowLock: true });
+  }
+  setActiveMarker(initialIndex);
+  lastSettledIndex = initialIndex;
 
   const destroy = () => {
     controller?.abort();
