@@ -99,6 +99,7 @@ export function initCarousel(rootEl) {
   let lastSettledIndex = 0;
   let pendingTarget = null;
   let ignoreSettleAtScrollLeft = null;
+  let abortedScrollEndCount = 0;
   let queuedDirection = 0;
   let rafId = 0;
   let debounceTimer = 0;
@@ -196,6 +197,25 @@ export function initCarousel(rootEl) {
     statusEl.textContent = formatCarouselStatus(domIndex, total, title, spanish);
   };
 
+  const syncBoundaryButtons = (domIndex) => {
+    if (total >= 3) return;
+    const disablePrev = domIndex <= 0;
+    const disableNext = domIndex >= total - 1;
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    if (prevBtn && !disablePrev) prevBtn.disabled = false;
+    if (nextBtn && !disableNext) nextBtn.disabled = false;
+    if (prevBtn && disablePrev && activeEl === prevBtn) {
+      if (nextBtn && !disableNext) nextBtn.focus?.();
+      else track.focus?.();
+    }
+    if (nextBtn && disableNext && activeEl === nextBtn) {
+      if (prevBtn && !disablePrev) prevBtn.focus?.();
+      else track.focus?.();
+    }
+    if (prevBtn) prevBtn.disabled = disablePrev;
+    if (nextBtn) nextBtn.disabled = disableNext;
+  };
+
   const scrollToSlide = (targetDomIndex, { fromMarker = false } = {}) => {
     const targetSlide = slides[targetDomIndex];
     if (!targetSlide) return;
@@ -205,16 +225,22 @@ export function initCarousel(rootEl) {
       applyParkedCurrent(null, slides[currentDom], { skipOverflowLock: true });
     }
 
+    const replacingInFlight = pendingTarget !== null;
     pendingTarget = targetDomIndex;
     setActiveMarker(targetDomIndex);
 
     const delta = getCenterOffset(targetSlide);
     if (Math.abs(delta) < 1) {
       pendingTarget = null;
+      abortedScrollEndCount = 0;
+      ignoreSettleAtScrollLeft = null;
       handleSettle(false);
       return;
     }
 
+    if (replacingInFlight) {
+      abortedScrollEndCount += 1;
+    }
     ignoreSettleAtScrollLeft = Math.round(track.scrollLeft);
     track.scrollBy({ left: delta, behavior: scrollBehavior() });
   };
@@ -229,17 +255,33 @@ export function initCarousel(rootEl) {
     const visual = getVisualOrder();
     const visualPos = visual.findIndex((item) => item.domIndex === baseDom);
     if (visualPos === -1) return;
+    if (total < 3) {
+      const nextVisualPos = visualPos + direction;
+      if (nextVisualPos < 0 || nextVisualPos >= visual.length) return;
+      scrollToSlide(visual[nextVisualPos].domIndex);
+      return;
+    }
     const nextVisualPos = (visualPos + direction + visual.length) % visual.length;
     scrollToSlide(visual[nextVisualPos].domIndex);
   };
 
   const handleSettle = (shouldAnnounce = true) => {
-    if (ignoreSettleAtScrollLeft !== null && Math.round(track.scrollLeft) === ignoreSettleAtScrollLeft && pendingTarget !== null) {
+    const settledDom = getNearestDomIndex();
+    if (
+      pendingTarget !== null &&
+      ignoreSettleAtScrollLeft !== null &&
+      Math.round(track.scrollLeft) === ignoreSettleAtScrollLeft
+    ) {
+      if (abortedScrollEndCount > 0) abortedScrollEndCount -= 1;
+      return;
+    }
+    if (pendingTarget !== null && abortedScrollEndCount > 0 && settledDom !== pendingTarget) {
+      abortedScrollEndCount -= 1;
       return;
     }
     ignoreSettleAtScrollLeft = null;
+    abortedScrollEndCount = 0;
 
-    const settledDom = getNearestDomIndex();
     pendingTarget = null;
     setActiveMarker(settledDom);
 
@@ -247,6 +289,7 @@ export function initCarousel(rootEl) {
       const skipLock = queuedDirection !== 0;
       applyParkedCurrent(settledDom, slides[settledDom], { skipOverflowLock: skipLock });
     }
+    syncBoundaryButtons(settledDom);
 
     if (shouldAnnounce && settledDom !== lastSettledIndex) {
       announceSlide(settledDom);
@@ -259,6 +302,15 @@ export function initCarousel(rootEl) {
       stepByDirection(dir);
     }
   };
+
+  const cancelPendingScroll = () => {
+    pendingTarget = null;
+    ignoreSettleAtScrollLeft = null;
+    abortedScrollEndCount = 0;
+    queuedDirection = 0;
+  };
+  addListener(track, 'pointerdown', cancelPendingScroll, { passive: true });
+  addListener(track, 'wheel', cancelPendingScroll, { passive: true });
 
   addListener(
     track,
@@ -339,7 +391,24 @@ export function initCarousel(rootEl) {
     applyParkedCurrent(initialIndex, slides[initialIndex], { skipOverflowLock: true });
   }
   setActiveMarker(initialIndex);
+  syncBoundaryButtons(initialIndex);
   lastSettledIndex = initialIndex;
+
+  const syncToHash = (hash) => {
+    const cleanId = typeof hash === 'string' ? hash.replace(/^#/, '').trim() : '';
+    if (!cleanId) return false;
+    const targetIdx = slides.findIndex((slide) => slide.id === cleanId);
+    if (targetIdx < 0) return false;
+    queuedDirection = 0;
+    if (!hasGeometry) {
+      setActiveMarker(targetIdx);
+      lastSettledIndex = targetIdx;
+      syncBoundaryButtons(targetIdx);
+      return true;
+    }
+    scrollToSlide(targetIdx, { fromMarker: true });
+    return true;
+  };
 
   const destroy = () => {
     controller?.abort();
@@ -362,5 +431,5 @@ export function initCarousel(rootEl) {
   };
 
   CAROUSEL_CLEANUPS.set(rootEl, destroy);
-  return { destroy };
+  return { destroy, syncToHash };
 }

@@ -115,6 +115,9 @@ function createPortfolioDom(initialUrl = 'https://novu.works/') {
     getAttribute(k) {
       return this.attrs.has(k) ? this.attrs.get(k) : null;
     }
+    removeAttribute(k) {
+      this.attrs.delete(k);
+    }
     append(...nodes) {
       this.children.push(...nodes);
     }
@@ -482,5 +485,50 @@ describe('portfolio controller and helpers', () => {
     assert.equal(env.toggleRoles.listenerCount('click'), 0);
     assert.equal(env.win.listenerCount('hashchange'), 0);
     assert.equal(env.doc.listenerCount('click'), 0);
+  });
+
+  it('syncs toggle-roles aria-expanded on revealCase(), handles empty roles safely, and routes hashchange to carousel slides', () => {
+    const env = createPortfolioDom('https://novu.works/');
+    const track = env.carousel.querySelector('.carousel-track');
+    const slide1 = track.children[0];
+    slide1.id = 'eventiu';
+    const slide2 = env.doc.createElement('article');
+    slide2.id = 'teslagas';
+    const slide2Title = env.doc.createElement('h3');
+    slide2Title.textContent = 'Gasify';
+    slide2._queryMap.set('h3', slide2Title);
+    track.append(slide2);
+
+    setGlobal('document', env.doc);
+    setGlobal('window', env.win);
+    setGlobal('location', env.loc);
+    setGlobal('history', env.hist);
+    setGlobal('localStorage', env.ls);
+
+    activePortfolio = initPortfolio({ enableFirebase: false });
+    assert.equal(env.win.listenerCount('hashchange'), 1);
+
+    // Open all but the last role panel, then reveal the last via revealCase()
+    for (let i = 0; i < env.roleDetails.length - 1; i++) {
+      env.roleDetails[i].open = true;
+    }
+    env.roleDetails.at(-1).open = false;
+    env.toggleRoles.setAttribute('aria-expanded', 'false');
+    activePortfolio.revealCase('earlier');
+    assert.equal(env.roleDetails.at(-1).open, true);
+    assert.equal(env.toggleRoles.getAttribute('aria-expanded'), 'true');
+
+    // hashchange to a carousel slide updates its marker without adding a second listener
+    env.loc.hash = '#teslagas';
+    env.win.dispatch('hashchange');
+    const markers = env.carousel.querySelector('.carousel-markers').children;
+    assert.equal(markers[1].getAttribute('aria-current'), 'true');
+    assert.equal(env.win.listenerCount('hashchange'), 1);
+
+    // Empty roles list must report aria-expanded="false" instead of [].every() === true
+    activePortfolio.destroy();
+    env.roleDetails.length = 0;
+    activePortfolio = initPortfolio({ enableFirebase: false });
+    assert.equal(env.toggleRoles.getAttribute('aria-expanded'), 'false');
   });
 });

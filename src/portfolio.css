@@ -55,15 +55,15 @@ nav button { padding:0; min-inline-size:44px; min-block-size:44px; justify-conte
 .kicker { display:flex; align-items:center; gap:.9em; color:#cfe4ff; font-size:.82rem; font-weight:750; text-transform:uppercase; letter-spacing:.13em }
 .kicker::before,h2::before { content:""; width:2.15rem; height:.22rem; background:var(--coral); display:inline-block; flex:none }
 h1,h2,h3 { text-wrap:balance; line-height:1.12 }
-h1 { font-size:clamp(2.35rem,5.3vw,4.4rem); letter-spacing:-.036em; margin-block:.26em; font-weight:710 }
-.summary { align-self:start; font-size:clamp(1.08rem,1.55vw,1.32rem); max-width:55ch; color:#e3efff; text-wrap:pretty }
+h1 { font-size:clamp(2.35rem,1rem + 3.8vw,4.4rem); letter-spacing:-.036em; margin-block:.26em; font-weight:710 }
+.summary { align-self:start; font-size:clamp(1.08rem,.85rem + .55vw,1.32rem); max-width:55ch; color:#e3efff; text-wrap:pretty }
 .meta { margin-block:1rem 1.45rem; color:#d4e5fc; font-size:.94rem }
 .actions { font-size:1rem; color:white }
 .actions .download { color:var(--navy); background:white; border-radius:.5rem; padding:.78rem 1.15rem; gap:.8rem; font-weight:700 }
 .download:focus-visible { outline-color:white }
 .block { padding-block:clamp(2.4rem,4.5vw,4rem) }
 .block + .block { border-top:1px solid var(--rule) }
-h2 { font-size:clamp(1.78rem,3.15vw,2.5rem); letter-spacing:-.03em; display:flex; align-items:center; gap:.45em; margin-bottom:1.7rem }
+h2 { font-size:clamp(1.78rem,1.15rem + 1.5vw,2.5rem); letter-spacing:-.03em; display:flex; align-items:center; gap:.45em; margin-bottom:1.7rem }
 h2::before { width:.26rem; height:.92em; border-radius:2px }
 #experience article { border-top:1px solid var(--rule); display:grid; grid-template-columns:10% 26% minmax(0,1fr); gap:3%; padding-block:1.9rem }
 #experience article:last-child { padding-bottom:0 }
@@ -85,7 +85,7 @@ details p { margin:.35rem 0 .75rem; color:var(--muted) }
 .story a { font-size:.96rem; margin-top:.25rem }
 .quote { background:linear-gradient(120deg,#102342,#1c3969); padding-block:3.4rem }
 figure.wrap { max-width:850px }
-blockquote { font-size:clamp(1.3rem,2.25vw,1.85rem); line-height:1.38; font-weight:550; letter-spacing:-.022em; text-wrap:pretty }
+blockquote { font-size:clamp(1.3rem,.9rem + 1vw,1.85rem); line-height:1.38; font-weight:550; letter-spacing:-.022em; text-wrap:pretty }
 figcaption { margin-top:1.25rem; font-weight:700 }
 figcaption span { color:#c6dbfb; font-weight:400; display:block; font-size:.92rem }
 .samples { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem }
@@ -99,7 +99,7 @@ figcaption span { color:#c6dbfb; font-weight:400; display:block; font-size:.92re
   display:grid; grid-template-columns:minmax(0,1.55fr) minmax(13rem,1fr); gap:1.75rem; align-items:center;
   margin-bottom:1.25rem; background:linear-gradient(111deg,#0c1e3a 26%,#1b4075);
 }
-.feature h3 { font-size:clamp(2rem,3.4vw,2.7rem); letter-spacing:-.04em; margin:.35rem 0 .7rem }
+.feature h3 { font-size:clamp(2rem,1.3rem + 1.6vw,2.7rem); letter-spacing:-.04em; margin:.35rem 0 .7rem }
 .feature h3 + p { color:#e4efff; max-width:56ch; text-wrap:pretty; margin-bottom:1.35rem }
 .dial { width:100%; max-width:22rem; justify-self:center; overflow:visible }
 .project-links { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem 1.4rem; margin-top:auto }
@@ -161,7 +161,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .lead { padding-block:2.25rem; grid-template-columns:1fr 26%; column-gap:.45rem }
   .kicker { font-size:.68rem; letter-spacing:.08em; gap:.65em }
   .kicker::before { width:1rem }
-  h1 { font-size:clamp(2.1rem,9.6vw,3.1rem); line-height:1.04; margin:.35em 0 0 }
+  h1 { font-size:clamp(2.1rem,1rem + 5.5vw,3.1rem); line-height:1.04; margin:.35em 0 0 }
   .portrait img { width:100%; border-width:2px; box-shadow:0 0 0 6px #88b7ff1c }
   .portrait svg { display:none }
   .summary { font-size:1.04rem; margin-top:1.3rem }
@@ -253,7 +253,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .brief { align-self:end }
 .demo-label { font-size:.83rem; color:var(--muted); gap:.8rem; margin-bottom:.72rem }
 #sequence { color:var(--link); font:650 .82rem ui-monospace,monospace; letter-spacing:.035em }
-#question { font-size:clamp(1.4rem,2.1vw,1.85rem); letter-spacing:-.03em }
+#question { font-size:clamp(1.4rem,1rem + .95vw,1.85rem); letter-spacing:-.03em }
 #situation { color:var(--muted); margin-block:.66rem .9rem; text-wrap:pretty }
 .instrument {
   grid-area:1/2/3/3; color:white; background:radial-gradient(#b8d4ff22 .85px,transparent 1px) 0 0 /16px 16px,
@@ -401,6 +401,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .carousel-btn:hover { border-color:#fff; background:#14305e }
 }
 .carousel-btn:focus-visible { outline:3px solid #fff; outline-offset:3px }
+.carousel-btn:disabled { opacity:.45; cursor:not-allowed }
 .carousel-marker:focus-visible,.carousel-track:focus-visible {
   outline:3px solid var(--link); outline-offset:3px;
 }
@@ -419,6 +420,10 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 @media (prefers-color-scheme:dark) {
   .carousel-marker { background:#8bb4ec; background-clip:content-box }
   .carousel-marker[aria-current="true"] { background:#ff6584; background-clip:content-box }
+}
+@media (pointer:coarse) {
+  .carousel-marker { height:44px; padding-block:17px }
+  .carousel-marker[aria-current="true"] { padding-block:17px }
 }
 @media(max-width:760px) {
   .project-carousel { display:grid; grid-template-columns:1fr; row-gap:.65rem; align-items:center }
@@ -717,7 +722,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   #amount:focus-visible,.skip:focus-visible,.download:focus-visible,.drive:focus-visible,.carousel-btn:focus-visible,:focus-visible { outline:3px solid Highlight }
   .carousel-btn,.carousel-marker { border:1px solid ButtonText }
   .carousel-marker { padding:0; min-inline-size:24px; min-block-size:24px; width:24px; height:24px }
-  .carousel-marker[aria-current="true"] { width:38px; background:Highlight; border:2px solid Highlight }
+  .carousel-marker[aria-current="true"] { width:38px; padding:0; background:Highlight; border:2px solid Highlight }
   .role-visual { border:1px solid CanvasText; background:Canvas }
   .role-visual svg line,.role-visual svg path,.role-visual svg rect,.role-visual svg circle { stroke:CanvasText }
   .role-visual svg .rv-badge,.role-visual svg .rv-check,.role-visual svg .rv-stream-b,.role-visual svg .rv-lift,.role-visual svg .rv-circuit { stroke:Highlight }

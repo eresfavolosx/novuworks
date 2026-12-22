@@ -117,7 +117,7 @@ export function initPortfolio({ enableFirebase = true } = {}) {
   const roles = [...document.querySelectorAll('#experience details')];
   function syncRoles() {
     if (toggleRoles) {
-      toggleRoles.setAttribute('aria-expanded', String(roles.every(panel => panel.open)));
+      toggleRoles.setAttribute('aria-expanded', String(roles.length > 0 && roles.every(panel => panel.open)));
     }
   }
   function showRoles(open) {
@@ -134,11 +134,13 @@ export function initPortfolio({ enableFirebase = true } = {}) {
   // Each role link opens the same case on a fresh visit, including former case IDs.
   function revealCase(hashOverride = null) {
     const hash = typeof hashOverride === 'string' ? hashOverride : location.hash.slice(1);
+    if (carousel?.syncToHash?.(hash)) return;
     const target = document.getElementById(resolveCaseId(hash));
     if (!target?.matches('#experience article, #earlier, #report-check')) return;
     const panel = target.matches('details') ? target : target.querySelector('details');
     if (!panel) return;
     panel.open = true;
+    syncRoles();
     target.scrollIntoView();
   }
   addListener(window, 'hashchange', () => revealCase());

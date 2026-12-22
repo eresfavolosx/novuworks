@@ -324,6 +324,15 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       html,
       /<a id="schedule"><span data-es="Coordinar llamada">Set up a call<\/span><span aria-hidden="true">&nbsp;↗<\/span><\/a>/
     );
+
+    assert.match(
+      html,
+      /<blockquote lang="en" cite="https:\/\/www\.linkedin\.com\/in\/fabian-velez-vicente\/">/
+    );
+    assert.match(html, /<h3 lang="es">Gerry Y Sus Historias<\/h3>/);
+    assert.match(html, /<h3 lang="es">Universidad del Turabo<\/h3>/);
+    assert.match(html, /<h3 lang="es">Universidad del Turabo · Escuela de Ingeniería<\/h3>/);
+    assert.match(html, /<h3 lang="es">De Puente a Puente<\/h3>/);
   });
 
   it('wires dialog light-dismiss fallback, scroll containment, and forced-colors parity across chooser and portfolio', () => {
@@ -510,6 +519,43 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       chooserCss,
       /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*#resume-dialog #choose-again[\s\S]*outline:\s*2px solid Highlight/
     );
+
+    for (const [name, css] of [
+      ['src/portfolio.css', portfolioCss],
+      ['src/resume-chooser.css', chooserCss],
+    ]) {
+      const clamps = [...css.matchAll(/font-size\s*:\s*clamp\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)/g)];
+      assert.ok(clamps.length > 0, `Expected clamp() font-size declarations in ${name}`);
+      for (const [full, minExpr, preferredExpr, maxExpr] of clamps) {
+        assert.match(
+          preferredExpr,
+          /(?:rem|em)\b/,
+          `${name} fluid font-size must mix font-relative units in preferred value: ${full}`
+        );
+        const minRem = Number.parseFloat(minExpr);
+        const maxRem = Number.parseFloat(maxExpr);
+        assert.ok(minExpr.endsWith('rem') && maxExpr.endsWith('rem'), `Expected rem bounds in ${name}: ${full}`);
+        assert.ok(maxRem / minRem <= 2.5, `Expected max/min <= 2.5 in ${name}: ${full}`);
+      }
+    }
+
+    assert.match(
+      chooserCss,
+      /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{[\s\S]*#resume \[data-chooser\]\s*\{\s*background:#8ec2ff;\s*color:var\(--navy\)\s*\}/
+    );
+    assert.match(
+      portfolioCss,
+      /@media\s*\(pointer:\s*coarse\)\s*\{\s*\.carousel-marker\s*\{\s*height:44px;\s*padding-block:17px\s*\}\s*\.carousel-marker\[aria-current="true"\]\s*\{\s*padding-block:17px\s*\}\s*\}/
+    );
+    assert.ok(
+      portfolioCss.lastIndexOf('@media (forced-colors:active)') > portfolioCss.lastIndexOf('@media (pointer:coarse)'),
+      '@media (forced-colors:active) must appear after @media (pointer:coarse)'
+    );
+    assert.match(
+      portfolioCss,
+      /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*\.carousel-marker\[aria-current="true"\]\s*\{\s*width:38px;\s*padding:0;\s*background:Highlight;\s*border:2px solid Highlight\s*\}/
+    );
+    assert.match(portfolioCss, /\.carousel-btn:disabled\s*\{\s*opacity:\.45;\s*cursor:not-allowed\s*\}/);
 
     for (const relPath of [
       'index.html',

@@ -498,4 +498,117 @@ describe('carousel module', () => {
     assert.equal(restored.status.textContent, '');
     restoredInstance.destroy();
   });
+
+  it('ignores a stale scrollend from an interrupted rapid Next click until the replacement target settles', () => {
+    const { root, track, nextBtn, status, markersNav } = createCarouselFixture({
+      reducedMotion: true,
+    });
+    const instance = initCarousel(root);
+
+    nextBtn.dispatch('click');
+    nextBtn.dispatch('click');
+    const targetScrollLeft = track.scrollLeft;
+
+    // Simulate a stale scrollend arriving mid-flight near parked slide 4 (distinct from ignoreSettleAtScrollLeft)
+    track.scrollLeft = 100;
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '0');
+    assert.equal(markersNav.children[2].getAttribute('aria-current'), 'true');
+    assert.equal(status.textContent, '');
+
+    // Now the replacement scroll reaches slide 2 and settles cleanly
+    track.scrollLeft = targetScrollLeft;
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '2');
+    assert.equal(markersNav.children[2].getAttribute('aria-current'), 'true');
+    assert.equal(status.textContent, 'Project 3 of 5: edX Telemetry');
+
+    instance.destroy();
+  });
+
+  it('clears pendingTarget on manual pointerdown or wheel so live scroll marker updates resume', async () => {
+    const { root, track, nextBtn, prevBtn, markersNav } = createCarouselFixture({
+      reducedMotion: true,
+    });
+    const instance = initCarousel(root);
+
+    // At --current=0, visual order is [slide 4, slide 0, slide 1, slide 2, slide 3]
+    nextBtn.dispatch('click');
+    track.dispatch('pointerdown');
+    track.scrollLeft = 4 * 620;
+    track.dispatch('scroll');
+    await sleep(20);
+    assert.equal(markersNav.children[3].getAttribute('aria-current'), 'true');
+
+    prevBtn.dispatch('click');
+    track.dispatch('wheel');
+    track.scrollLeft = 0;
+    track.dispatch('scroll');
+    await sleep(20);
+    assert.equal(markersNav.children[4].getAttribute('aria-current'), 'true');
+
+    instance.destroy();
+  });
+
+  it('disables boundary buttons without wrapping on finite carousels and redirects focus when disabled', () => {
+    const two = createCarouselFixture({
+      titles: ['Eventiu', 'AI Workflows'],
+      reducedMotion: true,
+    });
+    let prevFocusCalls = 0;
+    let nextFocusCalls = 0;
+    two.prevBtn.focus = () => { prevFocusCalls += 1; };
+    two.nextBtn.focus = () => { nextFocusCalls += 1; };
+    two.doc.activeElement = two.nextBtn;
+
+    const twoInstance = initCarousel(two.root);
+    assert.equal(two.prevBtn.disabled, true);
+    assert.equal(two.nextBtn.disabled, false);
+
+    two.nextBtn.dispatch('click');
+    two.track.dispatch('scrollend');
+    assert.equal(two.prevBtn.disabled, false);
+    assert.equal(two.nextBtn.disabled, true);
+    assert.equal(prevFocusCalls, 1);
+
+    // Extra next click at boundary must not wrap
+    two.nextBtn.dispatch('click');
+    assert.equal(two.track.scrollByCalls.length, 1);
+
+    two.doc.activeElement = two.prevBtn;
+    two.prevBtn.dispatch('click');
+    two.track.dispatch('scrollend');
+    assert.equal(two.prevBtn.disabled, true);
+    assert.equal(two.nextBtn.disabled, false);
+    assert.equal(nextFocusCalls, 1);
+    twoInstance.destroy();
+
+    const one = createCarouselFixture({
+      titles: ['Solo'],
+      reducedMotion: true,
+    });
+    let trackFocusCalls = 0;
+    one.track.focus = () => { trackFocusCalls += 1; };
+    one.doc.activeElement = one.nextBtn;
+    const oneInstance = initCarousel(one.root);
+    assert.equal(one.prevBtn.disabled, true);
+    assert.equal(one.nextBtn.disabled, true);
+    assert.equal(trackFocusCalls, 1);
+    oneInstance.destroy();
+  });
+
+  it('syncs to a matching slide via syncToHash() and ignores unknown or empty hashes', () => {
+    const ids = ['eventiu', 'ai-workflows', 'edx-analytics', 'jobhelper', 'teslagas'];
+    const { root, track, markersNav } = createCarouselFixture({ ids, reducedMotion: true });
+    const instance = initCarousel(root);
+
+    assert.equal(instance.syncToHash(''), false);
+    assert.equal(instance.syncToHash('#does-not-exist'), false);
+    assert.equal(instance.syncToHash('#teslagas'), true);
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '4');
+    assert.equal(markersNav.children[4].getAttribute('aria-current'), 'true');
+
+    instance.destroy();
+  });
 });

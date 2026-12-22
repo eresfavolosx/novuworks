@@ -3,6 +3,15 @@
   min-height:46px; padding:.65rem 1.15rem; margin-bottom:.85rem;
 }
 #resume [data-chooser]:focus-visible { outline-color:var(--link) }
+@media (hover:hover) {
+  #resume [data-chooser]:hover { background:#12396e }
+}
+@media (prefers-color-scheme:dark) {
+  #resume [data-chooser] { background:#8ec2ff; color:var(--navy) }
+  @media (hover:hover) {
+    #resume [data-chooser]:hover { background:#a8d2ff }
+  }
+}
 #resume-dialog {
   border:0; background:#102445; border-radius:1.15rem;
   width:min(33rem,94vw); max-width:94vw; max-height:92vh; max-height:94dvh; padding:0;
@@ -20,6 +29,9 @@
   background:#0b1c38; color:white; border:1px solid #85a2ca;
   display:grid; place-items:center; font-size:1.65rem; line-height:1;
 }
+@media (hover:hover) {
+  #resume-dialog #dismiss:hover { border-color:white; background:#14305e }
+}
 #resume-dialog #dismiss:focus-visible { outline:3px solid #ff8eaa; outline-offset:2px }
 #resume-dialog:has(#postcard:not([hidden])) #dismiss:focus-visible { outline-color:#b51a48 }
 #resume-dialog h2::before { display:none }
@@ -29,7 +41,7 @@
 #chooser { color-scheme:dark; background:linear-gradient(140deg,#102444 40%,#1d3965) }
 #chooser .kicker { font-size:.73rem; letter-spacing:.075em; margin:0 2.45rem 1rem 0; min-height:24px }
 #chooser .kicker::before { width:1.3rem }
-#chooser-title { font-size:clamp(1.45rem,5.6vw,2rem); margin:0 0 .4rem }
+#chooser-title { font-size:clamp(1.45rem,1rem + 2.2vw,2rem); margin:0 0 .4rem }
 #chooser .hint { color:#cbdaf0; font-size:.93rem }
 #preferences fieldset { border:0; padding:0; margin:1.25rem 0; min-inline-size:0 }
 #preferences legend { font-weight:650; padding:0; margin-bottom:.6rem }
