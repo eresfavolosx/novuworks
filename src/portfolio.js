@@ -132,24 +132,30 @@ export function initPortfolio({ enableFirebase = true } = {}) {
   }
 
   // Each role link opens the same case on a fresh visit, including former case IDs.
-  function revealCase(hashOverride = null) {
+  function revealCase(hashOverride = null, { moveFocus = false } = {}) {
     const hash = typeof hashOverride === 'string' ? hashOverride : location.hash.slice(1);
-    if (carousel?.syncToHash?.(hash)) return;
+    if (carousel?.syncToHash?.(hash)) return true;
     const target = document.getElementById(resolveCaseId(hash));
-    if (!target?.matches('#experience article, #earlier, #report-check')) return;
+    if (!target?.matches('#experience article, #earlier, #report-check')) return false;
     const panel = target.matches('details') ? target : target.querySelector('details');
-    if (!panel) return;
+    if (!panel) return false;
     panel.open = true;
     syncRoles();
+    if (moveFocus) {
+      panel.querySelector?.('summary')?.focus?.();
+    }
     target.scrollIntoView();
+    return true;
   }
-  addListener(window, 'hashchange', () => revealCase());
+  addListener(window, 'hashchange', () => revealCase(null, { moveFocus: true }));
   addListener(document, 'click', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
     const link = event.target?.closest?.('a[href^="#"]');
     const hash = link?.getAttribute('href')?.slice(1);
     if (hash && hash === location.hash.slice(1)) {
-      revealCase(hash);
+      if (revealCase(hash, { moveFocus: true })) {
+        event.preventDefault?.();
+      }
     }
   });
 

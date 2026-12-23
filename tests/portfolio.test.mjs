@@ -531,4 +531,58 @@ describe('portfolio controller and helpers', () => {
     activePortfolio = initPortfolio({ enableFirebase: false });
     assert.equal(env.toggleRoles.getAttribute('aria-expanded'), 'false');
   });
+
+  it('moves focus to the revealed disclosure summary on hashchange and same-hash clicks without stealing load focus', () => {
+    const env = createPortfolioDom('https://novu.works/#money-group-scale');
+    const summaryFocusCounts = env.roleDetails.map((details) => {
+      const summary = env.doc.createElement('summary');
+      let focusCalls = 0;
+      summary.focus = (options) => {
+        assert.equal(options, undefined);
+        focusCalls += 1;
+      };
+      details._queryMap.set('summary', summary);
+      return () => focusCalls;
+    });
+
+    setGlobal('document', env.doc);
+    setGlobal('window', env.win);
+    setGlobal('location', env.loc);
+    setGlobal('history', env.hist);
+    setGlobal('localStorage', env.ls);
+
+    activePortfolio = initPortfolio({ enableFirebase: false });
+    assert.equal(env.roleDetails[0].open, true);
+    assert.equal(env.scrolled.includes('money-group'), true);
+    assert.equal(summaryFocusCounts[0](), 0);
+
+    // hashchange reveals and focuses the target disclosure summary.
+    env.roleDetails[1].open = false;
+    env.loc.hash = '#red-ventures-edx';
+    env.win.dispatch('hashchange');
+    assert.equal(env.roleDetails[1].open, true);
+    assert.equal(summaryFocusCounts[1](), 1);
+    assert.equal(env.scrolled.at(-1), 'red-ventures');
+
+    // Same-hash click re-opens a closed disclosure, moves focus, prevents default, and scrolls.
+    env.roleDetails[1].open = false;
+    let prevented = false;
+    env.doc.dispatch('click', {
+      defaultPrevented: false,
+      button: 0,
+      preventDefault() {
+        prevented = true;
+      },
+      target: {
+        closest(selector) {
+          if (selector !== 'a[href^="#"]') return null;
+          return { getAttribute: () => '#red-ventures-edx' };
+        },
+      },
+    });
+    assert.equal(env.roleDetails[1].open, true);
+    assert.equal(summaryFocusCounts[1](), 2);
+    assert.equal(prevented, true);
+    assert.equal(env.scrolled.at(-1), 'red-ventures');
+  });
 });

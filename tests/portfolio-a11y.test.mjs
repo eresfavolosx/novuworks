@@ -281,12 +281,30 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.equal(enNames.size, 5);
     assert.equal(esNames.size, 5);
 
+    const heroPortrait = html.match(/<img\b[^>]*src="\/assets\/fabian-velez\.jpg"[^>]*>/);
+    assert.ok(heroPortrait, 'Expected hero portrait <img>');
+    assert.match(heroPortrait[0], /\bfetchpriority="high"/);
+    assert.doesNotMatch(heroPortrait[0], /\bloading="lazy"/);
+
     const markImgs = [...html.matchAll(/<div class="mark[^"]*"><img\b([^>]*)><\/div>/g)];
     assert.equal(markImgs.length, 5);
     for (const [, attrs] of markImgs) {
       assert.match(attrs, /\bwidth="\d+"/);
       assert.match(attrs, /\bheight="\d+"/);
+      assert.match(attrs, /\bloading="lazy"/);
+      assert.match(attrs, /\bdecoding="async"/);
+      assert.doesNotMatch(attrs, /\bfetchpriority="low"/);
       assert.match(attrs, /\balt=""/);
+    }
+
+    assert.match(html, /<output id="answer" for="amount" aria-live="off"><\/output>/);
+    assert.match(html, /<p id="decisions-status" class="sr" role="status" aria-live="polite" aria-atomic="true"><\/p>/);
+
+    const reportCheckLinks = [...html.matchAll(/<a\b[^>]*href="#report-check"[^>]*>([^<]+)<\/a>/g)];
+    assert.equal(reportCheckLinks.length, 2);
+    for (const [tag, enText] of reportCheckLinks) {
+      assert.equal(enText, 'See a sample report check');
+      assert.match(tag, /\bdata-es="Ver un ejemplo de verificación"/);
     }
 
     assert.match(html, /<dialog id="resume-dialog"[^>]*\baria-labelledby="chooser-title"[^>]*\bclosedby="any"/);
@@ -360,8 +378,9 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(portfolioCss, /main:focus:not\(:focus-visible\)\s*\{\s*outline:\s*none\s*\}/);
 
     const portfolioJs = fs.readFileSync(path.join(ROOT_DIR, 'src/portfolio.js'), 'utf8');
-    assert.match(portfolioJs, /revealCase\(hash\)/);
-    assert.match(portfolioJs, /if\s*\(!panel\)\s*return;/);
+    assert.match(portfolioJs, /revealCase\(hash,\s*\{\s*moveFocus:\s*true\s*\}\)/);
+    assert.match(portfolioJs, /panel\.querySelector\?\.\('summary'\)\?\.focus\?\.\(\)/);
+    assert.match(portfolioJs, /if\s*\(!panel\)\s*return false;/);
     assert.match(portfolioJs, /document\.getElementById\(dest\)\?\.scrollIntoView\(\)/);
     assert.match(portfolioJs, /primaryNav\.setAttribute\('aria-label',\s*spanish \? 'Principal' : 'Primary'\)/);
     assert.doesNotMatch(portfolioJs, /setAttribute\('aria-label',\s*spanish \? 'Navegación principal' : 'Primary navigation'\)/);

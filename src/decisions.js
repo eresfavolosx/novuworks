@@ -46,15 +46,55 @@ export const DECISION_EXAMPLES = [
   }
 ];
 
+export const DECISION_ANNOUNCE_DELAY_MS = 250;
+
 const byId = id => (typeof document === 'undefined' ? null : document.getElementById(id));
 const DECISION_CLEANUPS = new WeakMap();
 let spanish = false;
 let activeIndex = 0;
 let active = DECISION_EXAMPLES[0];
 let exampleValues = DECISION_EXAMPLES.map(example => example.value);
+let announceTimer = 0;
+let lastAnnounced = '';
+
+function clearPendingAnnouncement() {
+  if (announceTimer) {
+    clearTimeout(announceTimer);
+    announceTimer = 0;
+  }
+}
+
+function resetAnnouncementState() {
+  clearPendingAnnouncement();
+  lastAnnounced = '';
+  const status = byId('decisions-status');
+  if (status) status.textContent = '';
+}
+
+function commitAnnouncement(message) {
+  clearPendingAnnouncement();
+  const status = byId('decisions-status');
+  if (!status || !message || message === lastAnnounced) return;
+  lastAnnounced = message;
+  status.textContent = message;
+}
+
+function scheduleAnnouncement(message, immediate = false) {
+  clearPendingAnnouncement();
+  if (immediate) {
+    commitAnnouncement(message);
+    return;
+  }
+  announceTimer = setTimeout(() => {
+    announceTimer = 0;
+    commitAnnouncement(message);
+  }, DECISION_ANNOUNCE_DELAY_MS);
+}
 
 /** Restores each interactive example slider to its initial value. */
 export function resetDecisionValues() {
+  clearPendingAnnouncement();
+  lastAnnounced = '';
   exampleValues = DECISION_EXAMPLES.map(example => example.value);
 }
 
@@ -115,7 +155,7 @@ function drawSignature() {
   svg.replaceChildren(...lines, ...pulses);
 }
 
-function update() {
+function update(announceMode = 'none') {
   const slider = byId('amount');
   if (!slider) return;
   const raw = slider.valueAsNumber;
@@ -135,6 +175,13 @@ function update() {
   const split = 28 + 68 * n / active.total;
   drawBranch(0, 28, split, 30, n);
   drawBranch(1, split, 96, 94, other);
+  if (announceMode === 'debounced') {
+    scheduleAnnouncement(answer, false);
+  } else if (announceMode === 'immediate') {
+    scheduleAnnouncement(answer, true);
+  } else if (announceMode === 'topic') {
+    scheduleAnnouncement(`${active.question[Number(spanish)]} ${answer}`, true);
+  }
 }
 
 // The band edges encode exact counts. A few inner lines keep the curves legible at small sizes.
@@ -163,7 +210,7 @@ function makeBranch(color) {
   return group;
 }
 
-export function showExamples(es) {
+export function showExamples(es, { announce = false } = {}) {
   const picker = byId('decisions');
   const slider = byId('amount');
   const streams = byId('streams');
@@ -178,7 +225,9 @@ export function showExamples(es) {
   const question = byId('question');
   const situation = byId('situation');
   const total = byId('total');
-  if (sequence) sequence.textContent = '0' + (activeIndex + 1) + ' / 03';
+  if (sequence) {
+    sequence.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(DECISION_EXAMPLES.length).padStart(2, '0');
+  }
   if (question) question.textContent = active.question[lang];
   if (situation) situation.textContent = active.setup[lang];
   if (total) total.textContent = active.total;
@@ -197,7 +246,14 @@ export function showExamples(es) {
   if (streams.children.length !== 2) {
     streams.replaceChildren(makeBranch('#90c5ff'), makeBranch('#ff738d'));
   }
-  update();
+  if (announce) {
+    clearPendingAnnouncement();
+    lastAnnounced = '';
+    update('topic');
+  } else {
+    resetAnnouncementState();
+    update('none');
+  }
   picker.hidden = false;
 }
 
@@ -221,10 +277,13 @@ export function initDecisions() {
   };
 
   drawSignature();
-  addListener(slider, 'input', update);
-  addListener(picker.querySelector('fieldset'), 'change', () => showExamples(spanish));
+  addListener(slider, 'input', () => update('debounced'));
+  addListener(slider, 'change', () => update('immediate'));
+  addListener(picker.querySelector('fieldset'), 'change', () => showExamples(spanish, { announce: true }));
 
   DECISION_CLEANUPS.set(picker, () => {
+    clearPendingAnnouncement();
+    lastAnnounced = '';
     if (controller) {
       controller.abort();
     } else {

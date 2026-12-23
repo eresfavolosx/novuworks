@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  DECISION_ANNOUNCE_DELAY_MS,
   DECISION_EXAMPLES,
   destroyDecisions,
   evaluateDecision,
@@ -110,7 +111,7 @@ function createMockDom() {
   const slider = new MockElement('input', 'amount');
   const streams = new MockElement('svg', 'streams');
   const signature = new MockElement('svg', 'signature');
-  for (const id of ['sequence', 'question', 'situation', 'total', 'pass', 'rest', 'answer', 'related', 'unit', 'positive', 'negative', 'adjust']) {
+  for (const id of ['sequence', 'question', 'situation', 'total', 'pass', 'rest', 'answer', 'decisions-status', 'related', 'unit', 'positive', 'negative', 'adjust']) {
     new MockElement(id === 'related' ? 'a' : 'span', id);
   }
   for (const [id, name] of [
@@ -248,5 +249,92 @@ describe('decisions interactive explorer', () => {
     assert.equal(initDecisions(), true);
     fieldset.dispatch('change');
     assert.equal(byId.get('sequence').textContent, '02 / 03');
+  });
+
+  it('debounces slider live announcements, flushes on change, deduplicates verdicts, and cancels on topic/locale/teardown', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { doc, picker, fieldset, checkedRadio, slider, byId } = createMockDom();
+    setDocument(doc);
+
+    assert.equal(initDecisions(), true);
+    showExamples(false);
+    const status = byId.get('decisions-status');
+    assert.equal(byId.get('sequence').textContent, `01 / 0${DECISION_EXAMPLES.length}`);
+    assert.equal(status.textContent, '');
+
+    // Rapid slider input updates visual #answer immediately while debouncing #decisions-status.
+    slider.value = '40';
+    slider.dispatch('input');
+    assert.match(byId.get('answer').textContent, /^\$30 per qualified lead/);
+    assert.equal(status.textContent, '');
+
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS - 1);
+    assert.equal(status.textContent, '');
+
+    slider.value = '30';
+    slider.dispatch('input');
+    assert.match(byId.get('answer').textContent, /^\$40 per qualified lead/);
+    assert.equal(status.textContent, '');
+
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS - 1);
+    assert.equal(status.textContent, '');
+
+    t.mock.timers.tick(1);
+    assert.match(status.textContent, /^\$40 per qualified lead/);
+
+    // Switching topic cancels a pending slider timer and immediately announces question + answer.
+    slider.value = '20';
+    slider.dispatch('input');
+    assert.match(status.textContent, /^\$40 per qualified lead/);
+
+    checkedRadio.value = '1';
+    fieldset.dispatch('change');
+    assert.equal(
+      status.textContent,
+      `${DECISION_EXAMPLES[1].question[0]} ${byId.get('answer').textContent}`
+    );
+
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS);
+    assert.equal(
+      status.textContent,
+      `${DECISION_EXAMPLES[1].question[0]} ${byId.get('answer').textContent}`
+    );
+
+    // Flushes immediately on change and skips duplicate announcement when verdict text is unchanged.
+    slider.value = '41';
+    slider.dispatch('change');
+    const firstAbove = byId.get('answer').textContent;
+    assert.match(firstAbove, /before signup/);
+    assert.equal(status.textContent, firstAbove);
+
+    status.textContent = '';
+    slider.value = '42';
+    slider.dispatch('change');
+    assert.equal(byId.get('answer').textContent, firstAbove);
+    assert.equal(status.textContent, '');
+
+    // Switching topic in Spanish announces Spanish question + answer immediately.
+    showExamples(true);
+    assert.equal(status.textContent, '');
+    checkedRadio.value = '2';
+    fieldset.dispatch('change');
+    assert.equal(
+      status.textContent,
+      `${DECISION_EXAMPLES[2].question[1]} ${byId.get('answer').textContent}`
+    );
+
+    // Language toggle cancels pending debounce timer so stale text never writes.
+    slider.value = '18';
+    slider.dispatch('input');
+    showExamples(false);
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS);
+    assert.equal(status.textContent, '');
+
+    // Teardown cancels pending debounce timer so nothing writes after destroyDecisions().
+    slider.value = '20';
+    slider.dispatch('input');
+    assert.equal(destroyDecisions(picker), true);
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS);
+    assert.equal(status.textContent, '');
   });
 });
