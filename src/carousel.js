@@ -394,12 +394,16 @@ export function initCarousel(rootEl) {
   syncBoundaryButtons(initialIndex);
   lastSettledIndex = initialIndex;
 
-  const syncToHash = (hash) => {
+  const syncToHash = (hash, { moveFocus = false } = {}) => {
     const cleanId = typeof hash === 'string' ? hash.replace(/^#/, '').trim() : '';
     if (!cleanId) return false;
     const targetIdx = slides.findIndex((slide) => slide.id === cleanId);
     if (targetIdx < 0) return false;
     queuedDirection = 0;
+    if (moveFocus) {
+      rootEl.scrollIntoView?.();
+      track.focus?.();
+    }
     if (!hasGeometry) {
       setActiveMarker(targetIdx);
       lastSettledIndex = targetIdx;

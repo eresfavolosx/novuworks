@@ -61,6 +61,10 @@ h1 { font-size:clamp(2.35rem,1rem + 3.8vw,4.4rem); letter-spacing:-.036em; margi
 .actions { font-size:1rem; color:white }
 .actions .download { color:var(--navy); background:white; border-radius:.5rem; padding:.78rem 1.15rem; gap:.8rem; font-weight:700 }
 .download:focus-visible { outline-color:white }
+@media (hover:hover) {
+  .actions a:not(.download):hover { text-decoration:underline 2px; text-underline-offset:.25em }
+  .actions .download:hover { background:#dceaff }
+}
 .block { padding-block:clamp(2.4rem,4.5vw,4rem) }
 .block + .block { border-top:1px solid var(--rule) }
 h2 { font-size:clamp(1.78rem,1.15rem + 1.5vw,2.5rem); letter-spacing:-.03em; display:flex; align-items:center; gap:.45em; margin-bottom:1.7rem }
@@ -398,7 +402,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   cursor:pointer; touch-action:manipulation;
 }
 @media (hover:hover) {
-  .carousel-btn:hover { border-color:#fff; background:#14305e }
+  .carousel-btn:hover:not(:disabled) { border-color:#fff; background:#14305e }
 }
 .carousel-btn:focus-visible { outline:3px solid #fff; outline-offset:3px }
 .carousel-btn:disabled { opacity:.45; cursor:not-allowed }

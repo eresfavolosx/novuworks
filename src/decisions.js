@@ -64,6 +64,14 @@ function clearPendingAnnouncement() {
   }
 }
 
+function isStatusInert() {
+  const status = byId('decisions-status');
+  if (!status) return true;
+  if (status.closest?.('[inert]')) return true;
+  if (byId('resume-dialog')?.open) return true;
+  return Boolean(typeof document !== 'undefined' && document.querySelector?.('dialog[open]'));
+}
+
 function resetAnnouncementState() {
   clearPendingAnnouncement();
   lastAnnounced = '';
@@ -74,7 +82,7 @@ function resetAnnouncementState() {
 function commitAnnouncement(message) {
   clearPendingAnnouncement();
   const status = byId('decisions-status');
-  if (!status || !message || message === lastAnnounced) return;
+  if (!status || !message || message === lastAnnounced || isStatusInert()) return;
   lastAnnounced = message;
   status.textContent = message;
 }
@@ -89,6 +97,11 @@ function scheduleAnnouncement(message, immediate = false) {
     announceTimer = 0;
     commitAnnouncement(message);
   }, DECISION_ANNOUNCE_DELAY_MS);
+}
+
+/** Cancels any pending debounced decision announcement without clearing settled state. */
+export function cancelDecisionAnnouncement() {
+  clearPendingAnnouncement();
 }
 
 /** Restores each interactive example slider to its initial value. */

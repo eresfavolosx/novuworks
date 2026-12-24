@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   DECISION_ANNOUNCE_DELAY_MS,
   DECISION_EXAMPLES,
+  cancelDecisionAnnouncement,
   destroyDecisions,
   evaluateDecision,
   formatSliderValueText,
@@ -336,5 +337,74 @@ describe('decisions interactive explorer', () => {
     assert.equal(destroyDecisions(picker), true);
     t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS);
     assert.equal(status.textContent, '');
+  });
+
+  it('cancels pending announcements without clearing settled state and suppresses inert or modal-blocked announcements', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { doc, picker, slider, byId } = createMockDom();
+    let inertAncestor = null;
+    const status = byId.get('decisions-status');
+    status.closest = (selector) => (selector === '[inert]' ? inertAncestor : null);
+    const dialog = { open: false };
+    const baseGetById = doc.getElementById;
+    doc.getElementById = (id) => (id === 'resume-dialog' ? dialog : baseGetById(id));
+    doc.querySelector = (selector) => (selector === 'dialog[open]' && dialog.open ? dialog : null);
+    setDocument(doc);
+
+    assert.equal(initDecisions(), true);
+    showExamples(false);
+
+    // Establish a settled announcement, then cancel a pending debounced change without clearing lastAnnounced.
+    slider.value = '40';
+    slider.dispatch('change');
+    const settled = status.textContent;
+    assert.match(settled, /^\$30 per qualified lead/);
+
+    slider.value = '20';
+    slider.dispatch('input');
+    cancelDecisionAnnouncement();
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS);
+    assert.equal(status.textContent, settled);
+
+    // Re-emitting the settled verdict must remain deduplicated after cancelDecisionAnnouncement().
+    status.textContent = '';
+    slider.value = '40';
+    slider.dispatch('change');
+    assert.equal(status.textContent, '');
+
+    // While #resume-dialog is open, immediate and debounced announcements are suppressed without advancing lastAnnounced.
+    dialog.open = true;
+    slider.value = '30';
+    slider.dispatch('change');
+    const blockedVerdict = byId.get('answer').textContent;
+    assert.match(blockedVerdict, /^\$40 per qualified lead/);
+    assert.equal(status.textContent, '');
+
+    slider.value = '20';
+    slider.dispatch('input');
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS);
+    assert.equal(status.textContent, '');
+
+    // Once the dialog closes, the previously suppressed verdict announces cleanly.
+    dialog.open = false;
+    slider.value = '30';
+    slider.dispatch('change');
+    assert.equal(status.textContent, blockedVerdict);
+
+    // When #decisions-status sits inside an [inert] ancestor, announcements are suppressed until no longer inert.
+    status.textContent = '';
+    inertAncestor = { nodeName: 'MAIN' };
+    slider.value = '60';
+    slider.dispatch('change');
+    const inertVerdict = byId.get('answer').textContent;
+    assert.match(inertVerdict, /^\$20 per qualified lead/);
+    assert.equal(status.textContent, '');
+
+    inertAncestor = null;
+    slider.value = '60';
+    slider.dispatch('change');
+    assert.equal(status.textContent, inertVerdict);
+
+    assert.equal(destroyDecisions(picker), true);
   });
 });

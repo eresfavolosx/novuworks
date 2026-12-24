@@ -473,7 +473,7 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(portfolioCss, /@media\s*\(prefers-reduced-motion:no-preference\)\s*\{[^}]*\.carousel-track\s*\{[^}]*\}[^}]*\.carousel-marker\s*\{\s*transition:/);
     assert.match(portfolioCss, /\.carousel-btn\s*\{[^}]*border:1px solid #93bcf5;/);
     assert.doesNotMatch(portfolioCss, /#a0c6ff66/);
-    assert.match(portfolioCss, /@media\s*\(hover:hover\)\s*\{\s*\.carousel-btn:hover\s*\{/);
+    assert.match(portfolioCss, /@media\s*\(hover:hover\)\s*\{\s*\.carousel-btn:hover:not\(:disabled\)\s*\{/);
     assert.doesNotMatch(portfolioCss, /:is\(:hover,:focus-within\)/);
 
     const assertAllHoverGated = (css, name) => {
@@ -574,6 +574,21 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       portfolioCss,
       /@media\s*\(forced-colors:\s*active\)\s*\{[\s\S]*\.carousel-marker\[aria-current="true"\]\s*\{\s*width:38px;\s*padding:0;\s*background:Highlight;\s*border:2px solid Highlight\s*\}/
     );
+    assert.match(
+      portfolioCss,
+      /@media\s*\(hover:hover\)\s*\{\s*\.actions a:not\(\.download\):hover\s*\{\s*text-decoration:underline 2px;\s*text-underline-offset:\.25em\s*\}\s*\.actions \.download:hover\s*\{\s*background:#dceaff\s*\}\s*\}/
+    );
+    assert.match(
+      chooserCss,
+      /@media\s*\(hover:hover\)\s*\{\s*#resume-dialog #save-pdf:hover\s*\{\s*background:#ffa3b7\s*\}\s*\}/
+    );
+    assert.match(portfolioJs, /initChooser\(\{\s*onOpen:\s*cancelDecisionAnnouncement\s*\}\)/);
+    assert.match(portfolioJs, /carousel\?\.syncToHash\?\.\(hash,\s*\{\s*moveFocus\s*\}\)/);
+    const carouselJs = fs.readFileSync(path.join(ROOT_DIR, 'src/carousel.js'), 'utf8');
+    assert.match(carouselJs, /if\s*\(moveFocus\)\s*\{\s*rootEl\.scrollIntoView\?\.\(\);\s*track\.focus\?\.\(\);\s*\}/);
+    const decisionsJs = fs.readFileSync(path.join(ROOT_DIR, 'src/decisions.js'), 'utf8');
+    assert.match(decisionsJs, /function isStatusInert\(\)/);
+    assert.match(decisionsJs, /export function cancelDecisionAnnouncement\(\)/);
     assert.match(portfolioCss, /\.carousel-btn:disabled\s*\{\s*opacity:\.45;\s*cursor:not-allowed\s*\}/);
 
     for (const relPath of [

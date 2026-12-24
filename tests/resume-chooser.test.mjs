@@ -427,4 +427,32 @@ describe('resume-chooser helpers and lifecycle', () => {
     assert.equal(fixture.dialog.listenerCount('pointercancel'), 0);
     assert.equal(fixture.dialog.listenerCount('pointerup'), 0);
   });
+
+  it('invokes onOpen only when transitioning the dialog from closed to open', () => {
+    const fixture = createChooserFixture({ lang: 'en' });
+    let openEvents = 0;
+    const chooser = initChooser({
+      onOpen: () => {
+        openEvents += 1;
+      },
+    });
+
+    chooser(0, 0);
+    assert.equal(openEvents, 1);
+    assert.equal(fixture.dialog.open, true);
+
+    // Transitioning chooser -> postcard -> chooser while already open must not re-fire onOpen.
+    fixture.byId.get('save-pdf').dispatch('click');
+    assert.equal(openEvents, 1);
+    fixture.byId.get('choose-again').dispatch('click');
+    assert.equal(openEvents, 1);
+
+    // Closing and reopening fires onOpen again.
+    fixture.byId.get('dismiss').dispatch('click');
+    assert.equal(fixture.dialog.open, false);
+    chooser(1, 0);
+    assert.equal(openEvents, 2);
+
+    chooser.destroy();
+  });
 });

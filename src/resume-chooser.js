@@ -66,7 +66,7 @@ function choices(group, options, selected, spanish = isSpanish()) {
 }
 
 /** Idempotently initializes the resume chooser dialog with teardown and locale sync. */
-export function initChooser() {
+export function initChooser({ onOpen = null } = {}) {
   if (typeof document === 'undefined') return noopChooser();
   const dialog = id('resume-dialog');
   const general = document.querySelector('.download');
@@ -128,7 +128,10 @@ export function initChooser() {
     if (postcardEl) postcardEl.hidden = !showingPostcard;
     if (chooserEl) chooserEl.hidden = showingPostcard;
     if (heading) dialog.setAttribute('aria-labelledby', heading.id);
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      if (typeof onOpen === 'function') onOpen();
+      dialog.showModal();
+    }
     heading?.focus?.({ preventScroll: true });
     dialog.scrollTop = 0;
   }

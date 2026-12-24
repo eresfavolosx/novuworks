@@ -1,4 +1,4 @@
-import { initDecisions, showExamples, destroyDecisions } from './decisions.js';
+import { initDecisions, showExamples, destroyDecisions, cancelDecisionAnnouncement } from './decisions.js';
 import { initChooser } from './resume-chooser.js';
 import { initCarousel, updateCarouselLocale } from './carousel.js';
 import { initFirebase } from './firebase.js';
@@ -82,7 +82,7 @@ export function initPortfolio({ enableFirebase = true } = {}) {
   initDecisions();
   const projectCarousel = document.querySelector('#project-carousel');
   const carousel = initCarousel(projectCarousel);
-  const openChooser = initChooser();
+  const openChooser = initChooser({ onOpen: cancelDecisionAnnouncement });
 
   function localize(lang) {
     const spanish = normalizeLang(lang) === 'es';
@@ -134,7 +134,7 @@ export function initPortfolio({ enableFirebase = true } = {}) {
   // Each role link opens the same case on a fresh visit, including former case IDs.
   function revealCase(hashOverride = null, { moveFocus = false } = {}) {
     const hash = typeof hashOverride === 'string' ? hashOverride : location.hash.slice(1);
-    if (carousel?.syncToHash?.(hash)) return true;
+    if (carousel?.syncToHash?.(hash, { moveFocus })) return true;
     const target = document.getElementById(resolveCaseId(hash));
     if (!target?.matches('#experience article, #earlier, #report-check')) return false;
     const panel = target.matches('details') ? target : target.querySelector('details');

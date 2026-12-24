@@ -14,7 +14,7 @@ registerHooks({
   },
 });
 
-const { destroyDecisions, resetDecisionValues } = await import('../src/decisions.js');
+const { DECISION_ANNOUNCE_DELAY_MS, destroyDecisions, resetDecisionValues } = await import('../src/decisions.js');
 const {
   initPortfolio,
   normalizeLang,
@@ -193,7 +193,7 @@ function createPortfolioDom(initialUrl = 'https://novu.works/') {
   new MockElement('input', 'amount');
   new MockElement('svg', 'streams');
   new MockElement('svg', 'signature');
-  for (const id of ['sequence', 'question', 'situation', 'total', 'pass', 'rest', 'answer', 'related', 'unit', 'positive', 'negative', 'adjust']) {
+  for (const id of ['sequence', 'question', 'situation', 'total', 'pass', 'rest', 'answer', 'decisions-status', 'related', 'unit', 'positive', 'negative', 'adjust']) {
     new MockElement(id === 'related' ? 'a' : 'span', id);
   }
 
@@ -584,5 +584,89 @@ describe('portfolio controller and helpers', () => {
     assert.equal(summaryFocusCounts[1](), 2);
     assert.equal(prevented, true);
     assert.equal(env.scrolled.at(-1), 'red-ventures');
+  });
+
+  it('focuses carousel track on hashchange and same-hash clicks without stealing load focus, and cancels pending decision announcements on chooser open', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const env = createPortfolioDom('https://novu.works/#teslagas');
+    const track = env.carousel.querySelector('.carousel-track');
+    const slide1 = track.children[0];
+    slide1.id = 'eventiu';
+    const slide2 = env.doc.createElement('article');
+    slide2.id = 'teslagas';
+    const slide2Title = env.doc.createElement('h3');
+    slide2Title.textContent = 'Gasify';
+    slide2._queryMap.set('h3', slide2Title);
+    track.append(slide2);
+
+    let trackFocusCalls = 0;
+    track.focus = (options) => {
+      assert.equal(options, undefined);
+      trackFocusCalls += 1;
+    };
+
+    const trigger = env.doc.createElement('button');
+    const origQuerySelectorAll = env.doc.querySelectorAll;
+    env.doc.querySelectorAll = (selector) => {
+      if (selector === '[data-chooser]') return [trigger];
+      return origQuerySelectorAll(selector);
+    };
+
+    setGlobal('document', env.doc);
+    setGlobal('window', env.win);
+    setGlobal('location', env.loc);
+    setGlobal('history', env.hist);
+    setGlobal('localStorage', env.ls);
+
+    activePortfolio = initPortfolio({ enableFirebase: false });
+    const markers = env.carousel.querySelector('.carousel-markers').children;
+    assert.equal(markers[1].getAttribute('aria-current'), 'true');
+    assert.equal(env.scrolled.includes('project-carousel'), false);
+    assert.equal(trackFocusCalls, 0);
+
+    // Interactive hashchange scrolls carousel into view and focuses track.
+    env.loc.hash = '#eventiu';
+    env.win.dispatch('hashchange');
+    assert.equal(markers[0].getAttribute('aria-current'), 'true');
+    assert.equal(env.scrolled.at(-1), 'project-carousel');
+    assert.equal(trackFocusCalls, 1);
+
+    // Same-hash click scrolls carousel into view, focuses track, and prevents default.
+    let prevented = false;
+    env.doc.dispatch('click', {
+      defaultPrevented: false,
+      button: 0,
+      preventDefault() {
+        prevented = true;
+      },
+      target: {
+        closest(selector) {
+          if (selector !== 'a[href^="#"]') return null;
+          return { getAttribute: () => '#eventiu' };
+        },
+      },
+    });
+    assert.equal(prevented, true);
+    assert.equal(env.scrolled.at(-1), 'project-carousel');
+    assert.equal(trackFocusCalls, 2);
+
+    // Opening #resume-dialog cancels any pending debounced #decisions announcement.
+    const slider = env.byId.get('amount');
+    const status = env.byId.get('decisions-status');
+    slider.value = '40';
+    slider.dispatch('input');
+    assert.equal(status.textContent, '');
+    trigger.dispatch('click', {
+      defaultPrevented: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+      altKey: false,
+      button: 0,
+      preventDefault() {},
+    });
+    assert.equal(env.dialog.open, true);
+    t.mock.timers.tick(DECISION_ANNOUNCE_DELAY_MS);
+    assert.equal(status.textContent, '');
   });
 });

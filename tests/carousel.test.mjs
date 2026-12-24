@@ -600,14 +600,43 @@ describe('carousel module', () => {
   it('syncs to a matching slide via syncToHash() and ignores unknown or empty hashes', () => {
     const ids = ['eventiu', 'ai-workflows', 'edx-analytics', 'jobhelper', 'teslagas'];
     const { root, track, markersNav } = createCarouselFixture({ ids, reducedMotion: true });
+    let scrollCalls = 0;
+    let focusCalls = 0;
+    const callOrder = [];
+    root.scrollIntoView = () => {
+      scrollCalls += 1;
+      callOrder.push('scrollIntoView');
+    };
+    track.focus = (options) => {
+      assert.equal(options, undefined);
+      focusCalls += 1;
+      callOrder.push('focus');
+    };
+    const origScrollBy = track.scrollBy.bind(track);
+    track.scrollBy = (opts) => {
+      callOrder.push('scrollBy');
+      return origScrollBy(opts);
+    };
+
     const instance = initCarousel(root);
 
     assert.equal(instance.syncToHash(''), false);
     assert.equal(instance.syncToHash('#does-not-exist'), false);
     assert.equal(instance.syncToHash('#teslagas'), true);
+    assert.equal(scrollCalls, 0);
+    assert.equal(focusCalls, 0);
     track.dispatch('scrollend');
     assert.equal(track.style.getPropertyValue('--current'), '4');
     assert.equal(markersNav.children[4].getAttribute('aria-current'), 'true');
+
+    callOrder.length = 0;
+    assert.equal(instance.syncToHash('#eventiu', { moveFocus: true }), true);
+    assert.equal(scrollCalls, 1);
+    assert.equal(focusCalls, 1);
+    assert.deepEqual(callOrder, ['scrollIntoView', 'focus', 'scrollBy']);
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '0');
+    assert.equal(markersNav.children[0].getAttribute('aria-current'), 'true');
 
     instance.destroy();
   });

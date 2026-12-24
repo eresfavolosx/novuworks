@@ -65,6 +65,9 @@
   font-size:1rem; text-decoration:none; min-height:50px; padding:.55rem;
 }
 #save-pdf:focus-visible { outline-color:white }
+@media (hover:hover) {
+  #resume-dialog #save-pdf:hover { background:#ffa3b7 }
+}
 #resume-dialog #skip-survey { margin:.45rem 0 -.6rem }
 #postcard { color-scheme:light; background:#fffaf0; color:#11284a }
 #postcard svg { width:100%; height:auto; display:block; background:#ffe9d4 }
