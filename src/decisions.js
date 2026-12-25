@@ -1,3 +1,5 @@
+import { isLiveRegionBlocked } from './utils.js';
+
 // Fictional examples only. Each case keeps its own value across language and topic changes.
 export const DECISION_EXAMPLES = [
   {
@@ -65,11 +67,7 @@ function clearPendingAnnouncement() {
 }
 
 function isStatusInert() {
-  const status = byId('decisions-status');
-  if (!status) return true;
-  if (status.closest?.('[inert]')) return true;
-  if (byId('resume-dialog')?.open) return true;
-  return Boolean(typeof document !== 'undefined' && document.querySelector?.('dialog[open]'));
+  return isLiveRegionBlocked(byId('decisions-status'));
 }
 
 function resetAnnouncementState() {

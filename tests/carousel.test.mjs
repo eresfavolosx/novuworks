@@ -640,4 +640,85 @@ describe('carousel module', () => {
 
     instance.destroy();
   });
+
+  it('suppresses live status announcements while inert or behind an open modal while still settling state', (t) => {
+    const ids = ['eventiu', 'ai-workflows', 'edx-analytics', 'jobhelper', 'teslagas'];
+    const { root, track, nextBtn, status, markersNav, doc } = createCarouselFixture({
+      ids,
+      reducedMotion: true,
+    });
+
+    let inertAncestor = null;
+    status.closest = (selector) => (selector === '[inert]' ? inertAncestor : null);
+    const resumeDialog = { open: false, contains: () => false };
+    const otherDialog = { open: false, contains: () => false };
+    doc.getElementById = (id) => (id === 'resume-dialog' ? resumeDialog : null);
+    doc.querySelector = (selector) => (selector === 'dialog[open]' && otherDialog.open ? otherDialog : null);
+
+    const instance = initCarousel(root);
+
+    // 1. Blocked by [inert] ancestor on scrollend
+    inertAncestor = {};
+    nextBtn.dispatch('click');
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '1');
+    assert.equal(markersNav.children[1].getAttribute('aria-current'), 'true');
+    assert.equal(status.textContent, '');
+
+    // 2. Blocked by open #resume-dialog on scrollend
+    inertAncestor = null;
+    resumeDialog.open = true;
+    nextBtn.dispatch('click');
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '2');
+    assert.equal(markersNav.children[2].getAttribute('aria-current'), 'true');
+    assert.equal(status.textContent, '');
+
+    // 3. Blocked by another open dialog on scrollend
+    resumeDialog.open = false;
+    otherDialog.open = true;
+    nextBtn.dispatch('click');
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '3');
+    assert.equal(markersNav.children[3].getAttribute('aria-current'), 'true');
+    assert.equal(status.textContent, '');
+
+    // 4. Resumes announcing once modal/inert states clear
+    otherDialog.open = false;
+    nextBtn.dispatch('click');
+    track.dispatch('scrollend');
+    assert.equal(track.style.getPropertyValue('--current'), '4');
+    assert.equal(markersNav.children[4].getAttribute('aria-current'), 'true');
+    assert.equal(status.textContent, 'Project 5 of 5: Gasify');
+
+    instance.destroy();
+
+    // 5. Debounced settle path (without scrollend) also respects modal suppression
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const debounced = createCarouselFixture({
+      ids,
+      reducedMotion: true,
+      supportsScrollEnd: false,
+    });
+    const debouncedDialog = { open: true, contains: () => false };
+    debounced.doc.getElementById = (id) => (id === 'resume-dialog' ? debouncedDialog : null);
+    debounced.doc.querySelector = () => null;
+
+    const debouncedInstance = initCarousel(debounced.root);
+    debounced.nextBtn.dispatch('click');
+    debounced.track.dispatch('scroll');
+    t.mock.timers.tick(200);
+    assert.equal(debounced.track.style.getPropertyValue('--current'), '1');
+    assert.equal(debounced.markersNav.children[1].getAttribute('aria-current'), 'true');
+    assert.equal(debounced.status.textContent, '');
+
+    debouncedDialog.open = false;
+    debounced.nextBtn.dispatch('click');
+    debounced.track.dispatch('scroll');
+    t.mock.timers.tick(200);
+    assert.equal(debounced.track.style.getPropertyValue('--current'), '2');
+    assert.equal(debounced.status.textContent, 'Project 3 of 5: edX Telemetry');
+
+    debouncedInstance.destroy();
+  });
 });

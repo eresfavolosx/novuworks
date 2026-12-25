@@ -1,6 +1,6 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindDialogLightDismissFallback, copyTextToClipboard } from '../src/utils.js';
+import { bindDialogLightDismissFallback, copyTextToClipboard, isLiveRegionBlocked } from '../src/utils.js';
 
 const savedDialogDesc = Object.getOwnPropertyDescriptor(globalThis, 'HTMLDialogElement');
 const savedDocDesc = Object.getOwnPropertyDescriptor(globalThis, 'document');
@@ -260,5 +260,68 @@ describe('copyTextToClipboard', () => {
 
     setGlobal('document', { body: null });
     assert.equal(await copyTextToClipboard('text'), false);
+  });
+});
+
+describe('isLiveRegionBlocked', () => {
+  it('returns true for missing elements or elements inside an [inert] subtree', () => {
+    setGlobal('document', {
+      getElementById: () => null,
+      querySelector: () => null,
+    });
+
+    assert.equal(isLiveRegionBlocked(null), true);
+    assert.equal(isLiveRegionBlocked(undefined), true);
+
+    const inertEl = { closest: (selector) => (selector === '[inert]' ? {} : null) };
+    assert.equal(isLiveRegionBlocked(inertEl), true);
+
+    const activeEl = { closest: () => null };
+    assert.equal(isLiveRegionBlocked(activeEl), false);
+  });
+
+  it('blocks external live regions behind open #resume-dialog while allowing descendants', () => {
+    const insideEl = { closest: () => null };
+    const outsideEl = { closest: () => null };
+
+    // Mock without .contains still treats external elements as blocked.
+    const dialogNoContains = { open: true };
+    setGlobal('document', {
+      getElementById: (id) => (id === 'resume-dialog' ? dialogNoContains : null),
+      querySelector: () => null,
+    });
+    assert.equal(isLiveRegionBlocked(outsideEl), true);
+
+    // Real-like dialog with .contains blocks outside nodes but allows inside nodes.
+    const dialogWithContains = { open: true, contains: (el) => el === insideEl };
+    setGlobal('document', {
+      getElementById: (id) => (id === 'resume-dialog' ? dialogWithContains : null),
+      querySelector: () => null,
+    });
+    assert.equal(isLiveRegionBlocked(outsideEl), true);
+    assert.equal(isLiveRegionBlocked(insideEl), false);
+
+    dialogWithContains.open = false;
+    assert.equal(isLiveRegionBlocked(outsideEl), false);
+  });
+
+  it('blocks external live regions behind any other open dialog while allowing descendants', () => {
+    const insideEl = { closest: () => null };
+    const outsideEl = { closest: () => null };
+    const otherDialog = { open: true, contains: (el) => el === insideEl };
+
+    setGlobal('document', {
+      getElementById: () => null,
+      querySelector: (selector) => (selector === 'dialog[open]' ? otherDialog : null),
+    });
+
+    assert.equal(isLiveRegionBlocked(outsideEl), true);
+    assert.equal(isLiveRegionBlocked(insideEl), false);
+
+    setGlobal('document', {
+      getElementById: () => null,
+      querySelector: () => null,
+    });
+    assert.equal(isLiveRegionBlocked(outsideEl), false);
   });
 });

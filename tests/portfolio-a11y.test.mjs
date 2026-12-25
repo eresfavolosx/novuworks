@@ -587,9 +587,25 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     const carouselJs = fs.readFileSync(path.join(ROOT_DIR, 'src/carousel.js'), 'utf8');
     assert.match(carouselJs, /if\s*\(moveFocus\)\s*\{\s*rootEl\.scrollIntoView\?\.\(\);\s*track\.focus\?\.\(\);\s*\}/);
     const decisionsJs = fs.readFileSync(path.join(ROOT_DIR, 'src/decisions.js'), 'utf8');
-    assert.match(decisionsJs, /function isStatusInert\(\)/);
+    assert.match(decisionsJs, /import\s+\{\s*isLiveRegionBlocked\s*\}\s+from\s+'\.\/utils\.js'/);
+    assert.match(decisionsJs, /function isStatusInert\(\)\s*\{\s*return isLiveRegionBlocked\(byId\('decisions-status'\)\);\s*\}/);
     assert.match(decisionsJs, /export function cancelDecisionAnnouncement\(\)/);
+    assert.match(carouselJs, /import\s+\{\s*isLiveRegionBlocked\s*\}\s+from\s+'\.\/utils\.js'/);
+    assert.match(carouselJs, /if\s*\(isLiveRegionBlocked\(statusEl\)\)\s*return;/);
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    assert.match(html, /<p class="sr" role="status" aria-live="polite" aria-atomic="true"><\/p>/);
+    assert.match(chooserJs, /open\.updateLocale\s*=\s*\(spanishOverride = isSpanish\(\)\)\s*=>\s*\{\s*if\s*\(!dialog\.open\)\s*return;/);
     assert.match(portfolioCss, /\.carousel-btn:disabled\s*\{\s*opacity:\.45;\s*cursor:not-allowed\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(hover:hover\)\s*\{\s*nav button:hover\s*\{/);
+    assert.match(portfolioCss, /@media\s*\(hover:hover\)\s*\{\s*#toggle-roles:hover\s*\{/);
+    assert.match(portfolioCss, /@media\s*\(hover:hover\)\s*\{\s*\.carousel-marker:not\(\[aria-current="true"\]\):hover\s*\{\s*background:#164fa0;/);
+    assert.match(portfolioCss, /\.carousel-btn:not\(:disabled\):active\s*\{\s*transform:scale\(\.97\)\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*nav button\s*\{\s*border:1px solid ButtonText/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.carousel-btn:disabled\s*\{\s*color:GrayText;\s*border-color:GrayText;\s*opacity:1\s*\}/);
+    assert.match(chooserCss, /#resume-dialog #postcard #example:hover\s*\{\s*background:#0c2546\s*\}/);
+    assert.match(chooserCss, /#resume-dialog #postcard #schedule:hover\s*\{\s*background:#e8f1fb\s*\}/);
+    assert.match(chooserCss, /#resume-dialog #choose-again:hover\s*\{\s*text-decoration:underline 2px;/);
+    assert.match(chooserCss, /#resume-dialog #save-pdf:active[^{]*\{\s*transform:scale\(\.97\);\s*\}/);
 
     for (const relPath of [
       'index.html',

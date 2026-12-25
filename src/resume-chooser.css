@@ -89,6 +89,11 @@
 .retry { border-top:1px dashed #93aac3 }
 #resume-dialog #postcard a,#resume-dialog #choose-again { color:#154c8a }
 #resume-dialog .retry a,#resume-dialog #choose-again { font-weight:500; font-size:.85rem; min-height:44px; text-decoration:underline; text-underline-offset:.25em }
+@media (hover:hover) {
+  #resume-dialog #postcard #example:hover { background:#0c2546 }
+  #resume-dialog #postcard #schedule:hover { background:#e8f1fb }
+  #resume-dialog #choose-again:hover { text-decoration:underline 2px; text-underline-offset:.25em }
+}
 @media (max-width:420px) {
   .choices label { font-size:.84rem; padding:.4rem .55rem }
   #chooser .kicker { font-size:.65rem }
@@ -98,6 +103,12 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   #resume-dialog[open],#postcard:not([hidden]) { animation:post-arrive .24s ease-out }
+  #resume [data-chooser],#resume-dialog #dismiss,#resume-dialog #save-pdf,#resume-dialog #postcard .options a {
+    transition:transform .12s ease-out;
+  }
+  #resume [data-chooser]:active,#resume-dialog #dismiss:active,#resume-dialog #save-pdf:active,#resume-dialog #postcard .options a:active {
+    transform:scale(.97);
+  }
   @keyframes post-arrive { from { opacity:0; transform:translateY(.5rem) } }
 }
 @media (forced-colors:active) {

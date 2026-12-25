@@ -44,6 +44,9 @@ nav a,.actions a,footer a { color:inherit; text-decoration:none }
 .brand span,.surname span { color:var(--coral) }
 .surname { white-space:nowrap }
 nav button { padding:0; min-inline-size:44px; min-block-size:44px; justify-content:center; border:0; background:none; color:var(--sky); font-size:inherit }
+@media (hover:hover) {
+  nav button:hover { color:#fff; text-decoration:underline 2px; text-underline-offset:.25em }
+}
 [hidden] { display:none }
 .intro { position:relative; background:linear-gradient(112deg,var(--navy) 28%,#132d56 68%,#23477d); isolation:isolate }
 .intro::before,.samples article::before,.feature::before { content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(#a1cafa4a .85px,transparent 1px) 0 0 /18px 18px; mask-image:linear-gradient(90deg,transparent 20%,black) }
@@ -202,6 +205,9 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   background:none; border:0; font:inherit; font-size:.94rem; font-weight:600;
   padding:0; min-height:44px; text-decoration:underline; text-underline-offset:.25em;
 }
+@media (hover:hover) {
+  #toggle-roles:hover { text-decoration:underline 2px; text-underline-offset:.25em }
+}
 #toggle-roles[aria-expanded="true"] span:first-child,
 #toggle-roles[aria-expanded="false"] span:last-child { display:none }
 .story ul { margin:.5rem 0 0; padding-inline-start:1.15em; color:var(--muted); text-wrap:pretty }
@@ -320,6 +326,8 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
     .samples article:hover svg { transform:translateX(.45rem) }
     .portrait:hover img { transform:scale(1.035) }
   }
+  .actions .download,.project-links .drive,.carousel-btn { transition:transform .12s ease-out }
+  .actions .download:active,.project-links .drive:active,.carousel-btn:not(:disabled):active { transform:scale(.97) }
   @keyframes draw-rule { from { transform:scaleX(0) } }
   @keyframes name-in { from { opacity:.56; transform:translateY(.26em) } }
   @keyframes dot-in {
@@ -419,11 +427,17 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .carousel-marker[aria-current="true"] {
   width:44px; padding:10px 9px; background:#c41e45; background-clip:content-box;
 }
+@media (hover:hover) {
+  .carousel-marker:not([aria-current="true"]):hover { background:#164fa0; background-clip:content-box }
+}
 .slide-meta { color:#c8dfff; font-size:.93rem; align-self:center }
 .samples.single-sample { grid-template-columns:1fr }
 @media (prefers-color-scheme:dark) {
   .carousel-marker { background:#8bb4ec; background-clip:content-box }
   .carousel-marker[aria-current="true"] { background:#ff6584; background-clip:content-box }
+  @media (hover:hover) {
+    .carousel-marker:not([aria-current="true"]):hover { background:#c7e0ff; background-clip:content-box }
+  }
 }
 @media (pointer:coarse) {
   .carousel-marker { height:44px; padding-block:17px }
@@ -732,4 +746,6 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .role-visual svg .rv-badge,.role-visual svg .rv-check,.role-visual svg .rv-stream-b,.role-visual svg .rv-lift,.role-visual svg .rv-circuit { stroke:Highlight }
   .role-visual svg .rv-hub,.role-visual svg .rv-dot,.role-visual svg .rv-spark { fill:Highlight }
   .press-list li { border:1px solid CanvasText; background:Canvas }
+  nav button { border:1px solid ButtonText; border-radius:.4rem }
+  .carousel-btn:disabled { color:GrayText; border-color:GrayText; opacity:1 }
 }

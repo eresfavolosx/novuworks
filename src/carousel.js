@@ -1,3 +1,5 @@
+import { isLiveRegionBlocked } from './utils.js';
+
 const CAROUSEL_CLEANUPS = new WeakMap();
 
 export function formatCarouselStatus(domIndex, total, title = '', spanish = false) {
@@ -191,7 +193,7 @@ export function initCarousel(rootEl) {
   };
 
   const announceSlide = (domIndex) => {
-    if (!statusEl) return;
+    if (isLiveRegionBlocked(statusEl)) return;
     const title = slides[domIndex]?.dataset.markerName || slides[domIndex]?.querySelector('h3')?.textContent?.trim() || '';
     const spanish = typeof document !== 'undefined' && document.documentElement?.lang === 'es';
     statusEl.textContent = formatCarouselStatus(domIndex, total, title, spanish);

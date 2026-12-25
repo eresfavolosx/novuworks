@@ -455,4 +455,66 @@ describe('resume-chooser helpers and lifecycle', () => {
 
     chooser.destroy();
   });
+
+  it('skips closed-dialog locale rebuilds and redundant #match text writes', () => {
+    const fixture = createChooserFixture({ lang: 'en' });
+    const matchEl = fixture.byId.get('match');
+    let matchValue = '';
+    let matchWrites = 0;
+    Object.defineProperty(matchEl, 'textContent', {
+      configurable: true,
+      get() {
+        return matchValue;
+      },
+      set(val) {
+        matchWrites += 1;
+        matchValue = val;
+      },
+    });
+
+    const rolesGroup = fixture.rolesGroup;
+    const sectorsGroup = fixture.sectorsGroup;
+    let roleRebuilds = 0;
+    let sectorRebuilds = 0;
+    const origRolesReplace = rolesGroup.replaceChildren.bind(rolesGroup);
+    const origSectorsReplace = sectorsGroup.replaceChildren.bind(sectorsGroup);
+    rolesGroup.replaceChildren = (...nodes) => {
+      roleRebuilds += 1;
+      return origRolesReplace(...nodes);
+    };
+    sectorsGroup.replaceChildren = (...nodes) => {
+      sectorRebuilds += 1;
+      return origSectorsReplace(...nodes);
+    };
+
+    const chooser = initChooser();
+    chooser(4, 2);
+    assert.equal(matchValue, 'Product · Education');
+    assert.equal(matchWrites, 1);
+    assert.equal(roleRebuilds, 1);
+    assert.equal(sectorRebuilds, 1);
+
+    // Repeating change with the same selection must not rewrite #match.textContent.
+    fixture.form.dispatch('change');
+    assert.equal(matchWrites, 1);
+
+    // Closing and toggling locale must not touch hidden DOM nodes or #match.
+    fixture.byId.get('dismiss').dispatch('click');
+    assert.equal(fixture.dialog.open, false);
+    fixture.doc.documentElement.lang = 'es';
+    chooser.updateLocale(true);
+    assert.equal(matchValue, 'Product · Education');
+    assert.equal(matchWrites, 1);
+    assert.equal(roleRebuilds, 1);
+    assert.equal(sectorRebuilds, 1);
+
+    // Reopening renders localized choices and #match in the active language.
+    chooser(4, 2);
+    assert.equal(matchValue, 'Producto · Educación');
+    assert.equal(matchWrites, 2);
+    assert.equal(roleRebuilds, 2);
+    assert.equal(sectorRebuilds, 2);
+
+    chooser.destroy();
+  });
 });

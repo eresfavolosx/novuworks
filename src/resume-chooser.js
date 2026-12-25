@@ -112,7 +112,7 @@ export function initChooser({ onOpen = null } = {}) {
     currentRole = selection.role;
     currentSector = selection.sector;
     const match = id('match');
-    if (match) match.textContent = selection.matchLabel;
+    if (match && match.textContent !== selection.matchLabel) match.textContent = selection.matchLabel;
     save.href = selection.href;
     save.download = selection.download;
     const preview = id('preview-pdf');
@@ -205,6 +205,7 @@ export function initChooser({ onOpen = null } = {}) {
   });
 
   open.updateLocale = (spanishOverride = isSpanish()) => {
+    if (!dialog.open) return;
     const useEs = Boolean(spanishOverride);
     if (hasRenderedChoices) {
       choices('roles', RESUME_ROLES, currentRole, useEs);

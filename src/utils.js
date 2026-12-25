@@ -138,3 +138,19 @@ export async function copyTextToClipboard(text) {
     previousFocus?.focus?.({ preventScroll: true });
   }
 }
+
+/**
+ * Returns true when a live region cannot safely announce because it is missing,
+ * inside an `[inert]` subtree, or obscured behind an open modal `<dialog>`.
+ */
+export function isLiveRegionBlocked(statusEl) {
+  if (!statusEl) return true;
+  if (statusEl.closest?.('[inert]')) return true;
+  if (typeof document !== 'undefined') {
+    const resumeDialog = document.getElementById?.('resume-dialog');
+    if (resumeDialog?.open && (!resumeDialog.contains || !resumeDialog.contains(statusEl))) return true;
+    const openDialog = document.querySelector?.('dialog[open]');
+    if (openDialog && (!openDialog.contains || !openDialog.contains(statusEl))) return true;
+  }
+  return false;
+}
