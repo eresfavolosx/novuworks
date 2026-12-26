@@ -721,4 +721,38 @@ describe('carousel module', () => {
 
     debouncedInstance.destroy();
   });
+
+  it('skips redundant empty-string status writes in updateCarouselLocale while still clearing stale text', () => {
+    const { root, nextBtn, track, status, doc } = createCarouselFixture({ reducedMotion: true });
+    let statusValue = '';
+    let statusWrites = 0;
+    Object.defineProperty(status, 'textContent', {
+      configurable: true,
+      get() {
+        return statusValue;
+      },
+      set(val) {
+        statusWrites += 1;
+        statusValue = val;
+      },
+    });
+
+    const instance = initCarousel(root);
+    doc.documentElement.lang = 'es';
+    updateCarouselLocale(root, true);
+    assert.equal(statusValue, '');
+    assert.equal(statusWrites, 0);
+
+    nextBtn.dispatch('click');
+    track.dispatch('scrollend');
+    assert.equal(statusWrites, 1);
+    assert.match(statusValue, /^Proyecto 2 de 5/);
+
+    doc.documentElement.lang = 'en';
+    updateCarouselLocale(root, false);
+    assert.equal(statusWrites, 2);
+    assert.equal(statusValue, '');
+
+    instance.destroy();
+  });
 });

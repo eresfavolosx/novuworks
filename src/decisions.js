@@ -74,7 +74,7 @@ function resetAnnouncementState() {
   clearPendingAnnouncement();
   lastAnnounced = '';
   const status = byId('decisions-status');
-  if (status) status.textContent = '';
+  if (status && status.textContent) status.textContent = '';
 }
 
 function commitAnnouncement(message) {

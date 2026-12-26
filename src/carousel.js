@@ -22,7 +22,7 @@ export function updateCarouselLocale(rootEl, spanish) {
   const markersNav = rootEl.querySelector('.carousel-markers');
   if (markersNav) markersNav.setAttribute('aria-label', spanish ? 'Elegir un proyecto' : 'Choose a project');
   const statusEl = rootEl.querySelector('[role="status"]');
-  if (statusEl) statusEl.textContent = '';
+  if (statusEl && statusEl.textContent) statusEl.textContent = '';
 
   const slides = track ? Array.from(track.children) : [];
   const total = slides.length;

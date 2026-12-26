@@ -407,4 +407,39 @@ describe('decisions interactive explorer', () => {
 
     assert.equal(destroyDecisions(picker), true);
   });
+
+  it('skips redundant empty-string #decisions-status writes in showExamples while still clearing stale text', () => {
+    const { doc, picker, slider, byId } = createMockDom();
+    const status = byId.get('decisions-status');
+    let statusValue = '';
+    let statusWrites = 0;
+    Object.defineProperty(status, 'textContent', {
+      configurable: true,
+      get() {
+        return statusValue;
+      },
+      set(val) {
+        statusWrites += 1;
+        statusValue = val;
+      },
+    });
+    setDocument(doc);
+
+    assert.equal(initDecisions(), true);
+    showExamples(false);
+    showExamples(true);
+    assert.equal(statusValue, '');
+    assert.equal(statusWrites, 0);
+
+    slider.value = '40';
+    slider.dispatch('change');
+    assert.equal(statusWrites, 1);
+    assert.match(statusValue, /^\$30 por contacto calificado/);
+
+    showExamples(false);
+    assert.equal(statusWrites, 2);
+    assert.equal(statusValue, '');
+
+    assert.equal(destroyDecisions(picker), true);
+  });
 });

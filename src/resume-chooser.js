@@ -93,6 +93,8 @@ export function initChooser({ onOpen = null } = {}) {
   let currentSector = 0;
   let showingPostcard = false;
   let hasRenderedChoices = false;
+  let chooserLocaleEs = null;
+  let chooserDirty = false;
   let postcardRole = 0;
   let postcardSector = 0;
 
@@ -120,6 +122,16 @@ export function initChooser({ onOpen = null } = {}) {
     return [selection.role, selection.sector];
   }
 
+  function syncChooserView(spanishOverride = isSpanish()) {
+    const useEs = Boolean(spanishOverride);
+    choices('roles', RESUME_ROLES, currentRole, useEs);
+    choices('sectors', RESUME_SECTORS, currentSector, useEs);
+    hasRenderedChoices = true;
+    chooserLocaleEs = useEs;
+    chooserDirty = false;
+    select(useEs);
+  }
+
   function show(note) {
     showingPostcard = Boolean(note);
     const heading = id(showingPostcard ? 'thanks' : 'chooser-title');
@@ -127,6 +139,9 @@ export function initChooser({ onOpen = null } = {}) {
     const chooserEl = id('chooser');
     if (postcardEl) postcardEl.hidden = !showingPostcard;
     if (chooserEl) chooserEl.hidden = showingPostcard;
+    if (!showingPostcard && (!hasRenderedChoices || chooserDirty || chooserLocaleEs !== isSpanish())) {
+      syncChooserView(isSpanish());
+    }
     if (heading) dialog.setAttribute('aria-labelledby', heading.id);
     if (!dialog.open) {
       if (typeof onOpen === 'function') onOpen();
@@ -149,12 +164,9 @@ export function initChooser({ onOpen = null } = {}) {
   }
 
   function open(role = 0, sector = 0) {
-    const initialRole = clampSelectionIndex(role, RESUME_ROLES.length);
-    const initialSector = clampSelectionIndex(sector, RESUME_SECTORS.length);
-    choices('roles', RESUME_ROLES, initialRole);
-    choices('sectors', RESUME_SECTORS, initialSector);
-    hasRenderedChoices = true;
-    select();
+    currentRole = clampSelectionIndex(role, RESUME_ROLES.length);
+    currentSector = clampSelectionIndex(sector, RESUME_SECTORS.length);
+    chooserDirty = true;
     show(false);
   }
 
@@ -196,10 +208,9 @@ export function initChooser({ onOpen = null } = {}) {
     addListener(link, 'click', event => {
       if (!plainClick(event)) return;
       const role = i + 1;
-      choices('roles', RESUME_ROLES, role);
-      choices('sectors', RESUME_SECTORS, 0);
-      hasRenderedChoices = true;
-      select();
+      currentRole = role;
+      currentSector = 0;
+      chooserDirty = true;
       thank(link, role, 0);
     });
   });
@@ -207,13 +218,13 @@ export function initChooser({ onOpen = null } = {}) {
   open.updateLocale = (spanishOverride = isSpanish()) => {
     if (!dialog.open) return;
     const useEs = Boolean(spanishOverride);
-    if (hasRenderedChoices) {
-      choices('roles', RESUME_ROLES, currentRole, useEs);
-      choices('sectors', RESUME_SECTORS, currentSector, useEs);
-      select(useEs);
-    }
     if (showingPostcard) {
+      chooserDirty = true;
       renderPostcard(postcardRole, postcardSector, useEs);
+      return;
+    }
+    if (hasRenderedChoices) {
+      syncChooserView(useEs);
     }
   };
 
@@ -225,6 +236,8 @@ export function initChooser({ onOpen = null } = {}) {
     }
     fallbackRemovers.length = 0;
     showingPostcard = false;
+    chooserDirty = false;
+    chooserLocaleEs = null;
     unbindLightDismiss?.();
     CHOOSER_CLEANUPS.delete(dialog);
   };

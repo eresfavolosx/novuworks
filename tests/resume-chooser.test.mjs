@@ -517,4 +517,86 @@ describe('resume-chooser helpers and lifecycle', () => {
 
     chooser.destroy();
   });
+
+  it('defers hidden chooser rebuilds and #match writes until the chooser view is actually shown', () => {
+    const fixture = createChooserFixture({ lang: 'en' });
+    const matchEl = fixture.byId.get('match');
+    let matchValue = '';
+    let matchWrites = 0;
+    Object.defineProperty(matchEl, 'textContent', {
+      configurable: true,
+      get() {
+        return matchValue;
+      },
+      set(val) {
+        matchWrites += 1;
+        matchValue = val;
+      },
+    });
+
+    let roleRebuilds = 0;
+    let sectorRebuilds = 0;
+    const origRolesReplace = fixture.rolesGroup.replaceChildren.bind(fixture.rolesGroup);
+    const origSectorsReplace = fixture.sectorsGroup.replaceChildren.bind(fixture.sectorsGroup);
+    fixture.rolesGroup.replaceChildren = (...nodes) => {
+      roleRebuilds += 1;
+      return origRolesReplace(...nodes);
+    };
+    fixture.sectorsGroup.replaceChildren = (...nodes) => {
+      sectorRebuilds += 1;
+      return origSectorsReplace(...nodes);
+    };
+
+    const chooser = initChooser();
+
+    // Direct shortcut opens #postcard without touching hidden chooser radios or #match.
+    fixture.directLinks[1].dispatch('click');
+    assert.equal(fixture.dialog.open, true);
+    assert.equal(fixture.byId.get('postcard').hidden, false);
+    assert.equal(fixture.byId.get('chooser').hidden, true);
+    assert.equal(roleRebuilds, 0);
+    assert.equal(sectorRebuilds, 0);
+    assert.equal(matchWrites, 0);
+
+    // Switching to the chooser renders it lazily with the shortcut's role pre-selected.
+    fixture.byId.get('choose-again').dispatch('click');
+    assert.equal(fixture.byId.get('chooser').hidden, false);
+    assert.equal(roleRebuilds, 1);
+    assert.equal(sectorRebuilds, 1);
+    assert.equal(matchWrites, 1);
+    assert.equal(matchValue, RESUME_ROLES[2][0]);
+    assert.equal(fixture.rolesGroup.children.find((n) => n.tagName === 'INPUT' && n.value === '2').checked, true);
+
+    // Round-tripping through #postcard and back with no state/locale change triggers 0 extra rebuilds.
+    fixture.setRadioChoice('sectors', 2);
+    assert.equal(matchValue, 'Analytics · Education');
+    assert.equal(matchWrites, 2);
+    fixture.byId.get('save-pdf').dispatch('click');
+    assert.equal(fixture.byId.get('postcard').hidden, false);
+    fixture.byId.get('choose-again').dispatch('click');
+    assert.equal(roleRebuilds, 1);
+    assert.equal(sectorRebuilds, 1);
+    assert.equal(matchWrites, 2);
+
+    // Updating locale while #postcard is open updates mailto links without touching hidden chooser nodes.
+    fixture.byId.get('save-pdf').dispatch('click');
+    fixture.doc.documentElement.lang = 'es';
+    chooser.updateLocale(true);
+    assert.match(decodeURIComponent(fixture.byId.get('example').href), /Sobre tu proyecto · Analítica · Educación/);
+    assert.match(decodeURIComponent(fixture.byId.get('schedule').href), /Coordinemos una llamada · Analítica · Educación/);
+    assert.equal(roleRebuilds, 1);
+    assert.equal(sectorRebuilds, 1);
+    assert.equal(matchWrites, 2);
+
+    // Returning to the chooser lazily re-renders in Spanish while preserving (role, sector).
+    fixture.byId.get('choose-again').dispatch('click');
+    assert.equal(roleRebuilds, 2);
+    assert.equal(sectorRebuilds, 2);
+    assert.equal(matchWrites, 3);
+    assert.equal(matchValue, 'Analítica · Educación');
+    assert.equal(fixture.rolesGroup.children.find((n) => n.tagName === 'INPUT' && n.value === '2').checked, true);
+    assert.equal(fixture.sectorsGroup.children.find((n) => n.tagName === 'INPUT' && n.value === '2').checked, true);
+
+    chooser.destroy();
+  });
 });

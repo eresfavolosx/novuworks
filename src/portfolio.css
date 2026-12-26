@@ -328,6 +328,8 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   }
   .actions .download,.project-links .drive,.carousel-btn { transition:transform .12s ease-out }
   .actions .download:active,.project-links .drive:active,.carousel-btn:not(:disabled):active { transform:scale(.97) }
+  nav button,#toggle-roles { transition:transform .12s ease-out }
+  nav button:active,#toggle-roles:active,.carousel-marker:active { transform:scale(.97) }
   @keyframes draw-rule { from { transform:scaleX(0) } }
   @keyframes name-in { from { opacity:.56; transform:translateY(.26em) } }
   @keyframes dot-in {
@@ -387,7 +389,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 .carousel-track::-webkit-scrollbar { display:none }
 @media (prefers-reduced-motion:no-preference) {
   .carousel-track { scroll-behavior:smooth }
-  .carousel-marker { transition:width .18s ease, background-color .18s ease }
+  .carousel-marker { transition:width .18s ease, background-color .18s ease, transform .12s ease-out }
 }
 .carousel-track > .feature {
   flex:0 0 100%; scroll-snap-align:center; margin-bottom:0; box-sizing:border-box;
@@ -748,4 +750,24 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .press-list li { border:1px solid CanvasText; background:Canvas }
   nav button { border:1px solid ButtonText; border-radius:.4rem }
   .carousel-btn:disabled { color:GrayText; border-color:GrayText; opacity:1 }
+  .demo-head :focus-visible + span { outline:3px solid Highlight }
+  .samples svg { stroke:CanvasText }
+  .samples svg .accent { stroke:Highlight }
+  .role-visual svg polyline { stroke:CanvasText }
+  .role-visual svg .rv-bar,.role-visual svg .rv-node,.role-visual svg .rv-peer { fill:CanvasText }
+  .role-visual svg .rv-node:last-of-type { fill:Highlight }
+  .role-visual svg .rv-mod { fill:Canvas }
+}
+@media print {
+  :root { --ink:#000; --muted:#222; --paper:#fff; --rule:#999; --link:#000 }
+  .skip,.mast,#decisions,#toggle-roles,.carousel-controls,.carousel-markers,.dial,.back,#resume [data-chooser],#resume-dialog { display:none }
+  .intro,.quote,.samples article,.feature,footer { background:none; color:#000 }
+  .intro::before,.samples article::before,.feature::before { display:none }
+  .kicker,.summary,.meta,.samples p,.feature h3 + p,.slide-meta,figcaption span,footer a,.samples a,.feature a { color:#000 }
+  .actions .download,.project-links .drive { background:none; color:#000; border:1px solid #000 }
+  .carousel-track { display:grid; gap:1rem; overflow:visible }
+  .carousel-track > :first-child,.carousel-track > :last-child { order:0 }
+  .carousel-track > .feature { padding:1.1rem; border:1px solid #999; grid-template-columns:1fr }
+  .samples article,.press-list li,.role-visual { border:1px solid #999; background:none }
+  #experience article,.feature,.samples article,.press-list li,blockquote { break-inside:avoid }
 }

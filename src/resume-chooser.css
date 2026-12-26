@@ -109,6 +109,8 @@
   #resume [data-chooser]:active,#resume-dialog #dismiss:active,#resume-dialog #save-pdf:active,#resume-dialog #postcard .options a:active {
     transform:scale(.97);
   }
+  .choices label { transition:transform .12s ease-out; }
+  .choices label:active { transform:scale(.97); }
   @keyframes post-arrive { from { opacity:0; transform:translateY(.5rem) } }
 }
 @media (forced-colors:active) {
@@ -121,10 +123,14 @@
     text-decoration:underline 2px; text-underline-offset:.2em;
   }
   #prompt { border-left-color:Highlight }
+  #postcard svg { display:none }
   #resume-dialog :focus-visible,
   #resume-dialog #dismiss:focus-visible,
   #resume-dialog:has(#postcard:not([hidden])) #dismiss:focus-visible,
   #resume-dialog #save-pdf:focus-visible,
   #resume-dialog #postcard :is(a,button):focus-visible,
   .choices :focus-visible + label { outline:2px solid Highlight; outline-offset:2px }
+}
+@media print {
+  #resume [data-chooser],#resume-dialog { display:none }
 }

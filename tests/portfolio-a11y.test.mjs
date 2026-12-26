@@ -606,6 +606,24 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(chooserCss, /#resume-dialog #postcard #schedule:hover\s*\{\s*background:#e8f1fb\s*\}/);
     assert.match(chooserCss, /#resume-dialog #choose-again:hover\s*\{\s*text-decoration:underline 2px;/);
     assert.match(chooserCss, /#resume-dialog #save-pdf:active[^{]*\{\s*transform:scale\(\.97\);\s*\}/);
+    assert.match(portfolioCss, /nav button,#toggle-roles\s*\{\s*transition:transform \.12s ease-out\s*\}/);
+    assert.match(portfolioCss, /nav button:active,#toggle-roles:active,\.carousel-marker:active\s*\{\s*transform:scale\(\.97\)\s*\}/);
+    assert.match(portfolioCss, /\.carousel-marker\s*\{\s*transition:width \.18s ease, background-color \.18s ease, transform \.12s ease-out\s*\}/);
+    assert.match(chooserCss, /\.choices label\s*\{\s*transition:transform \.12s ease-out;\s*\}/);
+    assert.match(chooserCss, /\.choices label:active\s*\{\s*transform:scale\(\.97\);\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.demo-head :focus-visible \+ span\s*\{\s*outline:3px solid Highlight\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.samples svg\s*\{\s*stroke:CanvasText\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.samples svg \.accent\s*\{\s*stroke:Highlight\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.role-visual svg polyline\s*\{\s*stroke:CanvasText\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.role-visual svg \.rv-bar,\.role-visual svg \.rv-node,\.role-visual svg \.rv-peer\s*\{\s*fill:CanvasText\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.role-visual svg \.rv-node:last-of-type\s*\{\s*fill:Highlight\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*\.role-visual svg \.rv-mod\s*\{\s*fill:Canvas\s*\}/);
+    assert.match(chooserCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*#postcard svg\s*\{\s*display:none\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*\.carousel-track\s*\{\s*display:grid;\s*gap:1rem;\s*overflow:visible\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*\.carousel-track > :first-child,\.carousel-track > :last-child\s*\{\s*order:0\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*\.skip,\.mast,#decisions,#toggle-roles,\.carousel-controls,\.carousel-markers,\.dial,\.back,#resume \[data-chooser\],#resume-dialog\s*\{\s*display:none\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*#experience article,\.feature,\.samples article,\.press-list li,blockquote\s*\{\s*break-inside:avoid\s*\}/);
+    assert.match(chooserCss, /@media print\s*\{\s*#resume \[data-chooser\],#resume-dialog\s*\{\s*display:none\s*\}\s*\}/);
 
     for (const relPath of [
       'index.html',
