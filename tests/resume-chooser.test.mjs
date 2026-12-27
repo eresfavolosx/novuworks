@@ -123,6 +123,9 @@ function createMockElement(tagName, { id = '', href = '', download = '', text = 
       children.length = 0;
       children.push(...nodes);
     },
+    contains(node) {
+      return children.includes(node);
+    },
   };
 }
 
@@ -596,6 +599,44 @@ describe('resume-chooser helpers and lifecycle', () => {
     assert.equal(matchValue, 'Analítica · Educación');
     assert.equal(fixture.rolesGroup.children.find((n) => n.tagName === 'INPUT' && n.value === '2').checked, true);
     assert.equal(fixture.sectorsGroup.children.find((n) => n.tagName === 'INPUT' && n.value === '2').checked, true);
+
+    chooser.destroy();
+  });
+
+  it('preserves keyboard focus on the active radio input across live locale rebuilds without stealing focus from other controls', () => {
+    const fixture = createChooserFixture({ lang: 'en' });
+    const chooser = initChooser();
+    chooser(2, 1);
+
+    // Focusing an active radio inside #roles restores focus to the rebuilt #roles2 input.
+    const activeRole = fixture.rolesGroup.children.find((n) => n.id === 'roles2');
+    fixture.doc.activeElement = activeRole;
+    fixture.doc.documentElement.lang = 'es';
+    chooser.updateLocale(true);
+
+    const rebuiltRole = fixture.rolesGroup.children.find((n) => n.id === 'roles2');
+    assert.notEqual(rebuiltRole, activeRole);
+    assert.equal(rebuiltRole.checked, true);
+    assert.equal(rebuiltRole.focusCalls, 1);
+    for (const node of fixture.sectorsGroup.children) {
+      assert.equal(node.focusCalls, 0);
+    }
+
+    // Focusing a control outside the radio groups does not move focus into #roles or #sectors.
+    fixture.doc.activeElement = fixture.byId.get('save-pdf');
+    fixture.doc.documentElement.lang = 'en';
+    chooser.updateLocale(false);
+    for (const node of [...fixture.rolesGroup.children, ...fixture.sectorsGroup.children]) {
+      assert.equal(node.focusCalls, 0);
+    }
+
+    // An external element with a matching ID outside #roles must not cause #roles to steal focus.
+    fixture.doc.activeElement = createMockElement('input', { id: 'roles2' });
+    fixture.doc.documentElement.lang = 'es';
+    chooser.updateLocale(true);
+    for (const node of [...fixture.rolesGroup.children, ...fixture.sectorsGroup.children]) {
+      assert.equal(node.focusCalls, 0);
+    }
 
     chooser.destroy();
   });

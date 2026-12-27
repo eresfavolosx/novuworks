@@ -506,8 +506,14 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.doesNotMatch(portfolioCss, /#50749f80|#a0c6ff55/);
     assert.match(portfolioCss, /@media\s*\(prefers-color-scheme:dark\)\s*\{[\s\S]*\.carousel-marker\s*\{\s*background:#8bb4ec/);
 
+    const printIndex = portfolioCss.indexOf('@media print');
     assert.ok(
-      portfolioCss.lastIndexOf('@media (forced-colors:active)') > portfolioCss.lastIndexOf('.press-list {'),
+      printIndex > portfolioCss.lastIndexOf('@media (forced-colors:active)'),
+      '@media print must appear after @media (forced-colors:active)'
+    );
+    const nonPrintPortfolioCss = portfolioCss.slice(0, printIndex);
+    assert.ok(
+      nonPrintPortfolioCss.lastIndexOf('@media (forced-colors:active)') > nonPrintPortfolioCss.lastIndexOf('.press-list {'),
       '@media (forced-colors:active) must appear after .press-list base styles'
     );
     assert.ok(
@@ -624,6 +630,32 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
     assert.match(portfolioCss, /@media print\s*\{[\s\S]*\.skip,\.mast,#decisions,#toggle-roles,\.carousel-controls,\.carousel-markers,\.dial,\.back,#resume \[data-chooser\],#resume-dialog\s*\{\s*display:none\s*\}/);
     assert.match(portfolioCss, /@media print\s*\{[\s\S]*#experience article,\.feature,\.samples article,\.press-list li,blockquote\s*\{\s*break-inside:avoid\s*\}/);
     assert.match(chooserCss, /@media print\s*\{\s*#resume \[data-chooser\],#resume-dialog\s*\{\s*display:none\s*\}\s*\}/);
+    assert.match(html, /<meta name="text-scale" content="scale">/);
+    for (const [name, css] of [
+      ['src/portfolio.css', portfolioCss],
+      ['src/resume-chooser.css', chooserCss],
+    ]) {
+      const rootBlocks = [...css.matchAll(/(?:^|[}\s])(?::root|html)\s*\{([^}]*)\}/g)];
+      for (const [, body] of rootBlocks) {
+        assert.doesNotMatch(body, /\bfont-size\s*:/, `${name} must not override root font-size`);
+      }
+    }
+    assert.match(chooserCss, /#resume-dialog #dismiss\s*\{[^}]*min-inline-size:44px;\s*min-block-size:44px;/);
+    assert.doesNotMatch(chooserCss, /#resume-dialog #dismiss\s*\{[^}]*width:44px;\s*height:44px;/);
+    assert.match(portfolioCss, /\.demo-head label span\s*\{\s*transition:transform \.12s ease-out\s*\}/);
+    assert.match(portfolioCss, /\.demo-head label:active span\s*\{\s*transform:scale\(\.97\)\s*\}/);
+    assert.match(chooserCss, /#resume-dialog #choose-again\s*\{\s*transition:transform \.12s ease-out;\s*\}/);
+    assert.match(chooserCss, /#resume-dialog #choose-again:active\s*\{\s*transform:scale\(\.97\);\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*#signature,\.portrait::after\s*\{\s*display:none\s*\}/);
+    assert.match(portfolioCss, /@media\s*\(forced-colors:active\)\s*\{[\s\S]*#toggle-roles\s*\{\s*border:1px solid ButtonText;/);
+    assert.match(portfolioCss, /@media print\s*\{\s*:root\s*\{\s*color-scheme:light;/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*#signature,\.portrait::after\s*\{\s*display:none\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*\.portrait img\s*\{\s*border-color:#999;\s*box-shadow:none\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*\.role-visual\s*\{\s*--rv-surface:#fff;\s*--rv-muted:#444;\s*--rv-primary:#000;\s*--rv-accent:#000\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*\.press-list\s*\{\s*--press-surface:#fff;\s*--press-accent:#000\s*\}/);
+    assert.match(portfolioCss, /@media print\s*\{[\s\S]*#report-check\s*\{\s*--report-a:#000;\s*--report-b:#000\s*\}/);
+    assert.match(chooserJs, /focusTarget\?\.focus\?\.\(\);/);
+    assert.doesNotMatch(chooserJs, /focusTarget\?\.focus\?\.\(\{\s*preventScroll:\s*true\s*\}\)/);
 
     for (const relPath of [
       'index.html',

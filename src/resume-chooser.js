@@ -50,7 +50,15 @@ function noopChooser() {
 function choices(group, options, selected, spanish = isSpanish()) {
   const container = id(group);
   if (!container) return;
+  const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+  const activeId = typeof activeEl?.id === 'string' ? activeEl.id : '';
+  const shouldRestoreFocus = Boolean(
+    activeId &&
+    activeId.startsWith(group) &&
+    (!container.contains || container.contains(activeEl))
+  );
   const lang = Number(Boolean(spanish));
+  let focusTarget = null;
   container.replaceChildren(...options.flatMap((text, index) => {
     const input = document.createElement('input');
     input.type = 'radio';
@@ -58,11 +66,13 @@ function choices(group, options, selected, spanish = isSpanish()) {
     input.value = String(index);
     input.id = group + index;
     input.checked = index === selected;
+    if (shouldRestoreFocus && input.id === activeId) focusTarget = input;
     const label = document.createElement('label');
     label.htmlFor = input.id;
     label.textContent = text[lang];
     return [input, label];
   }));
+  focusTarget?.focus?.();
 }
 
 /** Idempotently initializes the resume chooser dialog with teardown and locale sync. */

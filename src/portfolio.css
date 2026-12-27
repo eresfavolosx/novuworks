@@ -330,6 +330,8 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .actions .download:active,.project-links .drive:active,.carousel-btn:not(:disabled):active { transform:scale(.97) }
   nav button,#toggle-roles { transition:transform .12s ease-out }
   nav button:active,#toggle-roles:active,.carousel-marker:active { transform:scale(.97) }
+  .demo-head label span { transition:transform .12s ease-out }
+  .demo-head label:active span { transform:scale(.97) }
   @keyframes draw-rule { from { transform:scaleX(0) } }
   @keyframes name-in { from { opacity:.56; transform:translateY(.26em) } }
   @keyframes dot-in {
@@ -757,9 +759,11 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .role-visual svg .rv-bar,.role-visual svg .rv-node,.role-visual svg .rv-peer { fill:CanvasText }
   .role-visual svg .rv-node:last-of-type { fill:Highlight }
   .role-visual svg .rv-mod { fill:Canvas }
+  #signature,.portrait::after { display:none }
+  #toggle-roles { border:1px solid ButtonText; border-radius:.4rem; padding-inline:.45rem }
 }
 @media print {
-  :root { --ink:#000; --muted:#222; --paper:#fff; --rule:#999; --link:#000 }
+  :root { color-scheme:light; --ink:#000; --muted:#222; --paper:#fff; --rule:#999; --link:#000 }
   .skip,.mast,#decisions,#toggle-roles,.carousel-controls,.carousel-markers,.dial,.back,#resume [data-chooser],#resume-dialog { display:none }
   .intro,.quote,.samples article,.feature,footer { background:none; color:#000 }
   .intro::before,.samples article::before,.feature::before { display:none }
@@ -770,4 +774,9 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .carousel-track > .feature { padding:1.1rem; border:1px solid #999; grid-template-columns:1fr }
   .samples article,.press-list li,.role-visual { border:1px solid #999; background:none }
   #experience article,.feature,.samples article,.press-list li,blockquote { break-inside:avoid }
+  #signature,.portrait::after { display:none }
+  .portrait img { border-color:#999; box-shadow:none }
+  .role-visual { --rv-surface:#fff; --rv-muted:#444; --rv-primary:#000; --rv-accent:#000 }
+  .press-list { --press-surface:#fff; --press-accent:#000 }
+  #report-check { --report-a:#000; --report-b:#000 }
 }
