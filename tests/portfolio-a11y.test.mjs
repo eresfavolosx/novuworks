@@ -679,4 +679,55 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       assert.equal(/[\u201c\u201d]/.test(text), false, `${relPath} must use straight double quotes`);
     }
   });
+
+  it('enforces forced-colors focus specificity, monochrome logo visibility, and section print parity', () => {
+    const portfolioCss = fs.readFileSync(path.join(ROOT_DIR, 'src/portfolio.css'), 'utf8');
+    const chooserCss = fs.readFileSync(path.join(ROOT_DIR, 'src/resume-chooser.css'), 'utf8');
+
+    const forcedColorsStart = portfolioCss.indexOf('@media (forced-colors:active) {');
+    const lightForcedColorsStart = portfolioCss.indexOf('@media (forced-colors:active) and (prefers-color-scheme:light)');
+    const printStart = portfolioCss.indexOf('@media print {');
+    assert.ok(forcedColorsStart >= 0, 'Expected @media (forced-colors:active) block in src/portfolio.css');
+    assert.ok(lightForcedColorsStart > forcedColorsStart, 'Expected light forced-colors block after base forced-colors block');
+    assert.ok(printStart > lightForcedColorsStart, 'Expected @media print after light forced-colors block');
+
+    const forcedColorsBlock = portfolioCss.slice(forcedColorsStart, lightForcedColorsStart);
+    assert.match(
+      forcedColorsBlock,
+      /\.carousel-marker:focus-visible,\.carousel-track:focus-visible\s*\{\s*outline:3px solid Highlight\s*\}/
+    );
+    assert.match(
+      forcedColorsBlock,
+      /\.intro,\.quote\s*\{\s*border-bottom:1px solid CanvasText\s*\}/
+    );
+    assert.match(
+      forcedColorsBlock,
+      /\.quote,footer\s*\{\s*border-top:1px solid CanvasText\s*\}/
+    );
+
+    const lightForcedColorsBlock = portfolioCss.slice(lightForcedColorsStart, printStart);
+    assert.match(
+      lightForcedColorsBlock,
+      /@media\s*\(forced-colors:active\)\s+and\s*\(prefers-color-scheme:light\)\s*\{\s*\.mark\.link img\s*\{\s*filter:brightness\(0\)\s*\}\s*\}/
+    );
+
+    const printBlock = portfolioCss.slice(printStart);
+    assert.match(printBlock, /\.mark\s*\{\s*border:1px solid #999;\s*background:none\s*\}/);
+    assert.match(printBlock, /\.mark\.link img\s*\{\s*filter:brightness\(0\)\s*\}/);
+    assert.match(printBlock, /\.samples svg,\.samples svg \.accent\s*\{\s*stroke:#000\s*\}/);
+    assert.match(printBlock, /\.kicker::before,h2::before\s*\{\s*background:none;\s*border:2px solid #000\s*\}/);
+    assert.match(printBlock, /\.intro,\.quote\s*\{\s*border-bottom:1px solid #999\s*\}/);
+    assert.match(printBlock, /\.quote,footer\s*\{\s*border-top:1px solid #999\s*\}/);
+    assert.match(printBlock, /\.surname span\s*\{\s*color:#000\s*\}/);
+
+    const chooserForcedColorsStart = chooserCss.indexOf('@media (forced-colors:active) {');
+    const chooserPrintStart = chooserCss.indexOf('@media print {');
+    assert.ok(chooserForcedColorsStart >= 0, 'Expected @media (forced-colors:active) block in src/resume-chooser.css');
+    assert.ok(chooserPrintStart > chooserForcedColorsStart, 'Expected @media print after forced-colors in src/resume-chooser.css');
+    const chooserForcedColorsBlock = chooserCss.slice(chooserForcedColorsStart, chooserPrintStart);
+    assert.match(
+      chooserForcedColorsBlock,
+      /#resume \[data-chooser\]:focus-visible\s*\{\s*outline:3px solid Highlight\s*\}/
+    );
+  });
 });

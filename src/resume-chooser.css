@@ -132,6 +132,7 @@
   #resume-dialog #save-pdf:focus-visible,
   #resume-dialog #postcard :is(a,button):focus-visible,
   .choices :focus-visible + label { outline:2px solid Highlight; outline-offset:2px }
+  #resume [data-chooser]:focus-visible { outline:3px solid Highlight }
 }
 @media print {
   #resume [data-chooser],#resume-dialog { display:none }

@@ -761,6 +761,12 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .role-visual svg .rv-mod { fill:Canvas }
   #signature,.portrait::after { display:none }
   #toggle-roles { border:1px solid ButtonText; border-radius:.4rem; padding-inline:.45rem }
+  .carousel-marker:focus-visible,.carousel-track:focus-visible { outline:3px solid Highlight }
+  .intro,.quote { border-bottom:1px solid CanvasText }
+  .quote,footer { border-top:1px solid CanvasText }
+}
+@media (forced-colors:active) and (prefers-color-scheme:light) {
+  .mark.link img { filter:brightness(0) }
 }
 @media print {
   :root { color-scheme:light; --ink:#000; --muted:#222; --paper:#fff; --rule:#999; --link:#000 }
@@ -779,4 +785,11 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   .role-visual { --rv-surface:#fff; --rv-muted:#444; --rv-primary:#000; --rv-accent:#000 }
   .press-list { --press-surface:#fff; --press-accent:#000 }
   #report-check { --report-a:#000; --report-b:#000 }
+  .mark { border:1px solid #999; background:none }
+  .mark.link img { filter:brightness(0) }
+  .samples svg,.samples svg .accent { stroke:#000 }
+  .kicker::before,h2::before { background:none; border:2px solid #000 }
+  .intro,.quote { border-bottom:1px solid #999 }
+  .quote,footer { border-top:1px solid #999 }
+  .surname span { color:#000 }
 }
