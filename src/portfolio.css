@@ -768,18 +768,24 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
 @media (forced-colors:active) and (prefers-color-scheme:light) {
   .mark.link img { filter:brightness(0) }
 }
+@media (forced-colors:active) and (prefers-color-scheme:dark) {
+  .mark:not(.link) img { filter:brightness(0) invert(1) }
+}
 @media print {
   :root { color-scheme:light; --ink:#000; --muted:#222; --paper:#fff; --rule:#999; --link:#000 }
   .skip,.mast,#decisions,#toggle-roles,.carousel-controls,.carousel-markers,.dial,.back,#resume [data-chooser],#resume-dialog { display:none }
   .intro,.quote,.samples article,.feature,footer { background:none; color:#000 }
   .intro::before,.samples article::before,.feature::before { display:none }
   .kicker,.summary,.meta,.samples p,.feature h3 + p,.slide-meta,figcaption span,footer a,.samples a,.feature a { color:#000 }
+  .actions,.actions a { color:#000 }
   .actions .download,.project-links .drive { background:none; color:#000; border:1px solid #000 }
   .carousel-track { display:grid; gap:1rem; overflow:visible }
   .carousel-track > :first-child,.carousel-track > :last-child { order:0 }
   .carousel-track > .feature { padding:1.1rem; border:1px solid #999; grid-template-columns:1fr }
   .samples article,.press-list li,.role-visual { border:1px solid #999; background:none }
   #experience article,.feature,.samples article,.press-list li,blockquote { break-inside:avoid }
+  #earlier > div,.code-list li { break-inside:avoid }
+  h2,h3 { break-after:avoid }
   #signature,.portrait::after { display:none }
   .portrait img { border-color:#999; box-shadow:none }
   .role-visual { --rv-surface:#fff; --rv-muted:#444; --rv-primary:#000; --rv-accent:#000 }
@@ -787,6 +793,7 @@ footer a { color:#dcecff; overflow-wrap:anywhere }
   #report-check { --report-a:#000; --report-b:#000 }
   .mark { border:1px solid #999; background:none }
   .mark.link img { filter:brightness(0) }
+  .mark:not(.link) img { filter:none }
   .samples svg,.samples svg .accent { stroke:#000 }
   .kicker::before,h2::before { background:none; border:2px solid #000 }
   .intro,.quote { border-bottom:1px solid #999 }

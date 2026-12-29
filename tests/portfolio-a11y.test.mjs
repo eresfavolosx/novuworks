@@ -730,4 +730,35 @@ describe('portfolio HTML and CSS accessibility invariants', () => {
       /#resume \[data-chooser\]:focus-visible\s*\{\s*outline:3px solid Highlight\s*\}/
     );
   });
+
+  it('enforces dark forced-colors logo inversion and print link contrast, filter reset, and pagination', () => {
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const portfolioCss = fs.readFileSync(path.join(ROOT_DIR, 'src/portfolio.css'), 'utf8');
+
+    const forcedColorsStart = portfolioCss.indexOf('@media (forced-colors:active) {');
+    const lightForcedColorsStart = portfolioCss.indexOf('@media (forced-colors:active) and (prefers-color-scheme:light)');
+    const darkForcedColorsStart = portfolioCss.indexOf('@media (forced-colors:active) and (prefers-color-scheme:dark)');
+    const printStart = portfolioCss.indexOf('@media print {');
+    assert.ok(forcedColorsStart >= 0, 'Expected @media (forced-colors:active) block in src/portfolio.css');
+    assert.ok(lightForcedColorsStart > forcedColorsStart, 'Expected light forced-colors block after base forced-colors block');
+    assert.ok(darkForcedColorsStart > lightForcedColorsStart, 'Expected dark forced-colors block after light forced-colors block');
+    assert.ok(printStart > darkForcedColorsStart, 'Expected @media print after dark forced-colors block');
+
+    const darkForcedColorsBlock = portfolioCss.slice(darkForcedColorsStart, printStart);
+    assert.match(
+      darkForcedColorsBlock,
+      /@media\s*\(forced-colors:active\)\s+and\s*\(prefers-color-scheme:dark\)\s*\{\s*\.mark:not\(\.link\) img\s*\{\s*filter:brightness\(0\) invert\(1\)\s*\}\s*\}/
+    );
+
+    const printBlock = portfolioCss.slice(printStart);
+    assert.match(printBlock, /\.actions,\.actions a\s*\{\s*color:#000\s*\}/);
+    assert.match(printBlock, /\.mark:not\(\.link\) img\s*\{\s*filter:none\s*\}/);
+    assert.match(printBlock, /#earlier > div,\.code-list li\s*\{\s*break-inside:avoid\s*\}/);
+    assert.match(printBlock, /h2,h3\s*\{\s*break-after:avoid\s*\}/);
+
+    const nonLinkMarks = [...html.matchAll(/<div class="mark"><img\b/g)];
+    const linkMarks = [...html.matchAll(/<div class="mark link"><img\b/g)];
+    assert.equal(nonLinkMarks.length, 4, 'Expected 4 non-link employer logo wrappers');
+    assert.equal(linkMarks.length, 1, 'Expected 1 .mark.link logo wrapper');
+  });
 });
