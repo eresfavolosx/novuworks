@@ -3,15 +3,19 @@
 //  A creative technology scoping tool for makers, labs & teams.
 // ─────────────────────────────────────────────────────────────
 
+import './planner.css';
 import { DISCIPLINES, ROI_PRESETS, PROFILE } from './data.js';
 import { audio } from './audio.js';
-import { copyTextToClipboard } from './utils.js';
+import { getLanguage, t } from './i18n.js';
+import { copyTextToClipboard, isLiveRegionBlocked } from './utils.js';
 
-const STAGES = [
+export const PLANNER_STAGES = [
   {
     id: 'seed',
     label: 'Pre-Seed / Seed',
     sub: 'Fast MVP & Launch',
+    labelKey: 'planner_stage_seed_label',
+    subKey: 'planner_stage_seed_sub',
     weeksFactor: 1.5,
     minWeeks: 3,
     valueMultiplier: 1.0,
@@ -20,6 +24,8 @@ const STAGES = [
     id: 'series-a',
     label: 'Series A / Growth',
     sub: 'Scale & Reliability',
+    labelKey: 'planner_stage_series_a_label',
+    subKey: 'planner_stage_series_a_sub',
     weeksFactor: 2.1,
     minWeeks: 5,
     valueMultiplier: 1.45,
@@ -28,6 +34,8 @@ const STAGES = [
     id: 'enterprise',
     label: 'Enterprise / Scale',
     sub: 'Optimization & FinOps',
+    labelKey: 'planner_stage_enterprise_label',
+    subKey: 'planner_stage_enterprise_sub',
     weeksFactor: 2.6,
     minWeeks: 7,
     valueMultiplier: 2.1,
@@ -35,6 +43,7 @@ const STAGES = [
 ];
 
 const DISCIPLINE_BY_ID = new Map(DISCIPLINES.map((d) => [d.id, d]));
+const PLANNER_CLEANUPS = new WeakMap();
 
 const PILLAR_VELOCITY = {
   ai: 0.9,
@@ -53,6 +62,14 @@ const ICON_CHECK_SVG = '<polyline points="20 6 9 17 4 12"></polyline>';
 const ICON_ERROR_SVG =
   '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>';
 
+function formatMessage(key, vars = {}, fallback = '') {
+  let text = t(key, fallback);
+  for (const [name, value] of Object.entries(vars)) {
+    text = text.replaceAll(`{${name}}`, String(value));
+  }
+  return text;
+}
+
 export class ArchitecturePlanner {
   constructor(containerEl, onPillarHighlight) {
     this.container = containerEl;
@@ -68,10 +85,90 @@ export class ArchitecturePlanner {
     this.teamSize = 4;
     this.cloudMonthlySpend = 2500;
     this._copyTimer = null;
+    this._announceFrame = null;
+    this._copyFrame = null;
     this._lastCopyMessage = '';
     this._lastStatusMessage = '';
+    this._destroyed = false;
+    this._lifecycleController = null;
+    this._renderController = null;
+    this._lifecycleRemovers = [];
+    this._renderRemovers = [];
 
+    if (!this.container || typeof document === 'undefined') {
+      return;
+    }
+
+    PLANNER_CLEANUPS.get(this.container)?.();
+
+    this._lifecycleController =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      this._addListener(
+        window,
+        'novu:language-changed',
+        () => {
+          if (this._destroyed) return;
+          this.handleLanguageChange();
+        },
+        {},
+        'lifecycle'
+      );
+    }
+
+    PLANNER_CLEANUPS.set(this.container, () => this.destroy());
     this.render();
+  }
+
+  _addListener(target, type, handler, options = {}, scope = 'render') {
+    if (!target || typeof target.addEventListener !== 'function') return;
+    const controller = scope === 'lifecycle' ? this._lifecycleController : this._renderController;
+    const removers = scope === 'lifecycle' ? this._lifecycleRemovers : this._renderRemovers;
+    if (controller) {
+      target.addEventListener(type, handler, { ...options, signal: controller.signal });
+      return;
+    }
+    target.addEventListener(type, handler, options);
+    removers.push(() => target.removeEventListener?.(type, handler, options));
+  }
+
+  _cleanupRenderListeners() {
+    if (this._renderController) {
+      this._renderController.abort();
+      this._renderController = null;
+    }
+    while (this._renderRemovers.length > 0) {
+      this._renderRemovers.pop()();
+    }
+  }
+
+  _cancelPendingFrames() {
+    if (this._announceFrame !== null) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this._announceFrame);
+      }
+      this._announceFrame = null;
+    }
+    if (this._copyFrame !== null) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this._copyFrame);
+      }
+      this._copyFrame = null;
+    }
+  }
+
+  _clearCopyTimer() {
+    if (this._copyTimer) {
+      clearTimeout(this._copyTimer);
+      this._copyTimer = null;
+    }
+  }
+
+  _safeAudio(method, arg) {
+    try {
+      audio?.[method]?.(arg);
+    } catch (_) {}
   }
 
   escapeHtml(str) {
@@ -84,8 +181,30 @@ export class ArchitecturePlanner {
       .replace(/'/g, '&#039;');
   }
 
+  getLocaleNumberTag() {
+    return getLanguage() === 'es' ? 'es-PR' : 'en-US';
+  }
+
   getStageConfig(stageId = this.selectedStage) {
-    return STAGES.find((s) => s.id === stageId) || STAGES[0];
+    return PLANNER_STAGES.find((s) => s.id === stageId) || PLANNER_STAGES[0];
+  }
+
+  getStageLabel(stage) {
+    return t(stage.labelKey, stage.label);
+  }
+
+  getStageSub(stage) {
+    return t(stage.subKey, stage.sub);
+  }
+
+  getPresetName(preset) {
+    const key = `planner_preset_${String(preset.id).replace(/-/g, '_')}`;
+    return t(key, preset.name);
+  }
+
+  getDisciplineTitle(discipline) {
+    const key = `planner_pillar_${discipline.id}`;
+    return t(key, discipline.title);
   }
 
   getSelectedDisciplines() {
@@ -106,9 +225,46 @@ export class ArchitecturePlanner {
     return null;
   }
 
+  _captureFocusDescriptor() {
+    if (typeof document === 'undefined' || !this.container) return null;
+    const activeEl = document.activeElement;
+    if (!activeEl || !this.container.contains?.(activeEl)) return null;
+    if (activeEl.id) return { attr: 'id', value: activeEl.id };
+    if (activeEl.dataset?.preset) return { attr: 'data-preset', value: activeEl.dataset.preset };
+    if (activeEl.dataset?.stage) return { attr: 'data-stage', value: activeEl.dataset.stage };
+    if (activeEl.dataset?.pillar) return { attr: 'data-pillar', value: activeEl.dataset.pillar };
+    return null;
+  }
+
+  _restoreFocusDescriptor(descriptor) {
+    if (!descriptor || !this.container) return;
+    const selector =
+      descriptor.attr === 'id'
+        ? `#${descriptor.value}`
+        : `[${descriptor.attr}="${descriptor.value}"]`;
+    this.container.querySelector?.(selector)?.focus?.({ preventScroll: true });
+  }
+
+  handleLanguageChange() {
+    const focusDescriptor = this._captureFocusDescriptor();
+    this._clearCopyTimer();
+    this._cancelPendingFrames();
+    this._lastCopyMessage = '';
+    this._lastStatusMessage = '';
+    this.render();
+    this._restoreFocusDescriptor(focusDescriptor);
+  }
+
   announceStatus(message) {
     const region = this.container?.querySelector?.('#planner-live-status');
-    if (!region || !message) return;
+    if (!region || !message || isLiveRegionBlocked(region)) return;
+
+    if (this._announceFrame !== null) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this._announceFrame);
+      }
+      this._announceFrame = null;
+    }
 
     let announcement = message;
     if (announcement === this._lastStatusMessage) {
@@ -118,31 +274,42 @@ export class ArchitecturePlanner {
     region.textContent = '';
 
     const write = () => {
+      this._announceFrame = null;
+      if (this._destroyed || isLiveRegionBlocked(region)) return;
       region.textContent = announcement;
     };
     if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(write);
+      this._announceFrame = requestAnimationFrame(write);
     } else {
       write();
     }
   }
 
   setStage(stageId, { focus = false, announce = true } = {}) {
-    const stage = STAGES.find((s) => s.id === stageId);
+    const stage = PLANNER_STAGES.find((s) => s.id === stageId);
     if (!stage) return;
 
     this.selectedStage = stage.id;
-    audio.click(1100);
+    this._safeAudio('click', 1100);
     this.update();
 
     if (focus) {
-      this.container.querySelector(`.stage-btn[data-stage="${stage.id}"]`)?.focus();
+      this.container?.querySelector?.(`.stage-btn[data-stage="${stage.id}"]`)?.focus?.();
     }
 
     if (announce) {
       const metrics = this.calculateMetrics();
       this.announceStatus(
-        `Stage set to ${stage.label}: ${metrics.velocityBoost} velocity, $${metrics.annualSavings} estimated annual value, ${metrics.deliveryWeeks} weeks schedule.`
+        formatMessage(
+          'planner_sr_stage',
+          {
+            stage: metrics.stageLabel,
+            velocity: metrics.velocityBoost,
+            savings: metrics.annualSavings,
+            weeks: metrics.deliveryWeeks,
+          },
+          `Stage set to ${metrics.stageLabel}: ${metrics.velocityBoost} velocity, $${metrics.annualSavings} estimated annual value, ${metrics.deliveryWeeks} weeks schedule.`
+        )
       );
     }
   }
@@ -154,15 +321,25 @@ export class ArchitecturePlanner {
     if (validPillars.length === 0) return;
 
     this.selectedPillars = new Set(validPillars);
-    audio.confirm();
+    this._safeAudio('confirm');
     if (this.onPillarHighlight) {
       this.onPillarHighlight(validPillars[0]);
     }
     this.update();
 
     const metrics = this.calculateMetrics();
+    const presetName = this.getPresetName(preset);
     this.announceStatus(
-      `Applied ${preset.name} template: ${metrics.activeCount} pillars selected, ${metrics.velocityBoost} velocity, $${metrics.annualSavings} estimated annual value.`
+      formatMessage(
+        'planner_sr_preset',
+        {
+          preset: presetName,
+          count: metrics.activeCount,
+          velocity: metrics.velocityBoost,
+          savings: metrics.annualSavings,
+        },
+        `Applied ${presetName} template: ${metrics.activeCount} pillars selected, ${metrics.velocityBoost} velocity, $${metrics.annualSavings} estimated annual value.`
+      )
     );
   }
 
@@ -174,8 +351,10 @@ export class ArchitecturePlanner {
 
     if (this.selectedPillars.has(pillarId)) {
       if (this.selectedPillars.size <= 1) {
-        audio.click(650);
-        this.announceStatus('At least one technical pillar must remain selected.');
+        this._safeAudio('click', 650);
+        this.announceStatus(
+          t('planner_sr_min_pillar', 'At least one technical pillar must remain selected.')
+        );
         return;
       }
       this.selectedPillars.delete(pillarId);
@@ -184,15 +363,27 @@ export class ArchitecturePlanner {
       wasAdded = true;
     }
 
-    audio.click(1400);
+    this._safeAudio('click', 1400);
     if (this.onPillarHighlight) {
       this.onPillarHighlight(pillarId);
     }
     this.update();
 
     const metrics = this.calculateMetrics();
+    const pillarTitle = this.getDisciplineTitle(discipline);
+    const key = wasAdded ? 'planner_sr_pillar_added' : 'planner_sr_pillar_removed';
+    const fallback = `${pillarTitle} ${wasAdded ? 'selected' : 'deselected'}: ${metrics.activeCount} pillars active, ${metrics.velocityBoost} velocity, $${metrics.annualSavings} estimated annual value.`;
     this.announceStatus(
-      `${discipline.title} ${wasAdded ? 'selected' : 'deselected'}: ${metrics.activeCount} pillars active, ${metrics.velocityBoost} velocity, $${metrics.annualSavings} estimated annual value.`
+      formatMessage(
+        key,
+        {
+          pillar: pillarTitle,
+          count: metrics.activeCount,
+          velocity: metrics.velocityBoost,
+          savings: metrics.annualSavings,
+        },
+        fallback
+      )
     );
   }
 
@@ -240,33 +431,41 @@ export class ArchitecturePlanner {
     return {
       deliveryWeeks,
       velocityBoost: velocityBoost.toFixed(1) + 'x',
-      annualSavings: annualSavings.toLocaleString('en-US'),
+      annualSavings: annualSavings.toLocaleString(this.getLocaleNumberTag()),
       slaTarget,
       activeCount: pCount,
-      stageLabel: stage.label,
+      stageLabel: this.getStageLabel(stage),
     };
   }
 
   render() {
+    if (!this.container || this._destroyed) return;
+    this._cleanupRenderListeners();
+    this._renderController =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+
     const matchingPresetId = this.getMatchingPresetId();
+    const mailSubject = encodeURIComponent(
+      t('planner_cta_subject', 'Creative Prototype Architecture Inquiry - Fabian Velez')
+    );
 
     this.container.innerHTML = `
       <div class="planner-card glass-panel">
         <div class="planner-header">
-          <div class="planner-badge">Creative Lab Scoper</div>
-          <h1 class="planner-title">Interactive Prototype &amp; Architecture Scoper</h1>
-          <p class="planner-desc">Configure your creative technology pillars to scope prototype topology, iteration velocity, and engineering orchestration.</p>
+          <div class="planner-badge">${this.escapeHtml(t('planner_badge', 'Creative Lab Scoper'))}</div>
+          <h1 class="planner-title">${this.escapeHtml(t('planner_title', 'Interactive Prototype & Architecture Scoper'))}</h1>
+          <p class="planner-desc">${this.escapeHtml(t('planner_desc', 'Configure your creative technology pillars to scope prototype topology, iteration velocity, and engineering orchestration.'))}</p>
         </div>
 
         <!-- Presets Row -->
         <div class="planner-presets">
-          <span class="preset-label" id="planner-presets-label">Templates:</span>
+          <span class="preset-label" id="planner-presets-label">${this.escapeHtml(t('planner_presets_label', 'Templates:'))}</span>
           <div class="preset-pills-group" role="group" aria-labelledby="planner-presets-label">
             ${ROI_PRESETS.map((p) => {
               const isMatch = matchingPresetId === p.id;
               return `
                 <button type="button" class="preset-pill ${isMatch ? 'active' : ''}" data-preset="${this.escapeHtml(p.id)}" aria-pressed="${isMatch ? 'true' : 'false'}">
-                  ${this.escapeHtml(p.name)}
+                  ${this.escapeHtml(this.getPresetName(p))}
                 </button>
               `;
             }).join('')}
@@ -275,14 +474,14 @@ export class ArchitecturePlanner {
 
         <!-- Stage Selector (WAI-ARIA Radiogroup) -->
         <div class="planner-row">
-          <span class="section-label" id="planner-stage-label">Company Stage &amp; Scope</span>
+          <span class="section-label" id="planner-stage-label">${this.escapeHtml(t('planner_stage_label', 'Company Stage & Scope'))}</span>
           <div class="stage-toggles" role="radiogroup" aria-labelledby="planner-stage-label">
-            ${STAGES.map((stage) => {
+            ${PLANNER_STAGES.map((stage) => {
               const isSelected = this.selectedStage === stage.id;
               return `
                 <button type="button" class="stage-btn ${isSelected ? 'active' : ''}" role="radio" aria-checked="${isSelected ? 'true' : 'false'}" tabindex="${isSelected ? '0' : '-1'}" data-stage="${this.escapeHtml(stage.id)}">
-                  <strong>${this.escapeHtml(stage.label)}</strong>
-                  <span>${this.escapeHtml(stage.sub)}</span>
+                  <strong>${this.escapeHtml(this.getStageLabel(stage))}</strong>
+                  <span>${this.escapeHtml(this.getStageSub(stage))}</span>
                   <svg class="stage-check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false">${ICON_CHECK_SVG}</svg>
                 </button>
               `;
@@ -293,7 +492,7 @@ export class ArchitecturePlanner {
         <!-- Disciplines Matrix (Toggle Buttons) -->
         <div class="planner-row">
           <span class="section-label" id="planner-pillars-label">
-            Select Consulting &amp; Technical Pillars
+            ${this.escapeHtml(t('planner_pillars_label', 'Select Consulting & Technical Pillars'))}
             <span class="planner-pillar-count" id="planner-pillar-count"></span>
           </span>
           <div class="pillars-grid" role="group" aria-labelledby="planner-pillars-label">
@@ -302,7 +501,7 @@ export class ArchitecturePlanner {
               return `
                 <button type="button" class="pillar-chip ${isSelected ? 'selected' : ''}" data-pillar="${this.escapeHtml(d.id)}" aria-pressed="${isSelected ? 'true' : 'false'}" style="--chip-color: ${this.escapeHtml(d.color)};">
                   <span class="chip-dot" aria-hidden="true"></span>
-                  <span class="chip-name">${this.escapeHtml(d.number)} · ${this.escapeHtml(d.title)}</span>
+                  <span class="chip-name">${this.escapeHtml(d.number)} · ${this.escapeHtml(this.getDisciplineTitle(d))}</span>
                   <svg class="chip-check-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false">${ICON_CHECK_SVG}</svg>
                 </button>
               `;
@@ -313,52 +512,52 @@ export class ArchitecturePlanner {
         <!-- Live Metrics Cards -->
         <div class="metrics-grid">
           <div class="metric-box">
-            <span class="metric-kicker">Deployment Velocity</span>
+            <span class="metric-kicker">${this.escapeHtml(t('planner_metric_velocity_kicker', 'Deployment Velocity'))}</span>
             <div class="metric-val text-gradient" id="metric-velocity">3.2x</div>
-            <span class="metric-sub">Faster sprint delivery</span>
+            <span class="metric-sub">${this.escapeHtml(t('planner_metric_velocity_sub', 'Faster sprint delivery'))}</span>
           </div>
           <div class="metric-box">
-            <span class="metric-kicker">Est. Annual Value</span>
+            <span class="metric-kicker">${this.escapeHtml(t('planner_metric_savings_kicker', 'Est. Annual Value'))}</span>
             <div class="metric-val text-gradient" id="metric-savings">$42,000</div>
-            <span class="metric-sub">Saved in infra &amp; manual ops</span>
+            <span class="metric-sub">${this.escapeHtml(t('planner_metric_savings_sub', 'Saved in infra & manual ops'))}</span>
           </div>
           <div class="metric-box">
-            <span class="metric-kicker">Target Schedule</span>
+            <span class="metric-kicker">${this.escapeHtml(t('planner_metric_timeline_kicker', 'Target Schedule'))}</span>
             <div class="metric-val text-gradient" id="metric-timeline">5 Weeks</div>
-            <span class="metric-sub">From kickoff to production</span>
+            <span class="metric-sub">${this.escapeHtml(t('planner_metric_timeline_sub', 'From kickoff to production'))}</span>
           </div>
           <div class="metric-box">
-            <span class="metric-kicker">Architecture Target</span>
+            <span class="metric-kicker">${this.escapeHtml(t('planner_metric_sla_kicker', 'Architecture Target'))}</span>
             <div class="metric-val text-gradient" id="metric-sla">99.99%</div>
-            <span class="metric-sub">Zero single points of failure</span>
+            <span class="metric-sub">${this.escapeHtml(t('planner_metric_sla_sub', 'Zero single points of failure'))}</span>
           </div>
         </div>
 
         <!-- Architecture Topology Blueprint -->
         <div class="blueprint-section">
           <div class="blueprint-header">
-            <h2 class="blueprint-title" id="blueprint-heading">System Architecture Topology (Interactive Blueprint)</h2>
+            <h2 class="blueprint-title" id="blueprint-heading">${this.escapeHtml(t('planner_blueprint_title', 'System Architecture Topology (Interactive Blueprint)'))}</h2>
             <div class="blueprint-copy-wrap">
               <button type="button" class="action-btn copy-btn" id="btn-copy-blueprint" command="--copy-blueprint" commandfor="blueprint-code">
                 <svg class="copy-btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">${ICON_COPY_SVG}</svg>
-                <span>Copy Architectural Spec</span>
+                <span>${this.escapeHtml(t('planner_copy_btn', 'Copy Architectural Spec'))}</span>
               </button>
               <span class="planner-copy-status" id="planner-copy-status" role="status" aria-live="polite"></span>
             </div>
           </div>
           <span class="sr-only" id="blueprint-sr-summary"></span>
-          <div class="blueprint-display" id="blueprint-code" role="img" aria-labelledby="blueprint-heading blueprint-sr-summary">
+          <div class="blueprint-display" id="blueprint-code" role="img" tabindex="0" aria-labelledby="blueprint-heading blueprint-sr-summary">
             <pre aria-hidden="true"><code class="ascii-diagram" id="blueprint-ascii"></code></pre>
           </div>
         </div>
 
         <!-- CTA footer -->
         <div class="planner-footer">
-          <a href="mailto:${this.escapeHtml(PROFILE.emails.primary)}?subject=Creative%20Prototype%20Architecture%20Inquiry%20-%20Fabian%20Velez" class="primary-btn pulse-glow">
-            <span>Prototype This Architecture with Fabian</span>
+          <a href="mailto:${this.escapeHtml(PROFILE.emails.primary)}?subject=${mailSubject}" class="primary-btn pulse-glow">
+            <span>${this.escapeHtml(t('planner_cta_btn', 'Prototype This Architecture with Fabián'))}</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <span class="guarantee-note">8+ years · 80+ founders mentored · Trujillo Alto, PR &amp; Remote</span>
+          <span class="guarantee-note">${this.escapeHtml(t('planner_guarantee_note', '8+ years · 80+ founders mentored · Trujillo Alto, PR & Remote'))}</span>
         </div>
 
         <div class="sr-only" id="planner-live-status" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -370,22 +569,34 @@ export class ArchitecturePlanner {
   }
 
   bindEvents() {
-    // Stage radio buttons with WAI-ARIA roving tabindex & arrow key navigation
+    if (!this.container) return;
+
+    // Stage radio buttons with WAI-ARIA roving tabindex, RTL mirroring, and arrow key navigation
+    const stageGroup = this.container.querySelector('.stage-toggles');
     const stageButtons = Array.from(this.container.querySelectorAll('.stage-btn'));
     stageButtons.forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
+      this._addListener(btn, 'click', () => {
         this.setStage(btn.dataset.stage);
       });
 
-      btn.addEventListener('keydown', (e) => {
+      this._addListener(btn, 'keydown', (e) => {
         if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
           return;
         }
         e.preventDefault();
+        const isRtl =
+          typeof getComputedStyle === 'function' &&
+          stageGroup &&
+          getComputedStyle(stageGroup)?.direction === 'rtl';
+
         let nextIdx = idx;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        if (e.key === 'ArrowRight') {
+          nextIdx = (idx + (isRtl ? -1 : 1) + stageButtons.length) % stageButtons.length;
+        } else if (e.key === 'ArrowLeft') {
+          nextIdx = (idx + (isRtl ? 1 : -1) + stageButtons.length) % stageButtons.length;
+        } else if (e.key === 'ArrowDown') {
           nextIdx = (idx + 1) % stageButtons.length;
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        } else if (e.key === 'ArrowUp') {
           nextIdx = (idx - 1 + stageButtons.length) % stageButtons.length;
         } else if (e.key === 'Home') {
           nextIdx = 0;
@@ -401,32 +612,33 @@ export class ArchitecturePlanner {
 
     // Preset pills
     this.container.querySelectorAll('.preset-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      this._addListener(btn, 'click', () => {
         this.setPreset(btn.dataset.preset);
       });
     });
 
     // Pillar chips
     this.container.querySelectorAll('.pillar-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
+      this._addListener(chip, 'click', () => {
         this.togglePillar(chip.dataset.pillar);
       });
     });
 
     // Copy blueprint via Invoker Commands (with single-path click fallback)
     if (typeof window !== 'undefined' && 'CommandEvent' in window) {
-      this.container.addEventListener(
+      this._addListener(
+        this.container,
         'command',
         (event) => {
           if (event.command === '--copy-blueprint' && event.source) {
             this.copyBlueprint(event.source);
           }
         },
-        true
+        { capture: true }
       );
     } else {
       const copyBtn = this.container.querySelector('#btn-copy-blueprint');
-      copyBtn?.addEventListener('click', (event) => {
+      this._addListener(copyBtn, 'click', (event) => {
         if (event.defaultPrevented) return;
         this.copyBlueprint(copyBtn);
       });
@@ -434,22 +646,26 @@ export class ArchitecturePlanner {
   }
 
   async copyBlueprint(button) {
-    if (!button) return;
+    if (!button || this._destroyed) return;
     const text = this.generateBlueprintMarkdown();
     const ok = await copyTextToClipboard(text);
+    if (this._destroyed) return;
     if (ok) {
-      audio.confirm();
+      this._safeAudio('confirm');
     }
     this.reportCopyFeedback(button, ok);
   }
 
   reportCopyFeedback(button, ok) {
-    const statusEl = this.container.querySelector('#planner-copy-status');
+    const statusEl = this.container?.querySelector?.('#planner-copy-status');
     const iconEl = button.querySelector('.copy-btn-icon');
 
-    if (this._copyTimer) {
-      clearTimeout(this._copyTimer);
-      this._copyTimer = null;
+    this._clearCopyTimer();
+    if (this._copyFrame !== null) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this._copyFrame);
+      }
+      this._copyFrame = null;
     }
 
     button.removeAttribute('data-copied');
@@ -472,26 +688,31 @@ export class ArchitecturePlanner {
       if (iconEl) iconEl.innerHTML = ICON_ERROR_SVG;
     }
 
-    let message = ok ? 'Copied' : 'Copy failed';
+    let message = ok
+      ? t('planner_copied', 'Copied')
+      : t('planner_copy_failed', 'Copy failed');
     if (message === this._lastCopyMessage) {
       message += '\u00A0';
     }
     this._lastCopyMessage = message;
 
-    if (statusEl) {
+    if (statusEl && !isLiveRegionBlocked(statusEl)) {
       statusEl.dataset.visible = 'true';
       statusEl.dataset.tone = ok ? 'success' : 'error';
       const write = () => {
+        this._copyFrame = null;
+        if (this._destroyed || isLiveRegionBlocked(statusEl)) return;
         statusEl.textContent = message;
       };
       if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(write);
+        this._copyFrame = requestAnimationFrame(write);
       } else {
         write();
       }
     }
 
     this._copyTimer = setTimeout(() => {
+      if (this._destroyed) return;
       button.removeAttribute('data-copied');
       button.removeAttribute('data-failed');
       button.classList.remove('copied');
@@ -508,78 +729,101 @@ export class ArchitecturePlanner {
   buildBlueprintDiagram() {
     const metrics = this.calculateMetrics();
     const activeDisciplines = this.getSelectedDisciplines();
-    const previewNames = activeDisciplines.slice(0, 3).map((d) => d.title);
+    const previewNames = activeDisciplines.slice(0, 3).map((d) => this.getDisciplineTitle(d));
     const extraCount = activeDisciplines.length - previewNames.length;
-    const pillarLine =
-      previewNames.join(', ') + (extraCount > 0 ? ` (+${extraCount} more)` : '');
+    const moreLabel =
+      extraCount > 0
+        ? ` ${formatMessage('planner_more_pillars', { count: extraCount }, `(+${extraCount} more)`)}`
+        : '';
+    const pillarLine = previewNames.join(', ') + moreLabel;
 
     return [
-      `[ Client Traffic & Touch Interfaces · ${metrics.stageLabel} ]`,
+      formatMessage(
+        'planner_diagram_client',
+        { stage: metrics.stageLabel },
+        `[ Client Traffic & Touch Interfaces · ${metrics.stageLabel} ]`
+      ),
       '           │',
-      '           ▼ (Edge Caching, Security & Sub-50ms Routing)',
-      '[ Cloudflare / Global Anycast CDN ]',
+      `           ${t('planner_diagram_edge_note', '▼ (Edge Caching, Security & Sub-50ms Routing)')}`,
+      t('planner_diagram_cdn', '[ Cloudflare / Global Anycast CDN ]'),
       '           │',
       ' ┌─────────┴─────────┐',
       ' ▼                   ▼',
-      '[ Edge SSR App ]    [ High-Concurrency API ]',
+      t('planner_diagram_apps', '[ Edge SSR App ]    [ High-Concurrency API ]'),
       ' │                   │',
       ' └─────────┬─────────┘',
       '           ▼',
-      '[ Resilient Infrastructure & AI Orchestration ]',
-      ` ├── Containerized Microservices (${pillarLine})`,
-      ' ├── Real-Time Webhook Fabric & Event Brokers',
-      ' └── Vector Index & LLM Safety Guards',
+      t('planner_diagram_infra', '[ Resilient Infrastructure & AI Orchestration ]'),
+      ` ${formatMessage('planner_diagram_services', { pillars: pillarLine }, `├── Containerized Microservices (${pillarLine})`)}`,
+      ` ${t('planner_diagram_webhooks', '├── Real-Time Webhook Fabric & Event Brokers')}`,
+      ` ${t('planner_diagram_vector', '└── Vector Index & LLM Safety Guards')}`,
       '           │',
       '           ▼',
-      '[ Scalable Storage Layer ]',
-      ` └── PostgreSQL + Multi-region Replicas (${metrics.slaTarget} SLA)`,
+      t('planner_diagram_storage', '[ Scalable Storage Layer ]'),
+      ` ${formatMessage('planner_diagram_db', { sla: metrics.slaTarget }, `└── PostgreSQL + Multi-region Replicas (${metrics.slaTarget} SLA)`)}`,
     ].join('\n');
   }
 
   generateBlueprintMarkdown() {
     const metrics = this.calculateMetrics();
-    const activeNames = this.getSelectedDisciplines().map((d) => d.title);
+    const activeNames = this.getSelectedDisciplines().map((d) => this.getDisciplineTitle(d));
+    const website = PROFILE.links?.website || 'https://novu.works';
 
-    return `# NOVU WORKS — ARCHITECTURAL SPECIFICATION & BLUEPRINT
-Prepared by: Fabian Velez (Technical Consultant & Senior Software Engineer)
-Scope: ${metrics.stageLabel} (${this.selectedStage.toUpperCase()}) Engineering Roadmap
-Selected Pillars (${metrics.activeCount}): ${activeNames.join(', ')}
-
-============================================================
-PROJECTED VALUE & IMPACT:
-• Delivery Velocity:   ${metrics.velocityBoost}
-• Est. Annual Savings: $${metrics.annualSavings}
-• Delivery Timeline:   ${metrics.deliveryWeeks} Weeks
-• Target SLA:          ${metrics.slaTarget}
-
-SYSTEM TOPOLOGY:
-[ Global Users / Tesla HUD / Devices ]
-               │
-               ▼  (Edge Caching & SSL)
-   [ Cloudflare / Edge CDN ]
-               │
-   ┌───────────┴───────────┐
-   ▼                       ▼
-[ Next.js SSR Web ]    [ Event Ingress API ]
-   │                       │
-   └───────────┬───────────┘
-               ▼
-[ Microservices & AI Agent Fabric ]
-   ├── High-throughput Cloud Compute (GCP / Firebase)
-   ├── Vector Knowledge Base (RAG)
-   └── Automated Multi-system Webhooks (CRM/Data)
-               │
-               ▼
-[ Resilient Persistence & Cache ]
-   ├── PostgreSQL / ACID Data Store
-   └── Redis Low-Latency Distributed Cache
-============================================================
-Contact: ${PROFILE.emails.primary} | ${PROFILE.links?.website || 'https://novu.works'}
-Novu Works · Puerto Rico · Remote Worldwide
-`;
+    return [
+      t('planner_md_header', '# NOVU WORKS — ARCHITECTURAL SPECIFICATION & BLUEPRINT'),
+      t(
+        'planner_md_prepared',
+        'Prepared by: Fabián Vélez Vicente (Technical Consultant & Senior Software Engineer)'
+      ),
+      formatMessage(
+        'planner_md_scope',
+        { stage: metrics.stageLabel, stageId: this.selectedStage.toUpperCase() },
+        `Scope: ${metrics.stageLabel} (${this.selectedStage.toUpperCase()}) Engineering Roadmap`
+      ),
+      formatMessage(
+        'planner_md_pillars',
+        { count: metrics.activeCount, pillars: activeNames.join(', ') },
+        `Selected Pillars (${metrics.activeCount}): ${activeNames.join(', ')}`
+      ),
+      '',
+      '============================================================',
+      t('planner_md_value_heading', 'PROJECTED VALUE & IMPACT:'),
+      formatMessage(
+        'planner_md_velocity',
+        { velocity: metrics.velocityBoost },
+        `• Delivery Velocity:   ${metrics.velocityBoost}`
+      ),
+      formatMessage(
+        'planner_md_savings',
+        { savings: metrics.annualSavings },
+        `• Est. Annual Savings: $${metrics.annualSavings}`
+      ),
+      formatMessage(
+        'planner_md_timeline',
+        { weeks: metrics.deliveryWeeks },
+        `• Delivery Timeline:   ${metrics.deliveryWeeks} Weeks`
+      ),
+      formatMessage(
+        'planner_md_sla',
+        { sla: metrics.slaTarget },
+        `• Target SLA:          ${metrics.slaTarget}`
+      ),
+      '',
+      t('planner_md_topology', 'SYSTEM TOPOLOGY:'),
+      this.buildBlueprintDiagram(),
+      '============================================================',
+      formatMessage(
+        'planner_md_contact',
+        { email: PROFILE.emails.primary, website },
+        `Contact: ${PROFILE.emails.primary} | ${website}`
+      ),
+      t('planner_md_footer', 'Novu Works · Trujillo Alto, PR · Remote Worldwide'),
+      '',
+    ].join('\n');
   }
 
   update() {
+    if (!this.container || this._destroyed) return;
     const metrics = this.calculateMetrics();
     const matchingPresetId = this.getMatchingPresetId();
     const activeDisciplines = this.getSelectedDisciplines();
@@ -608,7 +852,11 @@ Novu Works · Puerto Rico · Remote Worldwide
 
     const countEl = this.container.querySelector('#planner-pillar-count');
     if (countEl) {
-      countEl.textContent = `(${metrics.activeCount} of ${DISCIPLINES.length} selected)`;
+      countEl.textContent = formatMessage(
+        'planner_pillar_count',
+        { count: metrics.activeCount, total: DISCIPLINES.length },
+        `(${metrics.activeCount} of ${DISCIPLINES.length} selected)`
+      );
     }
 
     // Update Metric values
@@ -619,7 +867,13 @@ Novu Works · Puerto Rico · Remote Worldwide
 
     if (velEl) velEl.textContent = metrics.velocityBoost;
     if (savEl) savEl.textContent = `$${metrics.annualSavings}`;
-    if (timEl) timEl.textContent = `${metrics.deliveryWeeks} Weeks`;
+    if (timEl) {
+      timEl.textContent = formatMessage(
+        'planner_metric_timeline_weeks',
+        { weeks: metrics.deliveryWeeks },
+        `${metrics.deliveryWeeks} Weeks`
+      );
+    }
     if (slaEl) slaEl.textContent = metrics.slaTarget;
 
     // Update Blueprint ASCII visual & screen-reader summary
@@ -630,12 +884,34 @@ Novu Works · Puerto Rico · Remote Worldwide
 
     const srSummaryEl = this.container.querySelector('#blueprint-sr-summary');
     if (srSummaryEl) {
-      const pillarList = activeDisciplines.map((d) => d.title).join(', ');
-      srSummaryEl.textContent =
-        `Four-tier system architecture for ${metrics.stageLabel} covering ${pillarList}: ` +
-        'Client touch interfaces route through Cloudflare global CDN to Edge SSR and high-concurrency APIs, ' +
-        'then into containerized microservices, webhook event brokers, and vector/LLM safety guards, ' +
-        `backed by multi-region PostgreSQL targeting ${metrics.slaTarget} SLA.`;
+      const pillarList = activeDisciplines.map((d) => this.getDisciplineTitle(d)).join(', ');
+      srSummaryEl.textContent = formatMessage(
+        'planner_blueprint_sr',
+        {
+          stage: metrics.stageLabel,
+          pillars: pillarList,
+          sla: metrics.slaTarget,
+        },
+        `Four-tier system architecture for ${metrics.stageLabel} covering ${pillarList}: Client touch interfaces route through Cloudflare global CDN to Edge SSR and high-concurrency APIs, then into containerized microservices, webhook event brokers, and vector/LLM safety guards, backed by multi-region PostgreSQL targeting ${metrics.slaTarget} SLA.`
+      );
+    }
+  }
+
+  destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
+    this._clearCopyTimer();
+    this._cancelPendingFrames();
+    this._cleanupRenderListeners();
+    if (this._lifecycleController) {
+      this._lifecycleController.abort();
+      this._lifecycleController = null;
+    }
+    while (this._lifecycleRemovers.length > 0) {
+      this._lifecycleRemovers.pop()();
+    }
+    if (this.container) {
+      PLANNER_CLEANUPS.delete(this.container);
     }
   }
 }

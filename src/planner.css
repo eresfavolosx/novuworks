@@ -1,0 +1,221 @@
+/* ─────────────────────────────────────────────────────────────
+   Novu Works — Interactive Prototype & Architecture Scoper Styles
+   Keyboard-scrollable blueprint focus, coarse-pointer targets,
+   hover/reduced-motion gating, 3-selector light mode, and forced-colors.
+   ───────────────────────────────────────────────────────────── */
+
+.blueprint-display:focus-visible {
+  outline: 2px solid var(--gold-light, #f0c954);
+  outline-offset: -2px;
+}
+
+.preset-pill,
+.stage-btn,
+.pillar-chip,
+.action-btn.copy-btn {
+  min-inline-size: 24px;
+  min-block-size: 32px;
+}
+
+.preset-pill,
+.stage-btn,
+.pillar-chip,
+.action-btn.copy-btn,
+.planner-copy-status,
+.planner-footer .primary-btn {
+  transition: none;
+}
+
+/* ── Accessible Touch Targets (WCAG 2.5.8) ────────────────── */
+@media (pointer: coarse) {
+  .preset-pill,
+  .stage-btn,
+  .pillar-chip,
+  .action-btn.copy-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+
+/* ── Hover & Reduced-Motion Gating ────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .preset-pill,
+  .stage-btn,
+  .pillar-chip,
+  .action-btn.copy-btn {
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease-out;
+  }
+
+  .planner-copy-status {
+    transition: opacity 0.18s ease;
+  }
+
+  .planner-footer .primary-btn {
+    transition: transform 0.12s ease-out, box-shadow 0.18s ease;
+  }
+
+  .preset-pill:active,
+  .stage-btn:active,
+  .pillar-chip:active,
+  .action-btn.copy-btn:active,
+  .planner-footer .primary-btn:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (hover: hover) {
+  .preset-pill:hover,
+  .stage-btn:hover,
+  .pillar-chip:hover,
+  .action-btn.copy-btn:hover {
+    border-color: var(--gold-primary, #d4af37);
+  }
+
+  .blueprint-section .action-btn.copy-btn:hover {
+    background: rgba(212, 175, 55, 0.2);
+    border-color: var(--gold-light, #f0c954);
+    color: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preset-pill,
+  .stage-btn,
+  .pillar-chip,
+  .action-btn.copy-btn,
+  .planner-copy-status,
+  .planner-footer .primary-btn {
+    transition: none;
+  }
+}
+
+/* ── Light-Mode Contrast Parity (All 3 Theme Selectors) ───── */
+:root[data-theme="light"] .planner-card,
+html.light-theme .planner-card,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .planner-card {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .metric-kicker,
+html.light-theme .metric-kicker,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .metric-kicker {
+  color: #5c3d00;
+}
+
+:root[data-theme="light"] .blueprint-section,
+html.light-theme .blueprint-section,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .blueprint-section {
+  background: #0b0f19;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="light"] .blueprint-display,
+html.light-theme .blueprint-display,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .blueprint-display {
+  background: #080c14;
+}
+
+:root[data-theme="light"] .blueprint-section .action-btn.copy-btn,
+html.light-theme .blueprint-section .action-btn.copy-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .blueprint-section .action-btn.copy-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+}
+
+:root[data-theme="light"] .blueprint-section .action-btn.copy-btn.copied,
+html.light-theme .blueprint-section .action-btn.copy-btn.copied,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .blueprint-section .action-btn.copy-btn.copied,
+:root[data-theme="light"] .blueprint-section .action-btn.copy-btn[data-copied],
+html.light-theme .blueprint-section .action-btn.copy-btn[data-copied],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .blueprint-section .action-btn.copy-btn[data-copied] {
+  background: rgba(74, 222, 128, 0.18);
+  border-color: #86efac;
+  color: #86efac;
+}
+
+:root[data-theme="light"] .blueprint-section .action-btn.copy-btn[data-failed],
+html.light-theme .blueprint-section .action-btn.copy-btn[data-failed],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .blueprint-section .action-btn.copy-btn[data-failed] {
+  background: rgba(248, 113, 113, 0.2);
+  border-color: #fca5a5;
+  color: #fecaca;
+}
+
+:root[data-theme="light"] .preset-pill:focus-visible,
+html.light-theme .preset-pill:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .preset-pill:focus-visible,
+:root[data-theme="light"] .stage-btn:focus-visible,
+html.light-theme .stage-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .stage-btn:focus-visible,
+:root[data-theme="light"] .pillar-chip:focus-visible,
+html.light-theme .pillar-chip:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .pillar-chip:focus-visible,
+:root[data-theme="light"] .planner-footer .primary-btn:focus-visible,
+html.light-theme .planner-footer .primary-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .planner-footer .primary-btn:focus-visible {
+  outline: 2px solid #78350f;
+  outline-offset: 2px;
+}
+
+/* ── Forced Colors / Windows High Contrast Mode ───────────── */
+@media (forced-colors: active) {
+  .planner-card,
+  .planner-presets,
+  .metric-box,
+  .blueprint-section,
+  .blueprint-display,
+  .planner-copy-status {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .planner-copy-status {
+    opacity: 0;
+  }
+
+  .planner-copy-status[data-visible="true"] {
+    opacity: 1;
+  }
+
+  .preset-pill,
+  .stage-btn,
+  .pillar-chip,
+  .action-btn.copy-btn {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+  }
+
+  .preset-pill[aria-pressed="true"],
+  .stage-btn[aria-checked="true"],
+  .pillar-chip[aria-pressed="true"] {
+    border: 2px solid Highlight;
+    outline: 1px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .chip-dot {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+
+  .planner-footer .primary-btn {
+    border: 2px solid LinkText;
+    background: Canvas;
+    color: LinkText;
+  }
+
+  .preset-pill:focus-visible,
+  .stage-btn:focus-visible,
+  .pillar-chip:focus-visible,
+  .action-btn.copy-btn:focus-visible,
+  .blueprint-display:focus-visible,
+  .planner-footer .primary-btn:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
