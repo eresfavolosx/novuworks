@@ -5,6 +5,9 @@ on:
     branches: [master, main]
   pull_request:
     branches: [master, main]
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: node --check src/*.js
       - run: npm test
       - run: npm run build
