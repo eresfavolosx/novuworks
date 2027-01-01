@@ -1,0 +1,579 @@
+/* ─────────────────────────────────────────────────────────────
+   Novu Works — Tesla Executive Cockpit HUD Styles
+   Dialog scroll containment, WCAG AAA CTA/muted-text contrast,
+   tablist scrolling padding, coarse-pointer 44px targets,
+   hover/reduced-motion gating, 3-selector light-mode parity,
+   and forced-colors system fallbacks.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Dialog Scroll Containment ────────────────────────────── */
+.tesla-cockpit-hud:modal {
+  overscroll-behavior: contain;
+}
+
+.tesla-cockpit-hud::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* ── Dark-Mode CTA & Muted Telemetry Contrast ─────────────── */
+.tesla-cockpit-hud .tesla-pedal-btn.primary-red {
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 16px rgba(153, 27, 27, 0.4);
+}
+
+.tesla-cockpit-hud .tesla-pedal-btn.green-wa {
+  background: linear-gradient(135deg, #066a4b 0%, #054d38 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 16px rgba(5, 77, 56, 0.4);
+}
+
+.tesla-cockpit-hud .tesla-os-tag,
+.tesla-cockpit-hud .tesla-clock-zone,
+.tesla-cockpit-hud .t-weather-loc,
+.tesla-cockpit-hud .t-gps-coords,
+.tesla-cockpit-hud .t-batt-range,
+.tesla-cockpit-hud .panel-badge-pill,
+.tesla-cockpit-hud .gauge-sub,
+.tesla-cockpit-hud .cl-sub,
+.tesla-cockpit-hud .bio-title,
+.tesla-cockpit-hud .hr-lbl,
+.tesla-cockpit-hud .sys-status,
+.tesla-cockpit-hud .tn-time,
+.tesla-cockpit-hud .tn-summary {
+  color: #cbd5e1;
+}
+
+/* ── Tablist Scroll & Selected State ──────────────────────── */
+.tesla-cockpit-hud .tesla-news-filters {
+  scroll-padding-inline: 16px;
+}
+
+.tesla-cockpit-hud .tesla-filter-chip[aria-selected="true"] {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+.tesla-cockpit-hud .tesla-filter-chip[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 2px;
+  border-block-end: 2px solid currentColor;
+}
+
+/* ── Minimum Interactive Target Sizes (WCAG 2.5.8) ────────── */
+.tesla-cockpit-hud .tesla-close-btn,
+.tesla-cockpit-hud .tesla-pedal-btn,
+.tesla-cockpit-hud .tesla-refresh-news-btn,
+.tesla-cockpit-hud .tesla-filter-chip {
+  min-inline-size: 24px;
+  min-block-size: 32px;
+}
+
+@media (pointer: coarse) {
+  .tesla-cockpit-hud .tesla-close-btn,
+  .tesla-cockpit-hud .tesla-pedal-btn,
+  .tesla-cockpit-hud .tesla-refresh-news-btn,
+  .tesla-cockpit-hud .tesla-filter-chip {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .tesla-cockpit-hud .tn-title-link {
+    min-block-size: 44px;
+    align-items: center;
+  }
+}
+
+/* ── Hover, Press & Reduced-Motion Gating ─────────────────── */
+@media (hover: none) {
+  .tesla-cockpit-hud .tesla-close-btn:hover,
+  .tesla-cockpit-hud .tesla-pedal-btn:hover,
+  .tesla-cockpit-hud .tesla-news-card:hover {
+    transform: none;
+  }
+}
+
+@media (hover: hover) {
+  .tesla-cockpit-hud .tesla-close-btn:hover {
+    background: rgba(239, 68, 68, 0.24);
+    border-color: rgba(248, 113, 113, 0.72);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+  }
+
+  .tesla-cockpit-hud .tesla-pedal-btn.primary-red:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(153, 27, 27, 0.55);
+  }
+
+  .tesla-cockpit-hud .tesla-pedal-btn.green-wa:hover {
+    background: linear-gradient(135deg, #077d58 0%, #065c43 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(5, 77, 56, 0.55);
+  }
+
+  .tesla-cockpit-hud .tesla-news-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(56, 189, 248, 0.38);
+    transform: translateX(2px);
+  }
+
+  .tesla-cockpit-hud .tn-title-link:hover {
+    color: #7dd3fc;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tesla-cockpit-hud .tesla-close-btn,
+  .tesla-cockpit-hud .tesla-pedal-btn,
+  .tesla-cockpit-hud .tesla-refresh-news-btn,
+  .tesla-cockpit-hud .tesla-filter-chip {
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.18s ease, transform 0.12s ease-out;
+  }
+
+  .tesla-cockpit-hud .tesla-close-btn:active,
+  .tesla-cockpit-hud .tesla-pedal-btn:active,
+  .tesla-cockpit-hud .tesla-refresh-news-btn:active,
+  .tesla-cockpit-hud .tesla-filter-chip:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tesla-cockpit-hud .fsd-pulse-dot,
+  .tesla-cockpit-hud .radial-gauge-circle,
+  .tesla-cockpit-hud .spin-icon.spinning {
+    animation: none;
+  }
+
+  .tesla-cockpit-hud,
+  .tesla-cockpit-hud .horizon-ring,
+  .tesla-cockpit-hud .horizon-line,
+  .tesla-cockpit-hud .tesla-close-btn,
+  .tesla-cockpit-hud .tesla-pedal-btn,
+  .tesla-cockpit-hud .tesla-refresh-news-btn,
+  .tesla-cockpit-hud .tesla-filter-chip,
+  .tesla-cockpit-hud .tesla-news-card,
+  .tesla-cockpit-hud .tn-title-link {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ── Light-Mode Contrast Parity (All 3 Theme Selectors) ───── */
+:root[data-theme="light"] .tesla-cockpit-hud,
+html.light-theme .tesla-cockpit-hud,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+  color-scheme: light;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud::backdrop,
+html.light-theme .tesla-cockpit-hud::backdrop,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud::backdrop {
+  background: rgba(15, 23, 42, 0.42);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud::-webkit-scrollbar-track,
+html.light-theme .tesla-cockpit-hud::-webkit-scrollbar-track,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud::-webkit-scrollbar-thumb,
+html.light-theme .tesla-cockpit-hud::-webkit-scrollbar-thumb,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.28);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-top-bar,
+html.light-theme .tesla-cockpit-hud .tesla-top-bar,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-top-bar {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-t-logo,
+html.light-theme .tesla-cockpit-hud .tesla-t-logo,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-t-logo {
+  background: rgba(153, 27, 27, 0.08);
+  color: #991b1b;
+  border-color: rgba(153, 27, 27, 0.35);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-telemetry-center,
+html.light-theme .tesla-cockpit-hud .tesla-telemetry-center,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-telemetry-center {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-stat-divider,
+html.light-theme .tesla-cockpit-hud .tesla-stat-divider,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-stat-divider {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-clock-time,
+html.light-theme .tesla-cockpit-hud .tesla-clock-time,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-clock-time,
+:root[data-theme="light"] .tesla-cockpit-hud .t-weather-temp,
+html.light-theme .tesla-cockpit-hud .t-weather-temp,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .t-weather-temp,
+:root[data-theme="light"] .tesla-cockpit-hud .t-gps-dist,
+html.light-theme .tesla-cockpit-hud .t-gps-dist,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .t-gps-dist,
+:root[data-theme="light"] .tesla-cockpit-hud .t-batt-level,
+html.light-theme .tesla-cockpit-hud .t-batt-level,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .t-batt-level,
+:root[data-theme="light"] .tesla-cockpit-hud .panel-title,
+html.light-theme .tesla-cockpit-hud .panel-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .panel-title,
+:root[data-theme="light"] .tesla-cockpit-hud .gauge-label,
+html.light-theme .tesla-cockpit-hud .gauge-label,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .gauge-label,
+:root[data-theme="light"] .tesla-cockpit-hud .cl-lbl,
+html.light-theme .tesla-cockpit-hud .cl-lbl,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .cl-lbl,
+:root[data-theme="light"] .tesla-cockpit-hud .bio-name,
+html.light-theme .tesla-cockpit-hud .bio-name,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .bio-name,
+:root[data-theme="light"] .tesla-cockpit-hud .sys-name,
+html.light-theme .tesla-cockpit-hud .sys-name,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .sys-name,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-title-link,
+html.light-theme .tesla-cockpit-hud .tn-title-link,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-title-link {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-os-tag,
+html.light-theme .tesla-cockpit-hud .tesla-os-tag,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-os-tag,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-clock-zone,
+html.light-theme .tesla-cockpit-hud .tesla-clock-zone,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-clock-zone,
+:root[data-theme="light"] .tesla-cockpit-hud .t-weather-loc,
+html.light-theme .tesla-cockpit-hud .t-weather-loc,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .t-weather-loc,
+:root[data-theme="light"] .tesla-cockpit-hud .t-gps-coords,
+html.light-theme .tesla-cockpit-hud .t-gps-coords,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .t-gps-coords,
+:root[data-theme="light"] .tesla-cockpit-hud .t-batt-range,
+html.light-theme .tesla-cockpit-hud .t-batt-range,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .t-batt-range,
+:root[data-theme="light"] .tesla-cockpit-hud .gauge-sub,
+html.light-theme .tesla-cockpit-hud .gauge-sub,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .gauge-sub,
+:root[data-theme="light"] .tesla-cockpit-hud .cl-sub,
+html.light-theme .tesla-cockpit-hud .cl-sub,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .cl-sub,
+:root[data-theme="light"] .tesla-cockpit-hud .bio-title,
+html.light-theme .tesla-cockpit-hud .bio-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .bio-title,
+:root[data-theme="light"] .tesla-cockpit-hud .bio-summary-p,
+html.light-theme .tesla-cockpit-hud .bio-summary-p,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .bio-summary-p,
+:root[data-theme="light"] .tesla-cockpit-hud .hr-lbl,
+html.light-theme .tesla-cockpit-hud .hr-lbl,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .hr-lbl,
+:root[data-theme="light"] .tesla-cockpit-hud .sys-status,
+html.light-theme .tesla-cockpit-hud .sys-status,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .sys-status,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-time,
+html.light-theme .tesla-cockpit-hud .tn-time,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-time,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-summary,
+html.light-theme .tesla-cockpit-hud .tn-summary,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-summary,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-category,
+html.light-theme .tesla-cockpit-hud .tn-category,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-category,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-pulse-tag.is-curated,
+html.light-theme .tesla-cockpit-hud .tn-pulse-tag.is-curated,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-pulse-tag.is-curated {
+  color: #334155;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-fsd-badge,
+html.light-theme .tesla-cockpit-hud .tesla-fsd-badge,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-fsd-badge,
+:root[data-theme="light"] .tesla-cockpit-hud .bio-auth,
+html.light-theme .tesla-cockpit-hud .bio-auth,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .bio-auth,
+:root[data-theme="light"] .tesla-cockpit-hud .hr-val,
+html.light-theme .tesla-cockpit-hud .hr-val,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .hr-val,
+:root[data-theme="light"] .tesla-cockpit-hud .cyan-num,
+html.light-theme .tesla-cockpit-hud .cyan-num,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .cyan-num,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-source,
+html.light-theme .tesla-cockpit-hud .tn-source,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-source {
+  color: #0369a1;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .fsd-pulse-dot,
+html.light-theme .tesla-cockpit-hud .fsd-pulse-dot,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .fsd-pulse-dot {
+  background: #0369a1;
+  box-shadow: 0 0 6px rgba(3, 105, 161, 0.4);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .gold-num,
+html.light-theme .tesla-cockpit-hud .gold-num,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .gold-num,
+:root[data-theme="light"] .tesla-cockpit-hud .gauge-big-num,
+html.light-theme .tesla-cockpit-hud .gauge-big-num,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .gauge-big-num {
+  color: #5c3d00;
+  text-shadow: none;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .green-num,
+html.light-theme .tesla-cockpit-hud .green-num,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .green-num,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-pulse-tag:not(.is-curated),
+html.light-theme .tesla-cockpit-hud .tn-pulse-tag:not(.is-curated),
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-pulse-tag:not(.is-curated) {
+  color: #065f46;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .purple-num,
+html.light-theme .tesla-cockpit-hud .purple-num,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .purple-num {
+  color: #5b21b6;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-panel,
+html.light-theme .tesla-cockpit-hud .tesla-panel,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-panel {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .panel-header-strip,
+html.light-theme .tesla-cockpit-hud .panel-header-strip,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .panel-header-strip {
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .panel-num,
+html.light-theme .tesla-cockpit-hud .panel-num,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .panel-num {
+  color: #0c4a6e;
+  background: rgba(3, 105, 161, 0.1);
+  border-color: rgba(3, 105, 161, 0.3);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .panel-badge-pill,
+html.light-theme .tesla-cockpit-hud .panel-badge-pill,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .panel-badge-pill {
+  color: #334155;
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-gauge-card,
+html.light-theme .tesla-cockpit-hud .tesla-gauge-card,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-gauge-card,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-bio-card,
+html.light-theme .tesla-cockpit-hud .tesla-bio-card,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-bio-card,
+:root[data-theme="light"] .tesla-cockpit-hud .sys-item,
+html.light-theme .tesla-cockpit-hud .sys-item,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .sys-item,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-news-card,
+html.light-theme .tesla-cockpit-hud .tesla-news-card,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-news-card,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-news-status,
+html.light-theme .tesla-cockpit-hud .tesla-news-status,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-news-status {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .radial-gauge-circle,
+html.light-theme .tesla-cockpit-hud .radial-gauge-circle,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .radial-gauge-circle {
+  background: radial-gradient(circle, rgba(148, 104, 0, 0.1) 0%, #ffffff 72%);
+  border-color: rgba(148, 104, 0, 0.25);
+  border-top-color: #7c2d12;
+  border-right-color: #7c2d12;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .cluster-item,
+html.light-theme .tesla-cockpit-hud .cluster-item,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .cluster-item,
+:root[data-theme="light"] .tesla-cockpit-hud .hr-item,
+html.light-theme .tesla-cockpit-hud .hr-item,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .hr-item {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-close-btn,
+html.light-theme .tesla-cockpit-hud .tesla-close-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-close-btn {
+  background: rgba(153, 27, 27, 0.08);
+  border-color: rgba(153, 27, 27, 0.35);
+  color: #991b1b;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .close-kbd,
+html.light-theme .tesla-cockpit-hud .close-kbd,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .close-kbd {
+  background: #ffffff;
+  border-color: rgba(153, 27, 27, 0.3);
+  color: #7f1d1d;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-pedal-btn.outline-plat,
+html.light-theme .tesla-cockpit-hud .tesla-pedal-btn.outline-plat,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-pedal-btn.outline-plat,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-refresh-news-btn,
+html.light-theme .tesla-cockpit-hud .tesla-refresh-news-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-refresh-news-btn,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-filter-chip,
+html.light-theme .tesla-cockpit-hud .tesla-filter-chip,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-filter-chip {
+  background: #ffffff;
+  border-color: #94a3b8;
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-filter-chip[aria-selected="true"],
+html.light-theme .tesla-cockpit-hud .tesla-filter-chip[aria-selected="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-filter-chip[aria-selected="true"] {
+  background: rgba(3, 105, 161, 0.1);
+  border-color: #0369a1;
+  color: #0c4a6e;
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-close-btn:focus-visible,
+html.light-theme .tesla-cockpit-hud .tesla-close-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-close-btn:focus-visible,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-pedal-btn:focus-visible,
+html.light-theme .tesla-cockpit-hud .tesla-pedal-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-pedal-btn:focus-visible,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-refresh-news-btn:focus-visible,
+html.light-theme .tesla-cockpit-hud .tesla-refresh-news-btn:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-refresh-news-btn:focus-visible,
+:root[data-theme="light"] .tesla-cockpit-hud .tesla-filter-chip:focus-visible,
+html.light-theme .tesla-cockpit-hud .tesla-filter-chip:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-filter-chip:focus-visible,
+:root[data-theme="light"] .tesla-cockpit-hud .tn-title-link:focus-visible,
+html.light-theme .tesla-cockpit-hud .tn-title-link:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-title-link:focus-visible {
+  outline-color: #0c4a6e;
+}
+
+@media (hover: hover) {
+  :root[data-theme="light"] .tesla-cockpit-hud .tesla-close-btn:hover,
+  html.light-theme .tesla-cockpit-hud .tesla-close-btn:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-close-btn:hover {
+    background: #991b1b;
+    border-color: #7f1d1d;
+    color: #ffffff;
+  }
+
+  :root[data-theme="light"] .tesla-cockpit-hud .tesla-news-card:hover,
+  html.light-theme .tesla-cockpit-hud .tesla-news-card:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tesla-news-card:hover {
+    background: #f1f5f9;
+    border-color: #0369a1;
+  }
+
+  :root[data-theme="light"] .tesla-cockpit-hud .tn-title-link:hover,
+  html.light-theme .tesla-cockpit-hud .tn-title-link:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .tesla-cockpit-hud .tn-title-link:hover {
+    color: #0369a1;
+  }
+}
+
+/* ── Forced Colors Mode Fallbacks ─────────────────────────── */
+@media (forced-colors: active) {
+  .tesla-cockpit-hud,
+  .tesla-cockpit-hud .tesla-top-bar,
+  .tesla-cockpit-hud .tesla-telemetry-center,
+  .tesla-cockpit-hud .tesla-panel,
+  .tesla-cockpit-hud .tesla-gauge-card,
+  .tesla-cockpit-hud .radial-gauge-circle,
+  .tesla-cockpit-hud .cluster-item,
+  .tesla-cockpit-hud .tesla-bio-card,
+  .tesla-cockpit-hud .hr-item,
+  .tesla-cockpit-hud .sys-item,
+  .tesla-cockpit-hud .tesla-news-card,
+  .tesla-cockpit-hud .tesla-news-status,
+  .tesla-cockpit-hud .panel-badge-pill,
+  .tesla-cockpit-hud .panel-num,
+  .tesla-cockpit-hud .close-kbd {
+    background: Canvas;
+    background-image: none;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .tesla-cockpit-hud .tesla-close-btn,
+  .tesla-cockpit-hud .tesla-pedal-btn,
+  .tesla-cockpit-hud .tesla-refresh-news-btn,
+  .tesla-cockpit-hud .tesla-filter-chip {
+    background: ButtonFace;
+    background-image: none;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+
+  .tesla-cockpit-hud .tesla-filter-chip[aria-selected="true"] {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid Highlight;
+    box-shadow: none;
+  }
+
+  .tesla-cockpit-hud .tesla-filter-chip[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+
+  .tesla-cockpit-hud .tn-title-link {
+    color: LinkText;
+  }
+
+  .tesla-cockpit-hud .tesla-close-btn:focus-visible,
+  .tesla-cockpit-hud .tesla-pedal-btn:focus-visible,
+  .tesla-cockpit-hud .tesla-refresh-news-btn:focus-visible,
+  .tesla-cockpit-hud .tesla-filter-chip:focus-visible,
+  .tesla-cockpit-hud .tn-title-link:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .tesla-cockpit-hud .fsd-pulse-dot,
+  .tesla-cockpit-hud .sys-dot.online,
+  .tesla-cockpit-hud .horizon-line,
+  .tesla-cockpit-hud .ref-wing-left,
+  .tesla-cockpit-hud .ref-center-dot,
+  .tesla-cockpit-hud .ref-wing-right {
+    forced-color-adjust: none;
+    background: Highlight;
+    border: 1px solid CanvasText;
+  }
+}

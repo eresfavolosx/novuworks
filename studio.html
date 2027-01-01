@@ -819,18 +819,18 @@
         <div id="tesla-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
         <!-- Top Cockpit Status & Telemetry Bar -->
         <header class="tesla-top-bar">
-          <h1 id="tesla-cockpit-title" class="sr-only">Tesla Executive Cockpit Dashboard</h1>
+          <h1 id="tesla-cockpit-title" class="sr-only" data-i18n="tesla_hud_title">Tesla Executive Cockpit Dashboard</h1>
           <div class="tesla-status-left">
             <span class="tesla-t-logo" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
                 <path d="M12 2C8.5 2 5.5 3.5 3.5 5.5L4.8 7C6.6 5.3 9.2 4.1 12 4.1C14.8 4.1 17.4 5.3 19.2 7L20.5 5.5C18.5 3.5 15.5 2 12 2M12 7.2C10.2 7.2 8.5 8 7.3 9.2L8.5 10.5C9.4 9.6 10.6 9 12 9C13.4 9 14.6 9.6 15.5 10.5L16.7 9.2C15.5 8 13.8 7.2 12 7.2M11 11V22H13V11H11Z"/>
               </svg>
             </span>
             <div class="tesla-model-info">
-              <span class="tesla-os-tag">TELEMETRY OS · 2026</span>
+              <span class="tesla-os-tag" data-i18n="tesla_os_tag">TELEMETRY OS · 2026</span>
               <span class="tesla-fsd-badge">
                 <span class="fsd-pulse-dot" aria-hidden="true"></span>
-                <span class="fsd-label">EXECUTIVE HUD · LIVE</span>
+                <span class="fsd-label" data-i18n="tesla_fsd_label">EXECUTIVE HUD · LIVE</span>
               </span>
             </div>
           </div>
@@ -839,7 +839,7 @@
             <!-- Digital Clock -->
             <div class="tesla-clock-box">
               <span class="tesla-clock-time" id="tesla-clock-display">12:00:00 PM</span>
-              <span class="tesla-clock-zone">AST · Trujillo Alto, PR</span>
+              <span class="tesla-clock-zone" data-i18n="tesla_clock_zone">AST · Trujillo Alto, PR</span>
             </div>
 
             <div class="tesla-stat-divider" aria-hidden="true"></div>
@@ -859,7 +859,7 @@
             <div class="tesla-gps-box">
               <span class="t-gps-icon" aria-hidden="true">📍</span>
               <div class="t-gps-text">
-                <span class="t-gps-dist" id="tesla-gps-dist">0 mi away (HQ)</span>
+                <span class="t-gps-dist" id="tesla-gps-dist" data-i18n="tesla_gps_hq">0 mi away (HQ)</span>
                 <span class="t-gps-coords">18°28′N 66°06′W</span>
               </div>
             </div>
@@ -870,17 +870,17 @@
             <div class="tesla-battery-box">
               <span class="t-batt-icon" aria-hidden="true">⚡</span>
               <div class="t-batt-text">
-                <span class="t-batt-level" id="tesla-batt-level">98% Charged</span>
-                <span class="t-batt-range">310 mi range</span>
+                <span class="t-batt-level" id="tesla-batt-level" data-i18n="tesla_batt_default">98% Charged</span>
+                <span class="t-batt-range" data-i18n="tesla_batt_range">310 mi range</span>
               </div>
             </div>
           </div>
 
           <div class="tesla-actions-right">
-            <button type="button" class="tesla-close-btn" id="btn-exit-tesla-cockpit" autofocus title="Exit Tesla Fullscreen HUD (ESC)" aria-label="Exit Cockpit (Tesla HUD)">
-              <span class="close-txt">EXIT COCKPIT</span>
+            <button type="button" class="tesla-close-btn" id="btn-exit-tesla-cockpit" autofocus title="Exit Tesla Fullscreen HUD (ESC)" data-i18n-title="tesla_exit_title" aria-label="Exit Cockpit (Tesla HUD)" data-i18n-aria-label="tesla_exit_aria">
+              <span class="close-txt" data-i18n="tesla_exit_btn">EXIT COCKPIT</span>
               <kbd class="close-kbd">ESC</kbd>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
         </header>
@@ -892,9 +892,9 @@
             <div class="panel-header-strip">
               <div class="panel-title-wrap">
                 <span class="panel-num">01</span>
-                <h2 id="tesla-panel-about-title" class="panel-title">EXECUTIVE TELEMETRY · FABIÁN VÉLEZ</h2>
+                <h2 id="tesla-panel-about-title" class="panel-title" data-i18n="tesla_panel_about_title">EXECUTIVE TELEMETRY · FABIÁN VÉLEZ</h2>
               </div>
-              <span class="panel-badge-pill">B.S. COMP ENG (IN PROGRESS) · 4.0 GPA</span>
+              <span class="panel-badge-pill" data-i18n="tesla_degree_badge">B.S. COMP ENG (IN PROGRESS) · 4.0 GPA</span>
             </div>
 
             <!-- Speedometer / Primary Prototypes Gauge -->
@@ -903,7 +903,7 @@
                 <div class="radial-gauge-circle">
                   <div class="gauge-inner-content">
                     <span class="gauge-big-num">110+</span>
-                    <span class="gauge-label">Interactive Systems &amp; Stories</span>
+                    <span class="gauge-label" data-i18n="tesla_gauge_label">Interactive Systems &amp; Stories</span>
                     <span class="gauge-sub">Viva · Link PR · Novu Works</span>
                   </div>
                 </div>
@@ -913,23 +913,23 @@
               <div class="cluster-grid">
                 <div class="cluster-item">
                   <span class="cl-val gold-num">20+</span>
-                  <span class="cl-lbl">Frontier Agent Workflows</span>
-                  <span class="cl-sub">Money Group (Tool-Calling)</span>
+                  <span class="cl-lbl" data-i18n="tesla_cluster_agents_lbl">Frontier Agent Workflows</span>
+                  <span class="cl-sub" data-i18n="tesla_cluster_agents_sub">Money Group (Tool-Calling)</span>
                 </div>
                 <div class="cluster-item">
                   <span class="cl-val cyan-num">GA4</span>
-                  <span class="cl-lbl">Reporting reconciliation</span>
-                  <span class="cl-sub">Red Ventures (edX)</span>
+                  <span class="cl-lbl" data-i18n="tesla_cluster_ga4_lbl">Reporting reconciliation</span>
+                  <span class="cl-sub" data-i18n="tesla_cluster_ga4_sub">Red Ventures (edX)</span>
                 </div>
                 <div class="cluster-item">
                   <span class="cl-val green-num">Picta</span>
-                  <span class="cl-lbl">WebRTC &amp; WebGL</span>
-                  <span class="cl-sub">Sensory &amp; Assistive Craft</span>
+                  <span class="cl-lbl" data-i18n="tesla_cluster_picta_lbl">WebRTC &amp; WebGL</span>
+                  <span class="cl-sub" data-i18n="tesla_cluster_picta_sub">Sensory &amp; Assistive Craft</span>
                 </div>
                 <div class="cluster-item">
                   <span class="cl-val purple-num">40M+</span>
-                  <span class="cl-lbl">Sessions covered</span>
-                  <span class="cl-sub">SQL and Python in Databricks</span>
+                  <span class="cl-lbl" data-i18n="tesla_cluster_sessions_lbl">Sessions covered</span>
+                  <span class="cl-sub" data-i18n="tesla_cluster_sessions_sub">SQL and Python in Databricks</span>
                 </div>
               </div>
             </div>
@@ -942,11 +942,11 @@
                 </div>
                 <div class="bio-text-meta">
                   <h3 class="bio-name">Fabián Vélez Vicente</h3>
-                  <span class="bio-title">Creative Technologist · Frontier Prototypes · Interactive Experiences</span>
-                  <span class="bio-auth"><span aria-hidden="true">🇺🇸</span> US Citizen (Born in Puerto Rico · No Visa Sponsorship Required)</span>
+                  <span class="bio-title" data-i18n="tesla_bio_title">Creative Technologist · Frontier Prototypes · Interactive Experiences</span>
+                  <span class="bio-auth"><span aria-hidden="true">🇺🇸</span> <span data-i18n="tesla_bio_auth">US Citizen (Born in Puerto Rico · No Visa Sponsorship Required)</span></span>
                 </div>
               </div>
-              <p class="bio-summary-p">
+              <p class="bio-summary-p" data-i18n="tesla_bio_summary">
                 Operating at the nexus of storytelling, human-centric design, and frontier AI orchestration. Stanford University Innovation Fellow (UIF) and Computer Engineering student (4.0 GPA).
               </p>
             </div>
@@ -954,18 +954,18 @@
             <!-- Touch Action Pedals -->
             <div class="tesla-pedals-row">
               <button type="button" class="tesla-pedal-btn primary-red" id="btn-tesla-open-recruiter">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                <span>60s Maker Brief</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span data-i18n="tesla_pedal_brief">60s Maker Brief</span>
               </button>
               <button type="button" class="tesla-pedal-btn green-wa" id="btn-tesla-open-wa">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
                   <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/>
                 </svg>
-                <span>WhatsApp Direct</span>
+                <span data-i18n="tesla_pedal_wa">WhatsApp Direct</span>
               </button>
               <a href="/assets/resumes/Fabian_Velez_Resume_Product_Marketing_AI.pdf?v=ea0ffbf4b6" download class="tesla-pedal-btn outline-plat" id="btn-tesla-download-pdf">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>Executive PDF</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span data-i18n="tesla_pedal_pdf">Executive PDF</span>
               </a>
             </div>
           </section>
@@ -975,9 +975,9 @@
             <div class="panel-header-strip">
               <div class="panel-title-wrap">
                 <span class="panel-num">02</span>
-                <h2 id="tesla-panel-spatial-title" class="panel-title">6DoF ARTIFICIAL HORIZON &amp; DYNAMICS</h2>
+                <h2 id="tesla-panel-spatial-title" class="panel-title" data-i18n="tesla_panel_spatial_title">6DoF ARTIFICIAL HORIZON &amp; DYNAMICS</h2>
               </div>
-              <span class="panel-badge-pill" id="tesla-gyro-badge">GYRO ACTIVE</span>
+              <span class="panel-badge-pill" id="tesla-gyro-badge" data-i18n="tesla_gyro_active">GYRO ACTIVE</span>
             </div>
 
             <!-- Artificial Horizon Indicator -->
@@ -994,15 +994,15 @@
               </div>
               <div class="horizon-readouts">
                 <div class="hr-item">
-                  <span class="hr-lbl">PITCH (X)</span>
+                  <span class="hr-lbl" data-i18n="tesla_readout_pitch">PITCH (X)</span>
                   <span class="hr-val" id="tesla-pitch-readout">0.0°</span>
                 </div>
                 <div class="hr-item">
-                  <span class="hr-lbl">ROLL (Y)</span>
+                  <span class="hr-lbl" data-i18n="tesla_readout_roll">ROLL (Y)</span>
                   <span class="hr-val" id="tesla-roll-readout">0.0°</span>
                 </div>
                 <div class="hr-item">
-                  <span class="hr-lbl">INERTIAL G</span>
+                  <span class="hr-lbl" data-i18n="tesla_readout_g">INERTIAL G</span>
                   <span class="hr-val" id="tesla-g-readout">1.00 G</span>
                 </div>
               </div>
@@ -1013,29 +1013,29 @@
               <div class="sys-item">
                 <span class="sys-dot online" aria-hidden="true"></span>
                 <div class="sys-info">
-                  <span class="sys-name">Databricks SQL Engine</span>
-                  <span class="sys-status">40M+ Sessions Queryable · Operational</span>
+                  <span class="sys-name" data-i18n="tesla_sys_databricks_name">Databricks SQL Engine</span>
+                  <span class="sys-status" data-i18n="tesla_sys_databricks_status">40M+ Sessions Queryable · Operational</span>
                 </div>
               </div>
               <div class="sys-item">
                 <span class="sys-dot online" aria-hidden="true"></span>
                 <div class="sys-info">
-                  <span class="sys-name">Agentic Workflows (Claude/GPT)</span>
-                  <span class="sys-status">20+ Tool-Calling Agents · Autonomous</span>
+                  <span class="sys-name" data-i18n="tesla_sys_agents_name">Agentic Workflows (Claude/GPT)</span>
+                  <span class="sys-status" data-i18n="tesla_sys_agents_status">20+ Tool-Calling Agents · Autonomous</span>
                 </div>
               </div>
               <div class="sys-item">
                 <span class="sys-dot online" aria-hidden="true"></span>
                 <div class="sys-info">
-                  <span class="sys-name">Sensory WebRTC &amp; Web NFC</span>
-                  <span class="sys-status">Shaders &amp; NTAG215 Hardware Active</span>
+                  <span class="sys-name" data-i18n="tesla_sys_sensory_name">Sensory WebRTC &amp; Web NFC</span>
+                  <span class="sys-status" data-i18n="tesla_sys_sensory_status">Shaders &amp; NTAG215 Hardware Active</span>
                 </div>
               </div>
               <div class="sys-item">
                 <span class="sys-dot online" aria-hidden="true"></span>
                 <div class="sys-info">
-                  <span class="sys-name">Bilingual Internationalization</span>
-                  <span class="sys-status">EN &amp; ES Live · UTF-8 Binary Stream Active</span>
+                  <span class="sys-name" data-i18n="tesla_sys_i18n_name">Bilingual Internationalization</span>
+                  <span class="sys-status" data-i18n="tesla_sys_i18n_status">EN &amp; ES Live · UTF-8 Binary Stream Active</span>
                 </div>
               </div>
             </div>
@@ -1046,20 +1046,20 @@
             <div class="panel-header-strip">
               <div class="panel-title-wrap">
                 <span class="panel-num">03</span>
-                <h2 id="tesla-panel-news-title" class="panel-title">LIVE FRONTIER RADAR &amp; RESEARCH</h2>
+                <h2 id="tesla-panel-news-title" class="panel-title" data-i18n="tesla_panel_news_title">LIVE FRONTIER RADAR &amp; RESEARCH</h2>
               </div>
-              <button type="button" class="tesla-refresh-news-btn" id="btn-tesla-refresh-news" title="Refresh Live News Stream">
+              <button type="button" class="tesla-refresh-news-btn" id="btn-tesla-refresh-news" title="Refresh Live News Stream" data-i18n-title="tesla_refresh_title">
                 <span class="spin-icon" aria-hidden="true">🔄</span>
-                <span id="tesla-news-sync-label">Sync</span>
+                <span id="tesla-news-sync-label" data-i18n="tesla_sync_idle">Sync</span>
               </button>
             </div>
 
             <!-- News Filter Tabs (Manual Activation: fetches live signal stream on activation) -->
-            <div class="tesla-news-filters" role="tablist" aria-label="Live Frontier Radar Topics">
-              <button type="button" class="tesla-filter-chip active" id="tesla-tab-all" role="tab" aria-selected="true" tabindex="0" data-topic="all"><span aria-hidden="true">⚡</span> All Signals</button>
-              <button type="button" class="tesla-filter-chip" id="tesla-tab-ai" role="tab" aria-selected="false" tabindex="-1" data-topic="ai"><span aria-hidden="true">🤖</span> Frontier AI</button>
-              <button type="button" class="tesla-filter-chip" id="tesla-tab-growth" role="tab" aria-selected="false" tabindex="-1" data-topic="growth"><span aria-hidden="true">🎨</span> Interactive Design</button>
-              <button type="button" class="tesla-filter-chip" id="tesla-tab-tech" role="tab" aria-selected="false" tabindex="-1" data-topic="tech"><span aria-hidden="true">💻</span> Creative Code</button>
+            <div class="tesla-news-filters" role="tablist" aria-label="Live Frontier Radar Topics" data-i18n-aria-label="tesla_tablist_aria">
+              <button type="button" class="tesla-filter-chip active" id="tesla-tab-all" role="tab" aria-selected="true" tabindex="0" data-topic="all"><span aria-hidden="true">⚡</span> <span data-i18n="tesla_topic_all">All Signals</span></button>
+              <button type="button" class="tesla-filter-chip" id="tesla-tab-ai" role="tab" aria-selected="false" tabindex="-1" data-topic="ai"><span aria-hidden="true">🤖</span> <span data-i18n="tesla_topic_ai">Frontier AI</span></button>
+              <button type="button" class="tesla-filter-chip" id="tesla-tab-growth" role="tab" aria-selected="false" tabindex="-1" data-topic="growth"><span aria-hidden="true">🎨</span> <span data-i18n="tesla_topic_growth">Interactive Design</span></button>
+              <button type="button" class="tesla-filter-chip" id="tesla-tab-tech" role="tab" aria-selected="false" tabindex="-1" data-topic="tech"><span aria-hidden="true">💻</span> <span data-i18n="tesla_topic_tech">Creative Code</span></button>
             </div>
 
             <!-- News List Mount Point -->
