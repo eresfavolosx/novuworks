@@ -1,0 +1,829 @@
+/* ─────────────────────────────────────────────────────────────
+   Novu Works — Intel Feed & Frontier Pulse Styles
+   WCAG AAA contrast, single-row scrollable tablist,
+   hidden="until-found" panel safety, copy-button feedback,
+   post-interaction email validation, 44px coarse targets,
+   hover/reduced-motion gating, 3-selector light-mode parity,
+   and forced-colors system fallbacks.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Dark-Mode Muted Text Contrast (WCAG AAA) ─────────────── */
+.intel-feed-wrapper .feed-main-sub,
+.intel-feed-wrapper .lk-pill,
+.intel-feed-wrapper .post-author-title,
+.intel-feed-wrapper .post-timestamp-group,
+.intel-feed-wrapper .radar-sync-time,
+.intel-feed-wrapper .radar-news-status,
+.intel-feed-wrapper .r-news-time,
+.intel-feed-wrapper .r-news-summary,
+.intel-feed-wrapper .r-news-cat,
+.intel-feed-wrapper .nl-desc,
+.intel-feed-wrapper .nl-hint,
+.intel-feed-wrapper .feed-empty-state,
+.intel-feed-wrapper .filter-chip,
+.intel-feed-wrapper .reaction-btn,
+.intel-feed-wrapper .post-action-btn,
+.intel-feed-wrapper .empty-desc {
+  color: #cbd5e1;
+}
+
+.intel-feed-wrapper .post-summary,
+.intel-feed-wrapper .post-expanded-content,
+.intel-feed-wrapper .sla-name {
+  color: #e2e8f0;
+}
+
+.intel-feed-wrapper .feed-search-clear-btn {
+  color: #cbd5e1;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+}
+
+.intel-feed-wrapper .feed-search-input::placeholder,
+.intel-feed-wrapper .nl-input::placeholder {
+  color: #cbd5e1;
+  opacity: 0.85;
+}
+
+/* ── Focus Indicators (:focus-visible) ────────────────────── */
+.intel-feed-wrapper :is(
+  .filter-chip,
+  .feed-search-clear-btn,
+  .post-title-btn,
+  .post-toggle-btn,
+  .reaction-btn,
+  .post-action-btn,
+  .post-linkedin-pill,
+  .llm-connect-btn,
+  .radar-refresh-btn,
+  .radar-topic-btn,
+  .r-news-title,
+  .nl-input,
+  .nl-submit-btn,
+  .nl-linkedin-link,
+  #btn-reset-feed-filters,
+  .pulse-chips-row
+):focus-visible {
+  outline: 2px solid var(--gold-light, #f0c954);
+  outline-offset: 2px;
+}
+
+.intel-feed-wrapper .feed-search-box:focus-within {
+  border-color: var(--gold-light, #f0c954);
+  outline: 2px solid var(--gold-light, #f0c954);
+  outline-offset: 2px;
+}
+
+.intel-feed-wrapper .feed-search-input:focus-visible {
+  outline: none;
+}
+
+/* ── Single-Row Scrollable Tablist (WAI-ARIA Tabs) ────────── */
+.intel-feed-wrapper .radar-topic-switcher {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  scroll-padding-inline: 16px;
+  scroll-snap-type: inline proximity;
+}
+
+.intel-feed-wrapper .radar-topic-btn {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  min-inline-size: 24px;
+  min-block-size: 32px;
+  white-space: nowrap;
+}
+
+.intel-feed-wrapper .radar-topic-btn[aria-selected="true"] {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: var(--gold-light, #f0c954);
+  color: #f8e59b;
+}
+
+.intel-feed-wrapper .radar-topic-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 1px;
+  border-block-end: 2px solid currentColor;
+}
+
+/* ── Hidden="until-found" Disclosure Panel Safety ─────────── */
+.intel-feed-wrapper .post-expanded-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* ── Copy Playbook Button & Live Bubble Feedback ──────────── */
+.intel-feed-wrapper .post-copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.intel-feed-wrapper .post-action-btn[data-copied] {
+  color: #86efac;
+  border-color: rgba(134, 239, 172, 0.65);
+  background: rgba(6, 106, 75, 0.25);
+}
+
+.intel-feed-wrapper .post-action-btn[data-failed] {
+  color: #fca5a5;
+  border-color: rgba(252, 165, 165, 0.7);
+  background: rgba(153, 27, 27, 0.28);
+}
+
+.intel-feed-wrapper .post-copy-tip {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 20;
+}
+
+.intel-feed-wrapper .post-action-btn[data-copied] + .post-copy-tip,
+.intel-feed-wrapper .post-action-btn[data-failed] + .post-copy-tip {
+  opacity: 1;
+}
+
+.intel-feed-wrapper .post-action-btn[data-failed] + .post-copy-tip {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: rgba(252, 165, 165, 0.55);
+}
+
+/* ── Newsletter Email Validation After Interaction ────────── */
+.intel-feed-wrapper .nl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intel-feed-wrapper .nl-field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.intel-feed-wrapper .nl-hint {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.intel-feed-wrapper .nl-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.intel-feed-wrapper .nl-input {
+  min-inline-size: 0;
+  min-block-size: 36px;
+  border-color: rgba(203, 213, 225, 0.32);
+}
+
+.intel-feed-wrapper .nl-submit-btn {
+  min-inline-size: 24px;
+  min-block-size: 36px;
+  flex: none;
+}
+
+.intel-feed-wrapper .nl-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #f87171;
+  background: rgba(153, 27, 27, 0.22);
+}
+
+.intel-feed-wrapper .nl-input:is(:user-valid, .user-valid-fallback) {
+  border-color: #4ade80;
+}
+
+.intel-feed-wrapper .nl-error-msg {
+  display: none;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fca5a5;
+}
+
+.intel-feed-wrapper .nl-error-msg:not([hidden]),
+.intel-feed-wrapper .nl-error-msg.is-visible,
+.intel-feed-wrapper .nl-form:has(.nl-input:is(:user-invalid, .user-invalid-fallback)) .nl-error-msg {
+  display: flex;
+}
+
+.intel-feed-wrapper .nl-error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  flex: none;
+  margin-block-start: 1px;
+}
+
+/* ── Baseline Motion Reset & Control Sizes ────────────────── */
+.intel-feed-wrapper :is(
+  .filter-chip,
+  .reaction-btn,
+  .post-action-btn,
+  .post-toggle-btn,
+  .post-linkedin-pill,
+  .llm-connect-btn,
+  .radar-refresh-btn,
+  .nl-submit-btn,
+  #btn-reset-feed-filters
+) {
+  min-inline-size: 24px;
+  min-block-size: 32px;
+  transition: none;
+}
+
+.intel-feed-wrapper .post-copy-tip,
+.intel-feed-wrapper .post-toggle-btn svg,
+.intel-feed-wrapper .feed-search-clear-btn {
+  transition: none;
+}
+
+.intel-feed-wrapper .nl-submit-btn:active,
+.intel-feed-wrapper .filter-chip:active,
+.intel-feed-wrapper .reaction-btn:active,
+.intel-feed-wrapper .post-action-btn:active,
+.intel-feed-wrapper .radar-refresh-btn:active,
+.intel-feed-wrapper .radar-topic-btn:active {
+  border-color: var(--gold-light, #f0c954);
+  filter: brightness(0.92);
+}
+
+/* ── Accessible Coarse-Pointer Targets (WCAG 2.5.8) ───────── */
+@media (pointer: coarse) {
+  .intel-feed-wrapper :is(
+    .filter-chip,
+    .feed-search-clear-btn,
+    .post-toggle-btn,
+    .reaction-btn,
+    .post-action-btn,
+    .post-linkedin-pill,
+    .llm-connect-btn,
+    .radar-refresh-btn,
+    .radar-topic-btn,
+    .nl-submit-btn,
+    .nl-linkedin-link,
+    #btn-reset-feed-filters
+  ) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  .intel-feed-wrapper .post-title-btn,
+  .intel-feed-wrapper .nl-input {
+    min-block-size: 44px;
+  }
+}
+
+/* ── Motion Preferences ───────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .intel-feed-wrapper :is(
+    .filter-chip,
+    .reaction-btn,
+    .post-action-btn,
+    .post-toggle-btn,
+    .post-linkedin-pill,
+    .llm-connect-btn,
+    .radar-refresh-btn,
+    .radar-topic-btn,
+    .nl-submit-btn,
+    #btn-reset-feed-filters
+  ) {
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease-out;
+  }
+
+  .intel-feed-wrapper .post-copy-tip {
+    transition: opacity 0.16s ease;
+  }
+
+  .intel-feed-wrapper .post-toggle-btn svg {
+    transition: transform 0.2s ease;
+  }
+
+  .intel-feed-wrapper .feed-search-clear-btn {
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .intel-feed-wrapper :is(
+    .filter-chip,
+    .reaction-btn,
+    .post-action-btn,
+    .radar-refresh-btn,
+    .radar-topic-btn,
+    .nl-submit-btn,
+    #btn-reset-feed-filters
+  ):active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intel-feed-wrapper .pulse-radar-dot,
+  .intel-feed-wrapper .radar-refresh-btn.spinning svg,
+  .intel-feed-wrapper .nw-skeleton {
+    animation: none !important;
+  }
+
+  .intel-feed-wrapper .reaction-btn.reacted,
+  .intel-feed-wrapper .post-toggle-btn.is-expanded svg,
+  .intel-feed-wrapper :is(
+    .filter-chip,
+    .reaction-btn,
+    .post-action-btn,
+    .post-toggle-btn,
+    .post-linkedin-pill,
+    .llm-connect-btn,
+    .radar-refresh-btn,
+    .radar-topic-btn,
+    .nl-submit-btn,
+    #btn-reset-feed-filters
+  ):active {
+    transform: none !important;
+  }
+
+  .intel-feed-wrapper .post-copy-tip,
+  .intel-feed-wrapper .post-toggle-btn svg,
+  .intel-feed-wrapper .feed-search-clear-btn,
+  .intel-feed-wrapper :is(
+    .filter-chip,
+    .reaction-btn,
+    .post-action-btn,
+    .post-toggle-btn,
+    .post-linkedin-pill,
+    .llm-connect-btn,
+    .radar-refresh-btn,
+    .radar-topic-btn,
+    .nl-submit-btn,
+    #btn-reset-feed-filters
+  ) {
+    transition: none !important;
+  }
+}
+
+/* ── Hover Gating (Prevent Sticky Touch Hover) ────────────── */
+@media (hover: hover) {
+  .intel-feed-wrapper .radar-topic-btn:hover {
+    border-color: var(--gold-light, #f0c954);
+    color: #ffffff;
+  }
+
+  .intel-feed-wrapper .nl-submit-btn:hover {
+    filter: brightness(1.06);
+  }
+
+  .intel-feed-wrapper .post-action-btn[data-copied]:hover {
+    background: rgba(6, 106, 75, 0.36);
+  }
+
+  .intel-feed-wrapper .post-action-btn[data-failed]:hover {
+    background: rgba(153, 27, 27, 0.38);
+  }
+}
+
+@media (hover: none) {
+  .intel-feed-wrapper .intel-post-card:hover {
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ── Light-Mode Contrast Parity (All 3 Theme Selectors) ───── */
+:root[data-theme="light"] .intel-feed-wrapper .feed-main-heading,
+html.light-theme .intel-feed-wrapper .feed-main-heading,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-main-heading,
+:root[data-theme="light"] .intel-feed-wrapper .post-author-name,
+html.light-theme .intel-feed-wrapper .post-author-name,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-author-name,
+:root[data-theme="light"] .intel-feed-wrapper .post-title,
+html.light-theme .intel-feed-wrapper .post-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-title,
+:root[data-theme="light"] .intel-feed-wrapper .radar-heading,
+html.light-theme .intel-feed-wrapper .radar-heading,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-heading,
+:root[data-theme="light"] .intel-feed-wrapper .radar-sub-heading,
+html.light-theme .intel-feed-wrapper .radar-sub-heading,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-sub-heading,
+:root[data-theme="light"] .intel-feed-wrapper .nl-title,
+html.light-theme .intel-feed-wrapper .nl-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-title,
+:root[data-theme="light"] .intel-feed-wrapper .r-news-title,
+html.light-theme .intel-feed-wrapper .r-news-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .r-news-title,
+:root[data-theme="light"] .intel-feed-wrapper .empty-title,
+html.light-theme .intel-feed-wrapper .empty-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .empty-title {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .feed-main-sub,
+html.light-theme .intel-feed-wrapper .feed-main-sub,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-main-sub,
+:root[data-theme="light"] .intel-feed-wrapper .lk-pill,
+html.light-theme .intel-feed-wrapper .lk-pill,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .lk-pill,
+:root[data-theme="light"] .intel-feed-wrapper .post-author-title,
+html.light-theme .intel-feed-wrapper .post-author-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-author-title,
+:root[data-theme="light"] .intel-feed-wrapper .post-timestamp-group,
+html.light-theme .intel-feed-wrapper .post-timestamp-group,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-timestamp-group,
+:root[data-theme="light"] .intel-feed-wrapper .post-summary,
+html.light-theme .intel-feed-wrapper .post-summary,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-summary,
+:root[data-theme="light"] .intel-feed-wrapper .post-expanded-content,
+html.light-theme .intel-feed-wrapper .post-expanded-content,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-expanded-content,
+:root[data-theme="light"] .intel-feed-wrapper .chip-status,
+html.light-theme .intel-feed-wrapper .chip-status,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .chip-status,
+:root[data-theme="light"] .intel-feed-wrapper .radar-sync-time,
+html.light-theme .intel-feed-wrapper .radar-sync-time,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-sync-time,
+:root[data-theme="light"] .intel-feed-wrapper .radar-news-status,
+html.light-theme .intel-feed-wrapper .radar-news-status,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-news-status,
+:root[data-theme="light"] .intel-feed-wrapper .r-news-time,
+html.light-theme .intel-feed-wrapper .r-news-time,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .r-news-time,
+:root[data-theme="light"] .intel-feed-wrapper .r-news-summary,
+html.light-theme .intel-feed-wrapper .r-news-summary,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .r-news-summary,
+:root[data-theme="light"] .intel-feed-wrapper .r-news-cat,
+html.light-theme .intel-feed-wrapper .r-news-cat,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .r-news-cat,
+:root[data-theme="light"] .intel-feed-wrapper .sla-name,
+html.light-theme .intel-feed-wrapper .sla-name,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .sla-name,
+:root[data-theme="light"] .intel-feed-wrapper .nl-desc,
+html.light-theme .intel-feed-wrapper .nl-desc,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-desc,
+:root[data-theme="light"] .intel-feed-wrapper .nl-hint,
+html.light-theme .intel-feed-wrapper .nl-hint,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-hint,
+:root[data-theme="light"] .intel-feed-wrapper .feed-empty-state,
+html.light-theme .intel-feed-wrapper .feed-empty-state,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-empty-state,
+:root[data-theme="light"] .intel-feed-wrapper .empty-desc,
+html.light-theme .intel-feed-wrapper .empty-desc,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .empty-desc,
+:root[data-theme="light"] .intel-feed-wrapper .feed-search-clear-btn,
+html.light-theme .intel-feed-wrapper .feed-search-clear-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-search-clear-btn {
+  color: #334155;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .feed-kicker,
+html.light-theme .intel-feed-wrapper .feed-kicker,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-kicker,
+:root[data-theme="light"] .intel-feed-wrapper .lk-title,
+html.light-theme .intel-feed-wrapper .lk-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .lk-title,
+:root[data-theme="light"] .intel-feed-wrapper .pulse-label,
+html.light-theme .intel-feed-wrapper .pulse-label,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .pulse-label,
+:root[data-theme="light"] .intel-feed-wrapper .post-employer-pill,
+html.light-theme .intel-feed-wrapper .post-employer-pill,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-employer-pill,
+:root[data-theme="light"] .intel-feed-wrapper .post-toggle-btn,
+html.light-theme .intel-feed-wrapper .post-toggle-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-toggle-btn,
+:root[data-theme="light"] .intel-feed-wrapper .r-news-source,
+html.light-theme .intel-feed-wrapper .r-news-source,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .r-news-source,
+:root[data-theme="light"] .intel-feed-wrapper .nl-kicker,
+html.light-theme .intel-feed-wrapper .nl-kicker,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-kicker,
+:root[data-theme="light"] .intel-feed-wrapper .radar-refresh-btn,
+html.light-theme .intel-feed-wrapper .radar-refresh-btn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-refresh-btn {
+  color: #5c3d00;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .feed-live-badge,
+html.light-theme .intel-feed-wrapper .feed-live-badge,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-live-badge,
+:root[data-theme="light"] .intel-feed-wrapper .post-metric-badge,
+html.light-theme .intel-feed-wrapper .post-metric-badge,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-metric-badge,
+:root[data-theme="light"] .intel-feed-wrapper .radar-badge,
+html.light-theme .intel-feed-wrapper .radar-badge,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-badge,
+:root[data-theme="light"] .intel-feed-wrapper .sla-metric,
+html.light-theme .intel-feed-wrapper .sla-metric,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .sla-metric {
+  color: #047857;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .post-tag,
+html.light-theme .intel-feed-wrapper .post-tag,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-tag,
+:root[data-theme="light"] .intel-feed-wrapper .nl-linkedin-link,
+html.light-theme .intel-feed-wrapper .nl-linkedin-link,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-linkedin-link {
+  color: #0369a1;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .radar-news-status,
+html.light-theme .intel-feed-wrapper .radar-news-status,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-news-status {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .radar-topic-btn[aria-selected="true"],
+html.light-theme .intel-feed-wrapper .radar-topic-btn[aria-selected="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-topic-btn[aria-selected="true"] {
+  background: #fef3c7;
+  border-color: #946800;
+  color: #5c3d00;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .post-action-btn[data-copied],
+html.light-theme .intel-feed-wrapper .post-action-btn[data-copied],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-action-btn[data-copied] {
+  color: #065f46;
+  border-color: #047857;
+  background: #d1fae5;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .post-action-btn[data-failed],
+html.light-theme .intel-feed-wrapper .post-action-btn[data-failed],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-action-btn[data-failed] {
+  color: #991b1b;
+  border-color: #b91c1c;
+  background: #fee2e2;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .post-copy-tip,
+html.light-theme .intel-feed-wrapper .post-copy-tip,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-copy-tip {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .post-action-btn[data-failed] + .post-copy-tip,
+html.light-theme .intel-feed-wrapper .post-action-btn[data-failed] + .post-copy-tip,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-action-btn[data-failed] + .post-copy-tip {
+  background: #991b1b;
+  color: #ffffff;
+  border-color: #991b1b;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .nl-input,
+html.light-theme .intel-feed-wrapper .nl-input,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-input {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.28);
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .nl-input::placeholder,
+html.light-theme .intel-feed-wrapper .nl-input::placeholder,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-input::placeholder,
+:root[data-theme="light"] .intel-feed-wrapper .feed-search-input::placeholder,
+html.light-theme .intel-feed-wrapper .feed-search-input::placeholder,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-search-input::placeholder {
+  color: #475569;
+  opacity: 1;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .nl-input:is(:user-invalid, .user-invalid-fallback),
+html.light-theme .intel-feed-wrapper .nl-input:is(:user-invalid, .user-invalid-fallback),
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #b91c1c;
+  background: #fef2f2;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .nl-input:is(:user-valid, .user-valid-fallback),
+html.light-theme .intel-feed-wrapper .nl-input:is(:user-valid, .user-valid-fallback),
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-input:is(:user-valid, .user-valid-fallback) {
+  border-color: #047857;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .nl-error-msg,
+html.light-theme .intel-feed-wrapper .nl-error-msg,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .nl-error-msg {
+  color: #b91c1c;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .feed-empty-state,
+html.light-theme .intel-feed-wrapper .feed-empty-state,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .feed-empty-state {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+:root[data-theme="light"] .intel-feed-wrapper .intel-takeaway,
+html.light-theme .intel-feed-wrapper .intel-takeaway,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .intel-takeaway {
+  background: #f8fafc;
+  color: #0f172a;
+  border-left-color: #946800;
+}
+
+:root[data-theme="light"] .intel-feed-wrapper :is(
+  .filter-chip,
+  .feed-search-clear-btn,
+  .post-title-btn,
+  .post-toggle-btn,
+  .reaction-btn,
+  .post-action-btn,
+  .post-linkedin-pill,
+  .llm-connect-btn,
+  .radar-refresh-btn,
+  .radar-topic-btn,
+  .r-news-title,
+  .nl-input,
+  .nl-submit-btn,
+  .nl-linkedin-link,
+  #btn-reset-feed-filters,
+  .pulse-chips-row
+):focus-visible,
+html.light-theme .intel-feed-wrapper :is(
+  .filter-chip,
+  .feed-search-clear-btn,
+  .post-title-btn,
+  .post-toggle-btn,
+  .reaction-btn,
+  .post-action-btn,
+  .post-linkedin-pill,
+  .llm-connect-btn,
+  .radar-refresh-btn,
+  .radar-topic-btn,
+  .r-news-title,
+  .nl-input,
+  .nl-submit-btn,
+  .nl-linkedin-link,
+  #btn-reset-feed-filters,
+  .pulse-chips-row
+):focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper :is(
+  .filter-chip,
+  .feed-search-clear-btn,
+  .post-title-btn,
+  .post-toggle-btn,
+  .reaction-btn,
+  .post-action-btn,
+  .post-linkedin-pill,
+  .llm-connect-btn,
+  .radar-refresh-btn,
+  .radar-topic-btn,
+  .r-news-title,
+  .nl-input,
+  .nl-submit-btn,
+  .nl-linkedin-link,
+  #btn-reset-feed-filters,
+  .pulse-chips-row
+):focus-visible {
+  outline-color: #5c3d00;
+}
+
+@media (hover: hover) {
+  :root[data-theme="light"] .intel-feed-wrapper .radar-topic-btn:hover,
+  html.light-theme .intel-feed-wrapper .radar-topic-btn:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .radar-topic-btn:hover {
+    color: #0f172a;
+    border-color: #946800;
+  }
+
+  :root[data-theme="light"] .intel-feed-wrapper .r-news-title:hover,
+  html.light-theme .intel-feed-wrapper .r-news-title:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .r-news-title:hover {
+    color: #0369a1;
+  }
+
+  :root[data-theme="light"] .intel-feed-wrapper .post-title-btn:hover,
+  html.light-theme .intel-feed-wrapper .post-title-btn:hover,
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .intel-feed-wrapper .post-title-btn:hover {
+    color: #5c3d00;
+  }
+}
+
+/* ── Forced Colors Mode Fallbacks ─────────────────────────── */
+@media (forced-colors: active) {
+  .intel-feed-wrapper .linkedin-killer-card,
+  .intel-feed-wrapper .industry-pulse-ticker,
+  .intel-feed-wrapper .pulse-chip,
+  .intel-feed-wrapper .llm-card,
+  .intel-feed-wrapper .intel-post-card,
+  .intel-feed-wrapper .intel-highlight-card,
+  .intel-feed-wrapper .intel-takeaway,
+  .intel-feed-wrapper .radar-card,
+  .intel-feed-wrapper .radar-news-status,
+  .intel-feed-wrapper .feed-empty-state,
+  .intel-feed-wrapper .post-copy-tip {
+    background: Canvas;
+    background-image: none;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .intel-feed-wrapper .feed-search-box,
+  .intel-feed-wrapper .nl-input {
+    background: Field;
+    background-image: none;
+    color: FieldText;
+    border: 1px solid FieldText;
+    box-shadow: none;
+  }
+
+  .intel-feed-wrapper :is(
+    .filter-chip,
+    .reaction-btn,
+    .post-action-btn,
+    .post-toggle-btn,
+    .post-linkedin-pill,
+    .llm-connect-btn,
+    .radar-refresh-btn,
+    .radar-topic-btn,
+    .feed-search-clear-btn,
+    .nl-submit-btn,
+    #btn-reset-feed-filters
+  ) {
+    background: ButtonFace;
+    background-image: none;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+
+  .intel-feed-wrapper .radar-topic-btn[aria-selected="true"],
+  .intel-feed-wrapper .filter-chip[aria-pressed="true"],
+  .intel-feed-wrapper .reaction-btn[aria-pressed="true"],
+  .intel-feed-wrapper .post-action-btn[data-copied],
+  .intel-feed-wrapper .post-action-btn[data-failed],
+  .intel-feed-wrapper .nl-input[aria-invalid="true"] {
+    border: 2px solid Highlight;
+    box-shadow: none;
+  }
+
+  .intel-feed-wrapper .radar-topic-btn[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+
+  .intel-feed-wrapper :is(.r-news-title, .nl-linkedin-link, .post-linkedin-pill, .post-action-linkedin, .discuss-btn) {
+    color: LinkText;
+  }
+
+  .intel-feed-wrapper :is(
+    .filter-chip,
+    .feed-search-clear-btn,
+    .post-title-btn,
+    .post-toggle-btn,
+    .reaction-btn,
+    .post-action-btn,
+    .post-linkedin-pill,
+    .llm-connect-btn,
+    .radar-refresh-btn,
+    .radar-topic-btn,
+    .r-news-title,
+    .nl-input,
+    .nl-submit-btn,
+    .nl-linkedin-link,
+    #btn-reset-feed-filters,
+    .pulse-chips-row
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .intel-feed-wrapper .pulse-radar-dot,
+  .intel-feed-wrapper .live-dot,
+  .intel-feed-wrapper .sla-dot,
+  .intel-feed-wrapper .post-nw-dot,
+  .intel-feed-wrapper .nl-error-icon {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border: 1px solid CanvasText;
+  }
+}
